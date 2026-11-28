@@ -266,4 +266,9 @@ export const voorraad: Record<keyof typeof source, string> = {
   'pk.voorraad.part.label': 'المتجر أو المخزون',
   'pk.voorraad.part.web': 'المتجر الإلكتروني',
   'pk.voorraad.part.stock': 'المخزون والمشتريات',
+  'pk.voorraad.order.why': 'نحو {perWeek} أسبوعيًا · التوصيل {lead} أيام عمل · اطلب تحت {at} · يكفي {weeks} أسبوعين',
+  'pk.voorraad.order.whyMin': 'لم يُبع في الأسابيع الأخيرة: حتى ضعف الحد الأدنى ({min})',
+  'pk.voorraad.mail.sentReal': 'أُرسل الطلب {number} بالبريد إلى {email}.',
+  'pk.voorraad.mail.noAddress': 'لا يوجد بعد بريد إلكتروني حقيقي لهذا المورّد. أضِفه في «الموردون» ثم اطلب مجددًا.',
+  'pk.voorraad.mail.failed': 'تعذّر الإرسال. لم يُسجَّل الطلب؛ حاول مرة أخرى.',
 };

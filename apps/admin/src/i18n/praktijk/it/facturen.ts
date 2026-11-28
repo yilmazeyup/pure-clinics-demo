@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'I contanti che vanno in banca escono dalla cassa e contano nella verifica di cassa.',
   'pk.facturen.deposit.add': 'Registra versamento',
   'pk.facturen.deposit.done': 'Versamento registrato.',
+  'pk.facturen.doc.vatExemptLaw': 'Esente IVA: prestazioni mediche (art. 11, c. 1, lett. g della legge olandese sull’IVA del 1968).',
+  'pk.facturen.needDetails': 'Completa prima i dati dello studio (KvK, partita IVA, IBAN, indirizzo) in Impostazioni: una fattura ufficiale ne ha bisogno.',
+  'pk.facturen.issueFailed': 'Non è stato possibile ottenere il numero di fattura da Huidly. Nulla è stato reso definitivo; riprova.',
 };

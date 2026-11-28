@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
 import { clientFor, dmy, practiceClients } from '../../data/core';
-import { groupCode, lineFor, newGiftCode, nextNumber, type Invoice } from '../../data/billing';
+import { groupCode, lineFor, newGiftCode, type Invoice } from '../../data/billing';
 import type { GiftCard } from '../../data/shared';
 import { PkIcon } from '../../icons';
 import { Bar, Card, Chip, Empty, Field, Kv, Seg, TableWrap, useMoney } from '../../kit';
@@ -59,12 +59,13 @@ function GiftCards({ billing }: { billing: Billing }) {
     demo(t('pk.facturen.gift.sold', { code: groupCode(code) }));
   };
 
-  const makeFinal = (code: string) => {
+  const makeFinal = async (code: string) => {
     const invoice = billing.invoices.find((i) => i.status === 'concept' && i.lines.some((l) => l.ref.type === 'giftcard' && l.ref.code === code));
     if (!invoice) return;
     const card = giftcards.find((c) => c.code === code);
-    const final = billing.finalize(invoice.id);
-    if (final && card) billing.pay(final.id, [{ method: 'pin', amount: card.amount, at: now }], false, final.number ?? '');
+    const final = await billing.finalize(invoice.id);
+    if (!final) return;
+    if (card) billing.pay(final.id, [{ method: 'pin', amount: card.amount, at: now }], false, final.number ?? '');
     demo(t('pk.facturen.gift.valid', { code: groupCode(code) }));
   };
 
@@ -232,15 +233,16 @@ function StripCards({ billing }: { billing: Billing }) {
   const strips = Number(size);
   const price = treatmentById(treatment).priceFrom;
 
-  const sell = () => {
+  const sell = async () => {
     const file = clientFor(client, 'nijmegen', today);
-    const number = nextNumber(billing.invoices, today.getFullYear());
-    const invoice: Invoice = {
+    const draft: Invoice = {
       ...billing.newInvoice('invoice', file.locationId, client, [lineFor({ type: 'strip', id: treatment, strips })]),
-      number,
       status: 'paid',
       payments: [{ method: 'pin', amount: price * (strips - 1), at: now }],
     };
+    const number = await billing.issue(draft);
+    if (!number) return;
+    const invoice: Invoice = { ...draft, number };
     billing.setInvoices((list) => [...list, invoice]);
     billing.setStrips((list) => [
       { id: `strip-${Date.now()}`, clientId: file.id, short: client, client: `${file.first} ${file.last}`, treatment, strips, used: 0, bought: now, locationId: file.locationId },

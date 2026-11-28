@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'Bargeld, das zur Bank geht, verlässt die Kasse und zählt in der Kassenprüfung mit.',
   'pk.facturen.deposit.add': 'Einzahlung buchen',
   'pk.facturen.deposit.done': 'Einzahlung gebucht.',
+  'pk.facturen.doc.vatExemptLaw': 'Von der Umsatzsteuer befreit: medizinische Versorgung (Art. 11 Abs. 1 Buchst. g niederländisches UStG 1968).',
+  'pk.facturen.needDetails': 'Ergänze zuerst die Praxisdaten (KvK, USt-IdNr., IBAN, Adresse) unter Einstellungen: eine offizielle Rechnung braucht sie.',
+  'pk.facturen.issueFailed': 'Die Rechnungsnummer konnte nicht von Huidly geholt werden. Nichts wurde abgeschlossen; bitte erneut versuchen.',
 };

@@ -1,15 +1,16 @@
 import { LOCATIONS, startOfDay, type LocationId, type ProductId } from '@pure-clinics/shared';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
+import { huidlyAction, useSharedStatus } from '../../../data/sharedStore';
 import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
-import { addWorkdays, requestMail, suggestedQty, type StockOrder, type Supplier, type SupplierId } from '../../data/stock';
+import { addWorkdays, nextOrderNumber, orderAdvice, requestMail, type OrderAdvice, type StockOrder, type Supplier, type SupplierId } from '../../data/stock';
 import { PkIcon } from '../../icons';
 import { Card, Chip, Empty, Field, Modal, TableWrap, Toggle } from '../../kit';
 import { SidePanel } from './Panel';
 import { cityOf, useProductName, useStock } from './common';
 
-type Line = { product: ProductId; locationId: LocationId; level: number; min: number; onWay: number; suggested: number; manual: boolean };
+type Line = { product: ProductId; locationId: LocationId; level: number; min: number; onWay: number; suggested: number; manual: boolean; advice: OrderAdvice };
 
 const lineKey = (l: { product: ProductId; locationId: LocationId }) => `${l.product}@${l.locationId}`;
 
@@ -31,10 +32,17 @@ function autoMoment(now: Date): Date {
  * look and a click. Then the orders on their way, and receiving a delivery.
  */
 export function Orders() {
-  const { t, dayMonth } = useI18n();
+  const { t, dayMonth, num } = useI18n();
   const { now, today, demo } = usePraktijk();
   const name = useProductName();
-  const { stock, info, suppliers, setSuppliers, orders, setOrders, book, products, requests, setRequests } = useStock();
+  const { stock, info, suppliers, setSuppliers, orders, setOrders, book, products, requests, setRequests, forecast } = useStock();
+  // How fast each product goes at each clinic (the last four weeks of sales and use), for the advice below.
+  const pace = useMemo(() => new Map(forecast.map((f) => [`${f.product}@${f.locationId}`, f])), [forecast]);
+  const adviceFor = (p: ProductId, l: LocationId, level: number, coming: number, min: number) => {
+    const f = pace.get(`${p}@${l}`);
+    const leadDays = suppliers.find((s) => s.id === info[p].supplier)?.leadDays ?? 3;
+    return orderAdvice({ level, onWay: coming, min, perDay: f?.perDay ?? 0, leadDays });
+  };
   const [qty, setQty] = useState<Record<string, number>>({});
   const [receiving, setReceiving] = useState<StockOrder | null>(null);
   const [mailFor, setMailFor] = useState<SupplierId | null>(null);
@@ -44,7 +52,8 @@ export function Orders() {
     open.reduce((s, o) => s + o.lines.filter((x) => x.product === p && x.locationId === l).reduce((n, x) => n + x.qty, 0), 0);
   const isAsked = (p: ProductId, l: LocationId) => requests.some((r) => r.product === p && r.locationId === l);
 
-  // Below the minimum, counting what is already on its way: order up to twice the minimum.
+  // Below the level to reorder at (what goes out during the delivery time plus a week's reserve, never below the
+  // minimum), counting what is already on its way: the advice says how many.
   const lines: Line[] = [];
   for (const p of products) {
     if (p.soldOut) continue;
@@ -52,8 +61,9 @@ export function Orders() {
       const level = stock[l.id][p.id];
       const min = info[p.id].min[l.id];
       const coming = onWay(p.id, l.id);
-      if (level + coming < min)
-        lines.push({ product: p.id, locationId: l.id, level, min, onWay: coming, suggested: min * 2 - level - coming, manual: isAsked(p.id, l.id) });
+      const advice = adviceFor(p.id, l.id, level, coming, min);
+      if (level + coming < advice.reorderAt)
+        lines.push({ product: p.id, locationId: l.id, level, min, onWay: coming, suggested: advice.qty, manual: isAsked(p.id, l.id), advice });
     }
   }
   // And what was put on the list by hand.
@@ -64,7 +74,8 @@ export function Orders() {
     const level = stock[r.locationId][r.product];
     const min = info[r.product].min[r.locationId];
     const coming = onWay(r.product, r.locationId);
-    lines.push({ product: r.product, locationId: r.locationId, level, min, onWay: coming, suggested: suggestedQty(level, coming, min), manual: true });
+    const advice = adviceFor(r.product, r.locationId, level, coming, min);
+    lines.push({ product: r.product, locationId: r.locationId, level, min, onWay: coming, suggested: advice.qty, manual: true, advice });
   }
   const bySupplier = suppliers
     .map((s) => ({ supplier: s, lines: lines.filter((l) => info[l.product].supplier === s.id) }))
@@ -74,24 +85,34 @@ export function Orders() {
 
   const remove = (l: Line) => setRequests((list) => list.filter((r) => !(r.product === l.product && r.locationId === l.locationId)));
 
-  const place = (supplier: Supplier, list: Line[], mail: { to: string; subject: string }) => {
-    const number = `B-2026-${119 + orders.length}`;
+  const place = async (supplier: Supplier, list: Line[], mail: { to: string; subject: string; body: string }) => {
+    const number = nextOrderNumber(orders, now.getFullYear());
+    const lines = list.map((l) => ({ product: l.product, locationId: l.locationId, qty: qtyOf(l) })).filter((l) => l.qty > 0);
+    if (!lines.length) return;
+    // Huidly mails it to the supplier's saved address; on this computer's demo accounts nothing goes out.
+    let sent: { to: string } | { demo: true };
+    try {
+      sent = await huidlyAction<{ to: string }>('purchase/mail', { supplier: supplier.id, subject: mail.subject, body: mail.body.replace(/B-\d{4}-\d+/, number) });
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      demo(t(code === 'supplier-unknown' || code === 'supplier-email' ? 'pk.voorraad.mail.noAddress' : 'pk.voorraad.mail.failed'));
+      return;
+    }
     const order: StockOrder = {
       id: `o-${Date.now()}`,
       number,
       supplier: supplier.id,
-      lines: list.map((l) => ({ product: l.product, locationId: l.locationId, qty: qtyOf(l) })).filter((l) => l.qty > 0),
+      lines,
       placed: new Date(now),
       expected: addWorkdays(now, supplier.leadDays),
       receivedAt: null,
       mail: { ...mail, auto: false },
     };
-    if (!order.lines.length) return;
     setOrders((o) => [order, ...o]);
     // What was ordered leaves the request list.
     setRequests((r) => r.filter((x) => !list.some((l) => l.product === x.product && l.locationId === x.locationId)));
     setMailFor(null);
-    demo(t('pk.voorraad.mail.sent', { number, email: mail.to }));
+    demo('demo' in sent ? t('pk.voorraad.mail.sent', { number, email: mail.to }) : t('pk.voorraad.mail.sentReal', { number, email: sent.to }));
   };
 
   const mailing = bySupplier.find((g) => g.supplier.id === mailFor) ?? null;
@@ -172,6 +193,11 @@ export function Orders() {
                               value={qtyOf(l)}
                               onChange={(e) => setQty((q) => ({ ...q, [lineKey(l)]: Math.max(0, Math.round(Number(e.target.value) || 0)) }))}
                             />
+                            <small className="pk-muted pk-st-why">
+                              {l.advice.basis === 'use'
+                                ? t('pk.voorraad.order.why', { perWeek: num(Math.round(l.advice.perDay * 70) / 10), lead: l.advice.leadDays, weeks: 2, at: l.advice.reorderAt })
+                                : t('pk.voorraad.order.whyMin', { min: l.min })}
+                            </small>
                           </td>
                           <td className="end pk-cell-half">
                             {l.manual && l.level + l.onWay >= l.min ? (
@@ -286,7 +312,7 @@ export function Orders() {
             supplier={mailing.supplier}
             lines={mailing.lines.map((l) => ({ product: l.product, locationId: l.locationId, qty: qtyOf(l) })).filter((l) => l.qty > 0)}
             onAuto={(auto) => setSuppliers((list) => list.map((x) => (x.id === mailing.supplier.id ? { ...x, auto } : x)))}
-            onSend={(mail) => place(mailing.supplier, mailing.lines, mail)}
+            onSend={(mail) => void place(mailing.supplier, mailing.lines, mail)}
           />
         ) : null}
       </SidePanel>
@@ -327,9 +353,10 @@ function MailView({
   supplier: Supplier;
   lines: { product: ProductId; locationId: LocationId; qty: number }[];
   onAuto: (auto: boolean) => void;
-  onSend: (mail: { to: string; subject: string }) => void;
+  onSend: (mail: { to: string; subject: string; body: string }) => void;
 }) {
   const { t } = useI18n();
+  const local = useSharedStatus() === 'local';
   const [mail, setMail] = useState(() => requestMail(supplier, lines));
   return (
     <>
@@ -341,7 +368,8 @@ function MailView({
         </header>
         <div className="pk-form pk-st-mail">
           <Field label={t('pk.voorraad.mail.to')}>
-            <input className="pk-input pk-mono" type="email" value={mail.to} onChange={(e) => setMail({ ...mail, to: e.target.value })} />
+            {/* The supplier's address as saved under Leveranciers: the order goes there and nowhere else. */}
+            <input className="pk-input pk-mono" type="email" value={mail.to} readOnly />
           </Field>
           <Field label={t('pk.voorraad.mail.subject')}>
             <input className="pk-input" value={mail.subject} onChange={(e) => setMail({ ...mail, subject: e.target.value })} />
@@ -353,10 +381,10 @@ function MailView({
         <section className="pk-dt-section">
           <Toggle checked={supplier.auto} onChange={onAuto} label={t('pk.voorraad.mode.toggle')} hint={t('pk.voorraad.mode.toggleHint')} />
         </section>
-        <p className="pk-muted pk-small">{t('pk.voorraad.mail.demo')}</p>
+        {local ? <p className="pk-muted pk-small">{t('pk.voorraad.mail.demo')}</p> : null}
       </div>
       <div className="pk-dt-foot">
-        <button type="button" className="btn btn-primary" disabled={!lines.length || !mail.to.includes('@')} onClick={() => onSend({ to: mail.to, subject: mail.subject })}>
+        <button type="button" className="btn btn-primary" disabled={!lines.length || !mail.to.includes('@')} onClick={() => onSend({ to: mail.to, subject: mail.subject, body: mail.body })}>
           <PkIcon name="send" size={15} />
           {t('pk.voorraad.mail.send')}
         </button>

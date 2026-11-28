@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'L’argent liquide versé à la banque sort de la caisse et compte dans le contrôle de caisse.',
   'pk.facturen.deposit.add': 'Enregistrer un versement',
   'pk.facturen.deposit.done': 'Versement enregistré.',
+  'pk.facturen.doc.vatExemptLaw': 'Exonéré de TVA : soins médicaux (art. 11, al. 1, g de la loi néerlandaise sur la TVA de 1968).',
+  'pk.facturen.needDetails': 'Complète d’abord les coordonnées (KvK, numéro de TVA, IBAN, adresse) dans Paramètres : une facture officielle en a besoin.',
+  'pk.facturen.issueFailed': 'Le numéro de facture n’a pas pu être obtenu de Huidly. Rien n’a été finalisé ; réessaie.',
 };

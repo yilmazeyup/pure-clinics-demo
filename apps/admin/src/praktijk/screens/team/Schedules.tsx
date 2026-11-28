@@ -1,7 +1,12 @@
+import { LOCATIONS, type LocationId } from '@pure-clinics/shared';
+import { useMemo, useState } from 'react';
+
+import { useAgendaNow } from '../../../data/live';
 import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
+import { demandAt, ROSTER_WEEKS, suggestRoster } from '../../data/roster';
 import { scheduleOf, WEEKDAYS, type Schedule, type Slot } from '../../data/team';
-import { Card, TableWrap } from '../../kit';
+import { Card, Chip, Seg, TableWrap } from '../../kit';
 import { hourText, MemberPhoto, useChosen, useMembers, useSchedules, weekdayDate } from './shared';
 
 const HOURS = Array.from({ length: 16 }, (_, i) => 7 + i);
@@ -133,6 +138,96 @@ export function SchedulesTab() {
           {t('pk.common.save')}
         </button>
       </Card>
+      <RosterAdvice schedules={schedules} scheduleFor={scheduleFor} onApply={(id, s) => setSchedules((all) => ({ ...all, [id]: s }))} />
     </div>
+  );
+}
+
+/**
+ * The roster proposal: per clinic, everyone's working days moved to where the agenda of the last weeks was busiest for
+ * what she does (data/roster.ts). Taking it over changes her week here, which the agenda and planner follow.
+ */
+function RosterAdvice({
+  schedules,
+  scheduleFor,
+  onApply,
+}: {
+  schedules: Record<string, Schedule>;
+  scheduleFor: (id: string) => Schedule;
+  onApply: (id: string, s: Schedule) => void;
+}) {
+  const i18n = useI18n();
+  const { t, num } = i18n;
+  const { today, demo } = usePraktijk();
+  const agenda = useAgendaNow();
+  const [members] = useMembers();
+  const [where, setWhere] = useState<LocationId>(LOCATIONS[0].id);
+  const demand = useMemo(() => demandAt(where, today, agenda), [where, today, agenda]);
+  const advice = useMemo(() => suggestRoster({ locationId: where, members, schedules, demand }), [where, members, schedules, demand]);
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
+  const daysOf = (s: Schedule) => WEEKDAYS.filter((d) => s[d]?.on);
+  const changed = advice.filter((a) => daysOf(scheduleFor(a.memberId)).join() !== a.days.join());
+  const apply = (list: typeof advice) => {
+    for (const a of list) onApply(a.memberId, a.schedule);
+    demo(list.length === 1 ? t('pk.team.roster.applied', { name: nameOf(list[0].memberId) }) : t('pk.team.roster.appliedAll', { n: list.length }));
+  };
+  return (
+    <Card
+      className="span-12"
+      eyebrow={t('pk.team.roster.eyebrow')}
+      title={t('pk.team.roster.title')}
+      help={t('pk.team.roster.help', { weeks: ROSTER_WEEKS })}
+      actions={
+        <Seg value={where} onChange={setWhere} label={t('pk.common.location')} options={LOCATIONS.map((l) => ({ value: l.id, label: l.city }))} />
+      }
+    >
+      <TableWrap label={t('pk.team.roster.eyebrow')}>
+        <table className="pk-table">
+          <thead>
+            <tr>
+              <th>{t('pk.team.col.name')}</th>
+              <th>{t('pk.team.roster.now')}</th>
+              <th>{t('pk.team.roster.advice')}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {advice.map((a) => {
+              const now = daysOf(scheduleFor(a.memberId));
+              const same = now.join() === a.days.join();
+              return (
+                <tr key={a.memberId}>
+                  <td className="pk-cell-main">{nameOf(a.memberId)}</td>
+                  <td className="pk-muted">{now.map((d) => i18n.weekdayShort(weekdayDate(d))).join(' · ') || '–'}</td>
+                  <td>
+                    <span className="pk-row pk-tm-roster">
+                      {a.days.map((d) => (
+                        <Chip key={d} tone={now.includes(d) ? 'outline' : 'brand'}>
+                          {i18n.weekdayShort(weekdayDate(d))} · {t('pk.team.roster.hours', { n: num(a.load[d]) })}
+                        </Chip>
+                      ))}
+                    </span>
+                  </td>
+                  <td className="end">
+                    {same ? (
+                      <span className="pk-muted pk-small">{t('pk.team.roster.same')}</span>
+                    ) : (
+                      <button type="button" className="btn btn-ghost btn-small" onClick={() => apply([a])}>
+                        {t('pk.team.roster.apply')}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </TableWrap>
+      {changed.length > 1 ? (
+        <button type="button" className="btn btn-primary btn-small" onClick={() => apply(changed)}>
+          {t('pk.team.roster.applyAll', { n: changed.length })}
+        </button>
+      ) : null}
+    </Card>
   );
 }

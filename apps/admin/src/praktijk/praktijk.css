@@ -905,3 +905,15 @@ select.pk-input {
     align-items: end;
   }
 }
+
+/* A line that says something is missing (bad) or in order (good), with its icon in the same colour. */
+.pk-bad {
+  color: var(--bad);
+}
+.pk-good {
+  color: var(--good);
+}
+.pk-bad svg,
+.pk-good svg {
+  vertical-align: -2px;
+}

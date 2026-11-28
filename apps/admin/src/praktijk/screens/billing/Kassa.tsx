@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
 import { agendaDay, clientFor } from '../../data/core';
-import { byBarcode, lineFor, nextNumber, PACKAGE_EAN, PACKAGE_ZONES, packageTotal, PAY_METHODS, PRODUCT_EAN, round2, totals, type Invoice, type InvoiceLine, type LineRef } from '../../data/billing';
+import { byBarcode, lineFor, PACKAGE_EAN, PACKAGE_ZONES, packageTotal, PAY_METHODS, PRODUCT_EAN, round2, totals, type Invoice, type InvoiceLine, type LineRef } from '../../data/billing';
 import { PkIcon } from '../../icons';
 import { Card, Chip, Empty, Seg, TableWrap, isolate, useMoney } from '../../kit';
 import { METHOD_KEY, useLineLabel } from './format';
@@ -66,9 +66,11 @@ export function KassaTab({ billing, onPreview }: { billing: Billing; onPreview: 
   const sale: Invoice = { ...billing.newInvoice('products', location, who, basket), id: 'basket' };
   const sum = totals(sale).total;
 
-  const checkout = (payments: Invoice['payments'], onAccount: boolean) => {
-    const number = nextNumber(billing.invoices, today.getFullYear());
-    const invoice: Invoice = { ...billing.newInvoice('products', location, who, basket), number, date: now, status: 'open' };
+  const checkout = async (payments: Invoice['payments'], onAccount: boolean) => {
+    const draft: Invoice = { ...billing.newInvoice('products', location, who, basket), date: now, status: 'open' };
+    const number = await billing.issue(draft);
+    if (!number) return;
+    const invoice: Invoice = { ...draft, number };
     billing.setInvoices((list) => [...list, invoice]);
     // Paying through the shared action also takes a gift card's part off its balance.
     billing.pay(invoice.id, payments, onAccount, number);

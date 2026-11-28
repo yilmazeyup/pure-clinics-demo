@@ -1186,3 +1186,14 @@
     display: none;
   }
 }
+}
+
+/* Why the advice says this many: pace, delivery time, the level to reorder at. */
+.pk-st-why {
+  display: block;
+  margin-top: 4px;
+  max-width: 26ch;
+  margin-inline-start: auto;
+  white-space: normal;
+  line-height: 1.35;
+}

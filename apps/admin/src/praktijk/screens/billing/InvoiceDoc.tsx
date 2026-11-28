@@ -1,9 +1,10 @@
-import { LOCATIONS, PURE_CLINICS, treatmentById } from '@pure-clinics/shared';
+import { LOCATIONS, treatmentById } from '@pure-clinics/shared';
 import type { CSSProperties } from 'react';
 
 import { useI18n } from '../../../i18n';
-import { usePraktijk } from '../../context';
-import { clientFor, codesOf, dmy, insurerById, LOCATION_AGB, PRACTICE, staffById } from '../../data/core';
+import { usePraktijk, useShared } from '../../context';
+import { seedBusiness, showBtw, showIban, type BusinessDetails } from '../../data/business';
+import { clientFor, codesOf, dmy, insurerById, LOCATION_AGB, staffById } from '../../data/core';
 import { totals, type Claim, type Invoice, type InvoiceLayout } from '../../data/billing';
 import { Chip, isolate, useMoney } from '../../kit';
 import { dueDate } from './state';
@@ -22,7 +23,8 @@ export function InvoiceDoc({ invoice, layout, claim }: { invoice: Invoice; layou
   const money = useMoney();
   const label = useLineLabel();
   const loc = LOCATIONS.find((l) => l.id === invoice.locationId) ?? LOCATIONS[0];
-  const [street, postcode] = loc.address.split(', ');
+  // The sender as the business entered it (Instellingen › Praktijkgegevens): name, address, KvK and btw-id are required.
+  const [business] = useShared<BusinessDetails>('settings.business', seedBusiness);
   const client = clientFor(invoice.short, invoice.locationId, today);
   const sums = totals(invoice);
   const practitioner = invoice.practitioner ? staffById(invoice.practitioner) : null;
@@ -36,21 +38,21 @@ export function InvoiceDoc({ invoice, layout, claim }: { invoice: Invoice; layou
   return (
     <article className="pk-bi-doc" style={{ '--doc-accent': layout.accent } as CSSProperties} aria-label={title}>
       <header className={`pk-bi-doc-head pk-bi-doc-head--${layout.logo}`}>
-        <span className="pk-bi-doc-mark" aria-label="Pure Clinics">
-          <b>PURE</b>CLINICS
+        <span className="pk-bi-doc-mark" aria-label={business.name}>
+          <b>{business.name}</b>
         </span>
         <span className="pk-bi-doc-rule" />
       </header>
 
       <div className="pk-bi-doc-top">
         <div className="pk-bi-doc-from">
-          <strong>{PRACTICE.name}</strong>
-          <span>{street}</span>
+          <strong>{business.name}</strong>
+          <span>{business.street}</span>
           <span>
-            {postcode} {loc.city}
+            {business.postcode} {business.city}
           </span>
-          <span className="pk-bi-ltr">{loc.phone}</span>
-          <span className="pk-bi-ltr">{PURE_CLINICS.email}</span>
+          <span className="pk-bi-ltr">{loc.phone || business.phone}</span>
+          <span className="pk-bi-ltr">{business.email}</span>
         </div>
         <div className="pk-bi-doc-to">
           <span className="eyebrow">{t('pk.facturen.doc.to')}</span>
@@ -154,6 +156,9 @@ export function InvoiceDoc({ invoice, layout, claim }: { invoice: Invoice; layou
             <dd>{money(0)}</dd>
           </div>
         ) : null}
+        {invoice.lines.some((l) => l.vat === 0) ? (
+          <p className="pk-small pk-muted pk-bi-doc-exempt">{t('pk.facturen.doc.vatExemptLaw')}</p>
+        ) : null}
         <div className="pk-bi-doc-total">
           <dt>{t('pk.common.total')}</dt>
           <dd>{money(sums.total)}</dd>
@@ -231,9 +236,11 @@ export function InvoiceDoc({ invoice, layout, claim }: { invoice: Invoice; layou
         <p>{layout.footer ?? t('pk.facturen.doc.footer', { term: layout.term })}</p>
         <p className="pk-bi-doc-legal">
           {[
-            layout.showAgb ? `AGB ${PRACTICE.agb}` : null,
-            layout.showKvk ? `KvK ${PRACTICE.kvk}` : null,
-            layout.showIban ? `IBAN ${PRACTICE.iban}` : null,
+            layout.showAgb ? `AGB ${business.agb}` : null,
+            // KvK and btw-id are required on every Dutch invoice, whatever the layout says.
+            `KvK ${business.kvk}`,
+            business.btw ? `btw ${showBtw(business.btw)}` : null,
+            layout.showIban ? `IBAN ${showIban(business.iban)}` : null,
           ]
             .filter(Boolean)
             .map((part) => (

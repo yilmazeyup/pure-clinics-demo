@@ -266,4 +266,9 @@ export const voorraad: Record<keyof typeof source, string> = {
   'pk.voorraad.part.label': 'Shop online o magazzino',
   'pk.voorraad.part.web': 'Shop online',
   'pk.voorraad.part.stock': 'Magazzino e acquisti',
+  'pk.voorraad.order.why': '±{perWeek} a settimana · consegna in {lead} giorni lavorativi · ordina sotto {at} · basta per {weeks} settimane',
+  'pk.voorraad.order.whyMin': 'Non è uscito nelle ultime settimane: fino al doppio del minimo ({min})',
+  'pk.voorraad.mail.sentReal': 'L’ordine {number} è stato inviato a {email}.',
+  'pk.voorraad.mail.noAddress': 'Questo fornitore non ha ancora un vero indirizzo e-mail. Aggiungilo in Fornitori, poi ordina di nuovo.',
+  'pk.voorraad.mail.failed': 'Invio non riuscito. L’ordine non è stato effettuato; riprova.',
 };

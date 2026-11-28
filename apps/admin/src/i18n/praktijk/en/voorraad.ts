@@ -266,4 +266,9 @@ export const voorraad: Record<keyof typeof source, string> = {
   'pk.voorraad.part.label': 'Webshop or stock',
   'pk.voorraad.part.web': 'Webshop',
   'pk.voorraad.part.stock': 'Stock & purchasing',
+  'pk.voorraad.order.why': '±{perWeek} a week going out · {lead} working days to deliver · order below {at} · enough for {weeks} weeks',
+  'pk.voorraad.order.whyMin': 'Did not go out in recent weeks: up to twice the minimum ({min})',
+  'pk.voorraad.mail.sentReal': 'Order {number} was mailed to {email}.',
+  'pk.voorraad.mail.noAddress': 'This supplier has no real e-mail address yet. Add it under Suppliers, then order again.',
+  'pk.voorraad.mail.failed': 'Mailing failed. The order was not placed; please try again.',
 };

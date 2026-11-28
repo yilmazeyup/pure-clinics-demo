@@ -1,10 +1,11 @@
-import { LOCALE_NAMES, LOCALES, LOCATIONS, PURE_CLINICS, TREATMENTS, type Locale, type TreatmentId } from '@pure-clinics/shared';
+import { LOCALE_NAMES, LOCALES, LOCATIONS, TREATMENTS, type Locale, type TreatmentId } from '@pure-clinics/shared';
 import { useState } from 'react';
 
 import { CATEGORY_COLOR } from '../../../components/ClinicsView';
 import { useI18n } from '../../../i18n';
 import { useShared, usePraktijk } from '../../context';
-import { CONDITIONS, codesOf, LOCATION_AGB, PRACTICE } from '../../data/core';
+import { businessIssues, seedBusiness, type BusinessDetails } from '../../data/business';
+import { CONDITIONS, codesOf } from '../../data/core';
 import { Card, Chip, Field, TableWrap, Toggle, useMoney } from '../../kit';
 import { PkIcon } from '../../icons';
 
@@ -20,47 +21,61 @@ export function MasterTab() {
   );
 }
 
+/**
+ * The business's own details, as they go on every invoice: kept at Huidly ("settings.business"). What a Dutch invoice
+ * needs and is still missing or wrong is named under the form.
+ */
 function ClinicDetails() {
   const { t } = useI18n();
   const { demo } = usePraktijk();
-  const [nijmegen, uden] = LOCATIONS;
+  const [saved, setSaved] = useShared<BusinessDetails>('settings.business', seedBusiness);
+  const [form, setForm] = useState<BusinessDetails>(saved);
+  const issues = businessIssues(form);
+  const set = (patch: Partial<BusinessDetails>) => setForm((f) => ({ ...f, ...patch }));
+  const text = (key: keyof BusinessDetails, label: string, mono = false, wide = false) => (
+    <Field label={label} wide={wide}>
+      <input className={`pk-input${mono ? ' pk-mono' : ''}`} value={String(form[key] ?? '')} onChange={(e) => set({ [key]: e.target.value } as Partial<BusinessDetails>)} />
+    </Field>
+  );
   return (
     <Card className="span-6" feature="u.clinic" eyebrow={t('pk.instellingen.clinic.eyebrow')} title={t('pk.instellingen.clinic.title')} help={t('pk.instellingen.clinic.help')}>
       <form
         className="pk-form"
         onSubmit={(e) => {
           e.preventDefault();
-          demo(t('pk.common.demoSaved'));
+          setSaved(form);
+          demo(t('pk.instellingen.clinic.saved'));
         }}
       >
-        <Field label={t('pk.instellingen.clinic.name')}>
-          <input className="pk-input" defaultValue={PRACTICE.name} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.email')}>
-          <input className="pk-input" defaultValue={PURE_CLINICS.email} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.address')} wide>
-          <input className="pk-input" defaultValue={`${nijmegen.address} ${nijmegen.city}`} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.phone')}>
-          <input className="pk-input" defaultValue={PURE_CLINICS.phone} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.agbPractice')} hint={t('pk.common.fake')}>
-          <input className="pk-input pk-mono" defaultValue={PRACTICE.agb} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.agbLocation', { city: nijmegen.city })}>
-          <input className="pk-input pk-mono" defaultValue={LOCATION_AGB.nijmegen} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.agbLocation', { city: uden.city })}>
-          <input className="pk-input pk-mono" defaultValue={LOCATION_AGB.uden} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.kvk')} hint={t('pk.common.fake')}>
-          <input className="pk-input pk-mono" defaultValue={PRACTICE.kvk} />
-        </Field>
-        <Field label={t('pk.instellingen.clinic.iban')} hint={t('pk.common.fake')}>
-          <input className="pk-input pk-mono" defaultValue={PRACTICE.iban} />
-        </Field>
+        {text('name', t('pk.instellingen.clinic.name'), false, true)}
+        {text('street', t('pk.instellingen.clinic.street'), false, true)}
+        {text('postcode', t('pk.instellingen.clinic.postcode'), true)}
+        {text('city', t('pk.instellingen.clinic.city'))}
+        {text('email', t('pk.instellingen.clinic.email'))}
+        {text('phone', t('pk.instellingen.clinic.phone'))}
+        {text('kvk', t('pk.instellingen.clinic.kvk'), true)}
+        {text('btw', t('pk.instellingen.clinic.btw'), true)}
+        {text('iban', t('pk.instellingen.clinic.iban'), true, true)}
+        {text('agb', t('pk.instellingen.clinic.agbPractice'), true)}
+        {LOCATIONS.map((l) => (
+          <Field key={l.id} label={t('pk.instellingen.clinic.agbLocation', { city: l.city })}>
+            <input className="pk-input pk-mono" value={form.agbLocations[l.id] ?? ''} onChange={(e) => set({ agbLocations: { ...form.agbLocations, [l.id]: e.target.value } })} />
+          </Field>
+        ))}
         <div className="pk-field--wide">
+          {issues.length ? (
+            <ul className="pk-list pk-small">
+              {issues.map((k) => (
+                <li key={k} className="pk-bad">
+                  <PkIcon name="warning" size={14} /> {t(`pk.instellingen.clinic.issue.${k}`)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="pk-small pk-good">
+              <PkIcon name="check" size={14} /> {t('pk.instellingen.clinic.ready')}
+            </p>
+          )}
           <button className="btn btn-primary btn-small" type="submit">
             {t('pk.common.save')}
           </button>

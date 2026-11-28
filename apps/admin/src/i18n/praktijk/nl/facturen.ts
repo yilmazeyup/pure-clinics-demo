@@ -319,4 +319,7 @@ export const facturen = {
   'pk.facturen.deposit.help': 'Contant geld dat naar de bank gaat, gaat uit de kas en telt mee in de kascontrole.',
   'pk.facturen.deposit.add': 'Storting boeken',
   'pk.facturen.deposit.done': 'Storting geboekt.',
+  'pk.facturen.doc.vatExemptLaw': 'Vrijgesteld van btw: medische zorg (art. 11 lid 1 sub g Wet op de omzetbelasting 1968).',
+  'pk.facturen.needDetails': 'Vul eerst de praktijkgegevens aan (KvK, btw-nummer, IBAN, adres) bij Instellingen: een officiële factuur heeft ze nodig.',
+  'pk.facturen.issueFailed': 'Het factuurnummer kon niet worden opgehaald bij Huidly. Er is niets definitief gemaakt; probeer het opnieuw.',
 };

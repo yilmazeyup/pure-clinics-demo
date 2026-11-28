@@ -14,6 +14,8 @@ export type Transport = {
   values: (keys?: string[]) => Promise<Stored[]>;
   /** Saves a piece based on a version; when someone saved in between, what is there now. */
   put: (key: string, value: unknown, version: string | null) => Promise<{ version: string } | { conflict: { version: string | null; value: unknown } }>;
+  /** Asks Huidly to do something for the business (send a purchase order, …): a path like "purchase/mail". */
+  post?: (path: string, body: unknown) => Promise<unknown>;
 };
 export type SharedStatus = 'local' | 'loading' | 'ready' | 'error';
 
@@ -179,6 +181,15 @@ async function save(key: string) {
   }
 }
 
+/**
+ * Asks Huidly to do something for the business, e.g. mail a purchase order to a supplier. Without a connection (the demo
+ * accounts on this computer) nothing leaves the building: the answer is `{ demo: true }`.
+ */
+export async function huidlyAction<T = unknown>(path: string, body: unknown): Promise<T | { demo: true }> {
+  if (!transport?.post) return { demo: true };
+  return (await transport.post(path, body)) as T;
+}
+
 export const sharedHas = (key: string) => values.has(key);
 export const sharedGet = <T,>(key: string): T | undefined => values.get(key) as T | undefined;
 
@@ -196,8 +207,9 @@ export function sharedSet(key: string, value: unknown) {
 export const useSharedValue = <T,>(key: string): T | undefined => useSyncExternalStore(subscribe, () => values.get(key) as T | undefined);
 export const useSharedStatus = (): SharedStatus => useSyncExternalStore(subscribe, () => status);
 
-/** A transport over fetch, for a base address like "/api/programma/pure/store". */
-export function fetchTransport(base: string, init: () => RequestInit): Transport {
+/** A transport over fetch, for the business's address at Huidly like "/api/programma/pure" (the pieces are under /store). */
+export function fetchTransport(root: string, init: () => RequestInit): Transport {
+  const base = `${root}/store`;
   const call = async <T,>(path: string, more: RequestInit = {}): Promise<T> => {
     const first = init();
     const res = await fetch(base + path, { cache: 'no-store', ...first, ...more, headers: { ...(first.headers ?? {}), ...(more.headers ?? {}) } });
@@ -216,6 +228,19 @@ export function fetchTransport(base: string, init: () => RequestInit): Transport
       });
       if (r.error === 'changed') return { conflict: { version: (r.version as string | null) ?? null, value: r.value ?? null } };
       return { version: r.version! };
+    },
+    post: async (path, body) => {
+      const first = init();
+      const res = await fetch(`${root}/${path}`, {
+        ...first,
+        method: 'POST',
+        cache: 'no-store',
+        headers: { ...(first.headers ?? {}), 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(String(res.status)), { status: res.status, code: (answer as { error?: string }).error ?? '' });
+      return answer;
     },
   };
 }

@@ -25,13 +25,18 @@ import {
   type StripCard,
 } from '../../data/billing';
 import { seedGiftCards, type GiftCard, type StockLevels } from '../../data/shared';
-import { stockAt } from '../../data/stock';
+import { stockAt, type Move } from '../../data/stock';
+import { encode, huidlyAction, sharedGet, useSharedStatus } from '../../../data/sharedStore';
+import { businessIssues, seedBusiness, type BusinessDetails } from '../../data/business';
 
 /**
  * Everything at the desk, shared by Facturen & kassa and Declaraties: invoices, claims, gift and strip cards, stock and
  * the cash drawer, with the actions that keep them consistent (a final insured invoice becomes a claim, a product
  * credit puts the stock back, a gift card is valid once its invoice is final).
  */
+/** Who books a desk sale in the stock moves: the front desk of that clinic. */
+const DESK: Record<LocationId, StaffId> = { nijmegen: 'husna', uden: 'nadila' };
+
 export function useBilling() {
   const { today, now, demo } = usePraktijk();
   const { t } = useI18n();
@@ -41,21 +46,65 @@ export function useBilling() {
   const [giftcards, setGiftcards] = useShared<GiftCard[]>('giftcards', () => seedGiftCards(today));
   const [giftUses, setGiftUses] = useShared<Record<string, GiftUse[]>>('giftUses', () => seed().giftUses);
   const [stock, setStock] = useShared<StockLevels>('stock', () => stockAt(now));
+  const [, setMoves] = useShared<Move[]>('stockMoves', () => []);
   const [strips, setStrips] = useShared<StripCard[]>('strips', () => seed().strips);
   const [bookings, setBookings] = useShared<CashBooking[]>('cashBookings', () => seed().bookings);
   const [checks, setChecks] = useShared<CashCheck[]>('cashChecks', () => seed().checks);
   const [closures, setClosures] = useShared<{ locationId: LocationId; day: string; at: Date }[]>('closures', () => []);
   const [layout, setLayout] = useShared<InvoiceLayout>('invoiceLayout', () => DEFAULT_LAYOUT);
 
+  const [business] = useShared<BusinessDetails>('settings.business', seedBusiness);
+  const connected = useSharedStatus() === 'ready';
+  /** The invoices as they stand right now, also after an await. */
+  const current = () => sharedGet<Invoice[]>('invoices') ?? invoices;
+
+  /**
+   * The official number for a final invoice or credit note. Huidly hands it out, one after the other per year without
+   * gaps, and keeps an unchangeable copy (functions/invoices.js); on this computer's demo accounts the program counts
+   * itself. Null when the business's details are not complete yet: a Dutch invoice needs them.
+   */
+  const issue = async (draft: Invoice): Promise<string | null> => {
+    if (connected && businessIssues(business).length) {
+      demo(t('pk.facturen.needDetails'));
+      return null;
+    }
+    const year = draft.date.getFullYear();
+    const local = nextNumber(current(), year);
+    const after = Number(local.split('-')[1]) - 1;
+    try {
+      const answer = await huidlyAction<{ number: string }>('invoices/issue', { year, after, invoice: encode({ ...draft, number: null, business }) });
+      return 'demo' in answer ? local : answer.number;
+    } catch {
+      demo(t('pk.facturen.issueFailed'));
+      return null;
+    }
+  };
+
   const update = (id: string, change: (inv: Invoice) => Invoice) => setInvoices((list) => list.map((i) => (i.id === id ? change(i) : i)));
 
-  /** Moves product units on or off the shelf of a location. */
-  const moveStock = (locationId: LocationId, lines: InvoiceLine[], sign: 1 | -1) =>
+  /**
+   * Moves product units on or off the shelf of a location, and logs it in the stock moves: a sale at the desk goes out,
+   * a credited product comes back. The order advice counts these moves, so it knows how fast a product goes.
+   */
+  const moveStock = (locationId: LocationId, lines: InvoiceLine[], sign: 1 | -1) => {
+    const products = lines.filter((l) => l.ref.type === 'product' && l.qty);
+    if (!products.length) return;
     setStock((levels) => {
       const next = { ...levels, [locationId]: { ...levels[locationId] } };
-      for (const l of lines) if (l.ref.type === 'product') next[locationId][l.ref.id] = Math.max(0, (next[locationId][l.ref.id] ?? 0) + sign * l.qty);
+      for (const l of products) if (l.ref.type === 'product') next[locationId][l.ref.id] = Math.max(0, (next[locationId][l.ref.id] ?? 0) + sign * l.qty);
       return next;
     });
+    const at = new Date(now);
+    const stamp = at.getTime().toString(36);
+    setMoves((list) => [
+      ...products.flatMap((l, n): Move[] =>
+        l.ref.type === 'product'
+          ? [{ id: `desk-${stamp}-${n}`, at, locationId, product: l.ref.id, qty: sign * Math.abs(l.qty), reason: sign < 0 ? 'sale' : 'return', by: DESK[locationId], channel: 'desk' }]
+          : [],
+      ),
+      ...list,
+    ]);
+  };
 
   /** One invoice per episode: a second treatment of the same episode today joins the concept that is already open. */
   const invoiceAppt = (appt: ApptRef): string => {
@@ -121,23 +170,26 @@ export function useBilling() {
    * Makes a concept final: the next number, and then by payer: a claim for a contracted insurer, a restitutienota for
    * the client, or an open invoice. Gift cards sold on it become valid.
    */
-  const finalize = (id: string): Invoice | null => {
-    const inv = invoices.find((i) => i.id === id);
+  const finalize = async (id: string): Promise<Invoice | null> => {
+    const inv = current().find((i) => i.id === id);
     if (!inv || inv.status !== 'concept') return null;
-    const number = nextNumber(invoices, today.getFullYear());
     const total = totals(inv).total;
-    const final: Invoice = {
+    const draft: Invoice = {
       ...inv,
-      number,
       date: inv.date > now ? now : inv.date,
       kind: inv.payer === 'restitutie' && inv.kind === 'invoice' ? 'restitutie' : inv.kind,
       status: inv.payer === 'insurer' ? 'insurer' : total <= 0 ? 'paid' : 'open',
     };
+    const number = await issue(draft);
+    if (!number) return null;
+    const final: Invoice = { ...draft, number };
     setInvoices((list) => list.map((i) => (i.id === id ? final : i)));
     if (final.payer === 'insurer') {
       const client = clientFor(inv.short, inv.locationId, today);
       setClaims((list) => [...list, claimFrom(final, client, `cl-${final.id}`)]);
     }
+    // Products on the invoice leave the shelf once it is final (the till takes them off at the sale itself).
+    moveStock(inv.locationId, inv.lines, -1);
     const codes = inv.lines.flatMap((l) => (l.ref.type === 'giftcard' ? [l.ref.code] : []));
     if (codes.length) setGiftcards((cards) => cards.map((c) => (codes.includes(c.code) ? { ...c, final: true, invoice: number } : c)));
     return final;
@@ -163,8 +215,8 @@ export function useBilling() {
   };
 
   /** A credit invoice for the chosen lines, final at once; credited products go back on the shelf. */
-  const credit = (id: string, keys: string[]): Invoice | null => {
-    const inv = invoices.find((i) => i.id === id);
+  const credit = async (id: string, keys: string[]): Promise<Invoice | null> => {
+    const inv = current().find((i) => i.id === id);
     if (!inv || !keys.length) return null;
     const sums = totals(inv);
     const factor = sums.gross ? sums.total / sums.gross : 1;
@@ -172,7 +224,7 @@ export function useBilling() {
     const creditInv: Invoice = {
       ...inv,
       id: `cr-${inv.id}-${Date.now()}`,
-      number: nextNumber(invoices, today.getFullYear()),
+      number: null,
       kind: 'credit',
       status: 'paid',
       date: now,
@@ -186,6 +238,9 @@ export function useBilling() {
     // A paid invoice is refunded the way it was paid; an open one simply closes.
     const refund = lines.reduce((s, l) => s + l.qty * l.unit, 0);
     if (inv.status === 'paid') creditInv.payments = [{ method: inv.payments[0]?.method ?? 'pin', amount: round2(refund), at: now }];
+    const number = await issue(creditInv);
+    if (!number) return null;
+    creditInv.number = number;
     const all = keys.length === inv.lines.length;
     setInvoices((list) => [...list.map((i) => (i.id === id ? { ...i, status: all ? ('credited' as const) : i.status } : i)), creditInv]);
     if (lines.some((l) => l.ref.type === 'product')) {
@@ -196,20 +251,23 @@ export function useBilling() {
   };
 
   /** The part a partly approved claim did not cover: a restnota for the client, open on account. */
-  const restnota = (claimId: string) => {
+  const restnota = async (claimId: string) => {
     const claim = claims.find((c) => c.id === claimId);
     if (!claim || claim.approved === null) return;
     const rest = round2(claim.amount - claim.approved);
     const client = clientFor(claim.short, claim.locationId, today);
     const inv: Invoice = {
       ...newInvoice('restnota', claim.locationId, claim.short, [{ ...lineFor({ type: 'treatment', id: claim.treatment }), unit: rest, vat: 0 }]),
-      number: nextNumber(invoices, today.getFullYear()),
+      number: null,
       status: 'open',
       onAccount: true,
       practitioner: claim.practitioner as StaffId,
       episode: { condition: episodeFor(client, claim.treatment).condition, zt: claim.zt, start: claim.start, diagnosis: claim.diagnosis },
       creditOf: claim.invoiceNumber ?? undefined,
     };
+    const number = await issue(inv);
+    if (!number) return;
+    inv.number = number;
     setInvoices((list) => [...list, inv]);
     setClaims((list) => list.map((c) => (c.id === claimId ? { ...c, rest: 'nota' } : c)));
     return inv;
@@ -290,6 +348,7 @@ export function useBilling() {
     invoiceAppt,
     newInvoice,
     finalize,
+    issue,
     pay,
     credit,
     restnota,

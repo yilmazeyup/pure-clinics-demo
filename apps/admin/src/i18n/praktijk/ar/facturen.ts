@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'النقد الذي يذهب إلى البنك يخرج من الصندوق ويُحتسب في مراجعة الصندوق.',
   'pk.facturen.deposit.add': 'سجّل الإيداع',
   'pk.facturen.deposit.done': 'سُجّل الإيداع.',
+  'pk.facturen.doc.vatExemptLaw': 'معفى من ضريبة القيمة المضافة: رعاية طبية (المادة 11 الفقرة 1 البند g من قانون ضريبة المبيعات الهولندي 1968).',
+  'pk.facturen.needDetails': 'أكمل أولًا بيانات العيادة (الغرفة التجارية، رقم الضريبة، IBAN، العنوان) في الإعدادات: الفاتورة الرسمية تحتاجها.',
+  'pk.facturen.issueFailed': 'تعذّر جلب رقم الفاتورة من Huidly. لم يُعتمد شيء؛ حاول مرة أخرى.',
 };

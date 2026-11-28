@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'Cash that goes to the bank leaves the till and counts in the cash check.',
   'pk.facturen.deposit.add': 'Record deposit',
   'pk.facturen.deposit.done': 'Deposit recorded.',
+  'pk.facturen.doc.vatExemptLaw': 'Exempt from VAT: medical care (art. 11(1)(g) Dutch VAT Act 1968).',
+  'pk.facturen.needDetails': 'First complete the practice details (KvK, VAT number, IBAN, address) under Settings: an official invoice needs them.',
+  'pk.facturen.issueFailed': 'The invoice number could not be fetched from Huidly. Nothing was made final; please try again.',
 };

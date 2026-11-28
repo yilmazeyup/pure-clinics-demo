@@ -55,8 +55,8 @@ export function Editor({ invoice, billing, onPreview, onCredit }: Props) {
     setAdding('');
   };
 
-  const finalize = () => {
-    const final = billing.finalize(invoice.id);
+  const finalize = async () => {
+    const final = await billing.finalize(invoice.id);
     if (!final) return;
     if (final.payer === 'insurer') demo(t('pk.facturen.editor.toClaims', { insurer: insurer.name }));
     else demo(t('pk.facturen.editor.finalized', { number: final.number ?? '' }));

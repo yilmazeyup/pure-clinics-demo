@@ -275,4 +275,9 @@ export const voorraad = {
   'pk.voorraad.part.label': 'Webshop of voorraad',
   'pk.voorraad.part.web': 'Webshop',
   'pk.voorraad.part.stock': 'Voorraad & inkoop',
+  'pk.voorraad.order.why': '±{perWeek} per week de deur uit · {lead} werkdagen levertijd · bestellen onder {at} · genoeg voor {weeks} weken',
+  'pk.voorraad.order.whyMin': 'Ging de laatste weken niet de deur uit: tot twee keer het minimum ({min})',
+  'pk.voorraad.mail.sentReal': 'Bestelling {number} is gemaild naar {email}.',
+  'pk.voorraad.mail.noAddress': 'Deze leverancier heeft nog geen echt e-mailadres. Vul het in bij Leveranciers en bestel dan opnieuw.',
+  'pk.voorraad.mail.failed': 'Mailen lukte niet. De bestelling is niet geplaatst; probeer het opnieuw.',
 };

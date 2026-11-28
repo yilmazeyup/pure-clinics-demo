@@ -9,6 +9,7 @@ import { HuidlyError, jsonInit, teamCall, useHuidlyTeam, ZAAK } from './client';
 const transport: Transport = {
   list: () => teamCall<{ items: { key: string; version: string }[] }>('/store').then((r) => r.items),
   values: (keys) => teamCall<{ items: Stored[] }>(`/store?values=1${keys ? `&keys=${keys.map(encodeURIComponent).join(',')}` : ''}`).then((r) => r.items),
+  post: (path, body) => teamCall(`/${path}`, jsonInit('POST', body)),
   put: async (key, value, version) => {
     try {
       return await teamCall<{ version: string }>(`/store/${encodeURIComponent(key)}`, jsonInit('POST', { value, version }));

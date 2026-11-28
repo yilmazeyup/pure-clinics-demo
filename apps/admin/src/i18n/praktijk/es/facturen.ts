@@ -319,4 +319,7 @@ export const facturen: Record<keyof typeof source, string> = {
   'pk.facturen.deposit.help': 'El efectivo que se lleva al banco sale de la caja y cuenta en el arqueo.',
   'pk.facturen.deposit.add': 'Anotar depósito',
   'pk.facturen.deposit.done': 'Depósito anotado.',
+  'pk.facturen.doc.vatExemptLaw': 'Exento de IVA: atención médica (art. 11, apdo. 1, letra g de la ley neerlandesa del IVA de 1968).',
+  'pk.facturen.needDetails': 'Completa primero los datos del centro (KvK, número de IVA, IBAN, dirección) en Ajustes: una factura oficial los necesita.',
+  'pk.facturen.issueFailed': 'No se pudo obtener el número de factura de Huidly. No se ha hecho nada definitivo; inténtalo de nuevo.',
 };

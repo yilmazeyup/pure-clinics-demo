@@ -103,9 +103,9 @@ export function BillingScreen() {
       <CreditModal
         invoice={crediting}
         onClose={() => setCrediting(null)}
-        onCredit={(keys) => {
+        onCredit={async (keys) => {
           if (!crediting) return;
-          const made = billing.credit(crediting.id, keys);
+          const made = await billing.credit(crediting.id, keys);
           setCrediting(null);
           if (made) setSelected(made.id);
         }}
@@ -394,8 +394,8 @@ function InvoicesTab({ billing, selected, onSelect, onPreview, onCredit }: TabPr
                       <button
                         type="button"
                         className="btn btn-primary btn-small"
-                        onClick={() => {
-                          const inv = billing.restnota(c.id);
+                        onClick={async () => {
+                          const inv = await billing.restnota(c.id);
                           if (inv) {
                             select(inv.id);
                             demo(t('pk.facturen.rest.billedToast', { client: c.client }));

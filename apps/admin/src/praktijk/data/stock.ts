@@ -345,8 +345,47 @@ export function forecastAll(input: {
   return out.sort((a, b) => rank(a) - rank(b));
 }
 
-/** How many to ask for: up to twice the minimum, at least one, minus what is there and on its way. */
+/** How many to ask for without any use to go by: up to twice the minimum, at least one, minus what is there and on its way. */
 export const suggestedQty = (level: number, onWay: number, min: number) => Math.max(1, min * 2 - level - onWay);
+
+/** An order should last about two weeks after it arrives, so ordering stays a job for every other week. */
+export const COVER_DAYS = 14;
+/** On top of what goes out while waiting for the delivery, a week's worth stays as a reserve. */
+export const RESERVE_DAYS = 7;
+
+/** Working days of delivery as calendar days: a week has five working days. */
+const calendarDays = (workdays: number) => Math.ceil((workdays * 7) / 5);
+
+export type OrderAdvice = {
+  /** How many to order. */
+  qty: number;
+  /** Below this the product should be ordered: what goes out during the delivery time plus the reserve (never below the minimum). */
+  reorderAt: number;
+  perDay: number;
+  leadDays: number;
+  /** `use`: worked out from how fast it goes; `minimum`: nothing went out lately, so from the minimum. */
+  basis: 'use' | 'minimum';
+};
+
+/**
+ * How many to order of a product at a clinic, like a buyer would reckon it: what goes out per day over the last four
+ * weeks, times the delivery time plus two weeks, plus a week's reserve, minus what is on the shelf and on its way.
+ * A product that did not go out lately is ordered up to twice its minimum.
+ */
+export function orderAdvice(input: { level: number; onWay: number; min: number; perDay: number; leadDays: number }): OrderAdvice {
+  const { level, onWay, min, perDay, leadDays } = input;
+  if (perDay <= 0) return { qty: suggestedQty(level, onWay, min), reorderAt: min, perDay: 0, leadDays, basis: 'minimum' };
+  const reorderAt = Math.max(min, Math.ceil(perDay * (calendarDays(leadDays) + RESERVE_DAYS)));
+  const target = reorderAt + Math.ceil(perDay * COVER_DAYS);
+  return { qty: Math.max(1, target - level - onWay), reorderAt, perDay, leadDays, basis: 'use' };
+}
+
+/** The next order number of a year: B-<year>-<three digits>, one higher than the highest of that year. */
+export function nextOrderNumber(orders: { number: string }[], year: number): string {
+  const prefix = `B-${year}-`;
+  const highest = orders.reduce((n, o) => (o.number.startsWith(prefix) ? Math.max(n, Number(o.number.slice(prefix.length)) || 0) : n), 0);
+  return `${prefix}${String(highest + 1).padStart(3, '0')}`;
+}
 
 /* ---------- Request list ---------- */
 

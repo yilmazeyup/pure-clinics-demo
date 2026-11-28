@@ -13,16 +13,21 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap"
     />
     <style>
+      /* The start page of the Pure Clinics demo: full width, cream and walnut, the type of the app
+         (Cormorant Garamond and Jost). Hairlines instead of boxes; the app and the admin screen side by side on a
+         soft band. Every text comes from TEXT below, in seven languages. */
       :root {
         --bg: #f7f3ec;
-        --surface: #ffffff;
+        --paper: #fdfaf5;
         --ink: #3f3128;
-        --muted: #908070;
-        --line: #e6dccf;
-        --accent: #3f3128;
-        --soft: #efe7dc;
+        --text: #5e4c40;
+        --muted: #8a7665;
+        --line: #e3d8ca;
+        --soft: #efe6da;
+        --walnut: #6f3a22;
         --display: 'Cormorant Garamond', Georgia, serif;
         --body: 'Jost', system-ui, sans-serif;
+        --pad: max(clamp(20px, 4.4vw, 72px), env(safe-area-inset-left, 0px));
       }
       * {
         box-sizing: border-box;
@@ -40,23 +45,29 @@
       a {
         color: inherit;
       }
-      .wrap {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding: 28px max(20px, env(safe-area-inset-right, 0px)) 56px max(20px, env(safe-area-inset-left, 0px));
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--walnut);
+        outline-offset: 3px;
       }
-      header {
+      img {
+        display: block;
+      }
+
+      /* Top bar */
+      .top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
+        padding: 20px var(--pad);
+        border-bottom: 1px solid var(--line);
       }
       /* The Pure Clinics wordmark in type: PURE a little heavier than CLINICS, both widely spaced. */
       .logo {
-        font: 300 17px/1 var(--body);
+        font: 300 16px/1 var(--body);
         letter-spacing: 0.36em;
         white-space: nowrap;
-        text-decoration: none;
       }
       .logo b {
         font-weight: 500;
@@ -64,186 +75,234 @@
       .lang {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 14px;
+        gap: 10px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--muted);
       }
       .lang select {
-        font: 500 15px var(--body);
+        appearance: none;
+        font: 400 15px var(--body);
+        letter-spacing: 0;
+        text-transform: none;
         color: var(--ink);
-        background: var(--surface);
+        background: transparent
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%233f3128' stroke-width='1.2'/%3E%3C/svg%3E")
+          no-repeat right 12px center;
         border: 1px solid var(--line);
-        border-radius: 8px;
-        height: 40px;
-        padding: 0 10px;
+        border-radius: 2px;
+        height: 38px;
+        padding: 0 32px 0 12px;
+        cursor: pointer;
+      }
+      [dir='rtl'] .lang select {
+        background-position: left 12px center;
+        padding: 0 12px 0 32px;
+      }
+
+      /* Opening: the title and what this is on the left, the explainer film on the right */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: clamp(28px, 5vw, 96px);
+        align-items: end;
+        padding: clamp(40px, 7vw, 112px) var(--pad) clamp(40px, 5vw, 80px);
       }
       h1 {
-        margin: 56px 0 0;
-        font: 300 clamp(44px, 7vw, 76px) / 1 var(--display);
-        letter-spacing: -0.01em;
+        margin: 0;
+        font: 300 clamp(54px, 8.2vw, 132px) / 0.94 var(--display);
+        letter-spacing: -0.015em;
         text-wrap: balance;
       }
       h1 em {
         font-style: italic;
+        color: var(--walnut);
       }
       .lead {
-        max-width: 640px;
-        margin: 18px 0 0;
-        font-size: 19px;
+        max-width: 620px;
+        margin: clamp(20px, 2.4vw, 32px) 0 0;
+        font-size: clamp(17px, 1.35vw, 20px);
+        color: var(--text);
+      }
+      .film {
+        display: block;
+        text-decoration: none;
+      }
+      .film .poster {
+        position: relative;
+        display: block;
+        overflow: hidden;
+      }
+      .film img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+      }
+      .film:hover img {
+        transform: scale(1.02);
+      }
+      .film .play {
+        position: absolute;
+        inset-inline-start: 18px;
+        bottom: 18px;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: rgba(253, 250, 245, 0.92);
+        display: grid;
+        place-items: center;
+      }
+      .film .play::after {
+        content: '';
+        margin-inline-start: 4px;
+        border-style: solid;
+        border-width: 9px 0 9px 15px;
+        border-color: transparent transparent transparent var(--ink);
+      }
+      [dir='rtl'] .film .play::after {
+        transform: scaleX(-1);
+      }
+      .film .cap {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 16px;
+        padding-top: 12px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+      .film strong {
+        font: 400 24px/1.15 var(--display);
+      }
+      .film .cap > span {
+        font-size: 14px;
+        color: var(--muted);
+        align-self: center;
+      }
+
+      /* The four other pieces of work, side by side */
+      .links {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(20px, 2.4vw, 40px);
+        padding: 0 var(--pad) clamp(56px, 7vw, 112px);
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--ink);
+        text-decoration: none;
+        counter-increment: tile;
+      }
+      .links {
+        counter-reset: tile;
+      }
+      .tile::before {
+        content: '0' counter(tile);
+        font-size: 13px;
+        letter-spacing: 0.12em;
         color: var(--muted);
       }
-      /* The way to the explainer video and the questions people ask. */
-      .web-link {
-        margin-top: 18px;
-        display: grid;
-        grid-template-columns: 180px minmax(0, 1fr);
-        align-items: center;
-        gap: 22px;
-        max-width: 760px;
-        padding: 10px 22px 10px 10px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        text-decoration: none;
-        transition: border-color 0.3s;
+      .tile .pic {
+        overflow: hidden;
+        background: var(--soft);
       }
-      .web-link:hover {
-        border-color: var(--ink);
-      }
-      .web-link img {
+      .tile img {
         width: 100%;
         aspect-ratio: 16 / 10;
         object-fit: cover;
-        border-radius: 10px;
+        transition: transform 0.6s ease;
       }
-      .web-link strong {
-        display: block;
-        font: 500 26px/1.1 var(--display);
+      .tile:hover img {
+        transform: scale(1.03);
       }
-      .web-link span span {
-        display: block;
-        margin-top: 4px;
+      .tile strong {
+        font: 400 clamp(26px, 2.1vw, 32px) / 1.05 var(--display);
+      }
+      .tile .body {
         font-size: 15px;
-        color: var(--muted);
+        line-height: 1.55;
+        color: var(--text);
       }
-      .web-link em {
-        display: inline-block;
-        margin-top: 10px;
+      .tile em {
+        margin-top: auto;
+        align-self: flex-start;
         font-style: normal;
         font-size: 14px;
+        color: var(--walnut);
         border-bottom: 1px solid currentColor;
+        padding-bottom: 1px;
       }
-      @media (max-width: 560px) {
-        .web-link {
-          grid-template-columns: 1fr;
-          padding: 10px 10px 16px;
-        }
-      }
-      .help-link {
-        margin-top: 26px;
-        display: inline-flex;
-        align-items: center;
-        gap: 14px;
-        padding: 12px 18px 12px 12px;
-        border-radius: 12px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        text-decoration: none;
-      }
-      .help-link .play {
-        flex: none;
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: var(--accent);
+
+      /* The app and the admin screen, live, on a soft band */
+      .demo {
         display: grid;
-        place-items: center;
-      }
-      .help-link .play::after {
-        content: '';
-        margin-inline-start: 3px;
-        border-style: solid;
-        border-width: 8px 0 8px 13px;
-        border-color: transparent transparent transparent #fff;
-      }
-      [dir='rtl'] .help-link .play::after {
-        transform: scaleX(-1);
-      }
-      .help-link strong {
-        display: block;
-        font-weight: 500;
-      }
-      .help-link span span {
-        font-size: 14.5px;
-        color: var(--muted);
-      }
-      .parts {
-        margin-top: 40px;
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: 22px;
+        grid-template-columns: minmax(340px, 4fr) minmax(0, 8fr);
+        gap: clamp(28px, 4.4vw, 80px);
+        padding: clamp(48px, 6vw, 96px) var(--pad);
+        background: var(--soft);
       }
       .part {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 26px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .copy {
         display: flex;
         flex-direction: column;
         gap: 14px;
-        min-width: 0;
       }
       .step {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font: 500 16px var(--body);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+      .step::before {
+        content: '0';
       }
       h2 {
         margin: 0;
-        font: 400 34px/1.1 var(--display);
+        font: 300 clamp(34px, 3.2vw, 48px) / 1.02 var(--display);
+        text-wrap: balance;
       }
       .part p {
         margin: 0;
-        color: var(--muted);
+        max-width: 620px;
+        color: var(--text);
       }
-      .try {
-        padding: 12px 14px;
-        border-radius: 10px;
-        background: var(--soft);
-        color: var(--ink) !important;
+      .part .try {
+        padding: 2px 0 2px 14px;
+        border-inline-start: 2px solid var(--walnut);
+        color: var(--ink);
         font-size: 15.5px;
+      }
+      [dir='rtl'] .part .try {
+        padding: 2px 14px 2px 0;
       }
       .button {
         align-self: flex-start;
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        height: 50px;
-        padding: 0 20px;
-        border-radius: 10px;
-        background: var(--accent);
-        color: #fff;
+        height: 48px;
+        padding: 0 22px;
+        border-radius: 2px;
+        background: var(--ink);
+        color: var(--paper);
         text-decoration: none;
         font-weight: 500;
+        font-size: 15.5px;
+        transition: background 0.2s;
       }
-      .button:focus-visible,
-      select:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
+      .button:hover {
+        background: var(--walnut);
       }
       .preview {
-        margin-top: 6px;
-        display: flex;
-        justify-content: center;
-        border-radius: 12px;
-        background: linear-gradient(180deg, #eee5d9, #fcf9f4);
-        padding: 22px 12px;
-        overflow: hidden;
+        margin-top: auto;
+        padding-top: 32px;
       }
       /* The member app runs live inside a phone outline (390 x 844, scaled down). */
       .phone {
@@ -252,7 +311,7 @@
         padding: 10px;
         border-radius: 40px;
         background: var(--ink);
-        flex: none;
+        box-shadow: 0 30px 60px -36px rgba(63, 49, 40, 0.55);
       }
       .phone .screen {
         width: calc(390px * 0.72);
@@ -260,8 +319,11 @@
         border-radius: 30px;
         overflow: hidden;
         background: var(--bg);
+        /* The full-size app overflows its scaled frame to the right, also on the Arabic page. */
+        direction: ltr;
       }
       .phone iframe {
+        display: block;
         width: 390px;
         height: 844px;
         border: 0;
@@ -272,26 +334,24 @@
       .window {
         display: block;
         width: 100%;
-        max-width: 640px;
-        border-radius: 12px;
+        border-radius: 6px;
         background: #fff;
-        border: 1px solid var(--line);
-        box-shadow: 0 20px 40px -24px rgba(63, 49, 40, 0.35);
+        box-shadow: 0 30px 60px -36px rgba(63, 49, 40, 0.55);
         overflow: hidden;
         text-decoration: none;
       }
       .window .bar {
-        height: 26px;
+        height: 28px;
         display: flex;
         align-items: center;
         gap: 6px;
-        padding: 0 10px;
+        padding: 0 12px;
         background: #f1eae0;
       }
       .window .bar i {
         width: 9px;
         height: 9px;
-        border-radius: 2px;
+        border-radius: 50%;
         background: #d8c9b5;
       }
       .window .view {
@@ -310,42 +370,121 @@
         transform-origin: top left;
         pointer-events: none;
       }
+      /* What is real and what is not */
       .facts {
-        margin-top: 22px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px;
+        gap: clamp(24px, 4.4vw, 80px);
+        padding: clamp(44px, 5vw, 80px) var(--pad) 0;
       }
       .fact {
-        padding: 20px 22px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: var(--surface);
+        padding-top: 14px;
+        border-top: 1px solid var(--ink);
       }
       .fact strong {
         display: block;
-        font: 400 26px/1.1 var(--display);
-        margin-bottom: 6px;
+        font: 400 clamp(26px, 2.2vw, 32px) / 1.1 var(--display);
+        margin-bottom: 8px;
       }
       .fact p {
         margin: 0;
-        color: var(--muted);
+        max-width: 640px;
+        color: var(--text);
       }
       footer {
-        margin-top: 40px;
+        margin-top: clamp(40px, 5vw, 72px);
+        padding: 20px var(--pad) 32px;
+        border-top: 1px solid var(--line);
         font-size: 14px;
         color: var(--muted);
       }
-      [dir='rtl'] .button {
-        align-self: flex-start;
+
+      @media (max-width: 1180px) {
+        .links {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          row-gap: clamp(36px, 5vw, 56px);
+        }
+        /* The app beside its phone, the admin screen below at full width. */
+        .demo {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 48px;
+        }
+        .demo .part + .part {
+          padding-top: 48px;
+          border-top: 1px solid rgba(63, 49, 40, 0.14);
+        }
+        .part.app {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          column-gap: clamp(28px, 5vw, 72px);
+          align-items: start;
+        }
+        .part.app .preview {
+          margin: 0;
+          padding: 0;
+        }
       }
-      @media (max-width: 920px) {
-        .parts,
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+      @media (max-width: 720px) {
+        .part.app {
+          display: flex;
+        }
+        .part.app .preview {
+          padding-top: 32px;
+        }
+      }
+      @media (max-width: 640px) {
+        .links {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 28px;
+        }
+        /* On a phone each piece is a row: the picture beside the words. */
+        .tile {
+          display: grid;
+          grid-template-columns: 112px minmax(0, 1fr);
+          grid-template-areas: 'no no' 'pic title' 'pic body' 'pic open';
+          grid-template-rows: auto auto auto 1fr;
+          column-gap: 16px;
+          row-gap: 6px;
+        }
+        .tile::before {
+          grid-area: no;
+        }
+        .tile .pic {
+          grid-area: pic;
+          align-self: start;
+        }
+        .tile img {
+          aspect-ratio: 1;
+        }
+        /* Pictures of a page: keep the start of the headline in view. */
+        .tile .page img {
+          object-position: left top;
+        }
+        .tile strong {
+          grid-area: title;
+          font-size: 24px;
+        }
+        .tile .body {
+          grid-area: body;
+          font-size: 14.5px;
+        }
+        .tile em {
+          grid-area: open;
+          margin-top: 4px;
+          align-self: start;
+          justify-self: start;
+        }
         .facts {
           grid-template-columns: minmax(0, 1fr);
         }
-        h1 {
-          margin-top: 36px;
+        .lang > span {
+          display: none;
         }
       }
       @media (max-width: 520px) {
@@ -357,57 +496,62 @@
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <header>
-        <span class="logo" role="img" aria-label="Pure Clinics"><b>PURE</b>CLINICS</span>
-        <label class="lang">
-          <span data-t="lang">Taal</span>
-          <select id="lang" aria-label="Taal">
-            <option value="nl">Nederlands</option>
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="es">Español</option>
-          </select>
-        </label>
-      </header>
+    <header class="top">
+      <span class="logo" role="img" aria-label="Pure Clinics"><b>PURE</b>CLINICS</span>
+      <label class="lang">
+        <span data-t="lang">Taal</span>
+        <select id="lang" aria-label="Taal">
+          <option value="nl">Nederlands</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+    </header>
 
-      <h1 data-t="title">Pure Clinics · <em>demo</em></h1>
-      <p class="lead" data-t="lead"></p>
-      <a class="help-link" id="open-help" href="hulp/">
-        <span class="play" aria-hidden="true"></span>
-        <span><strong data-t="helpTitle"></strong><span data-t="helpBody"></span></span>
-      </a>
+    <main>
+      <section class="hero">
+        <div>
+          <h1 data-t="title">Pure Clinics&nbsp;· <em>demo</em></h1>
+          <p class="lead" data-t="lead"></p>
+        </div>
+        <a class="film" id="open-help" href="hulp/">
+          <span class="poster"><img src="hulp/poster.jpg" alt="" /><span class="play" aria-hidden="true"></span></span>
+          <span class="cap"><strong data-t="helpTitle"></strong><span data-t="helpBody"></span></span>
+        </a>
+      </section>
 
-      <a class="web-link" id="open-web" href="website/">
-        <img src="website/img/close/c-web81-hero-s.webp" alt="" />
-        <span><strong data-t="webTitle"></strong><span data-t="webBody"></span><em data-t="webOpen"></em></span>
-      </a>
+      <nav class="links" aria-label="Pure Clinics">
+        <a class="tile" id="open-web" href="website/">
+          <span class="pic"><img src="website/img/close/c-web81-hero-s.webp" alt="" /></span>
+          <strong data-t="webTitle"></strong><span class="body" data-t="webBody"></span><em data-t="webOpen"></em>
+        </a>
+        <a class="tile" id="open-ig" href="instagram/">
+          <span class="pic"><img src="instagram/img/card.jpg" alt="" /></span>
+          <strong data-t="igTitle"></strong><span class="body" data-t="igBody"></span><em data-t="igOpen"></em>
+        </a>
+        <a class="tile" id="open-analyse" href="analyse/">
+          <span class="pic page"><img src="analyse/card.jpg" alt="" /></span>
+          <strong data-t="anTitle"></strong><span class="body" data-t="anBody"></span><em data-t="anOpen"></em>
+        </a>
+        <a class="tile" id="open-notes" href="werknotities/">
+          <span class="pic page"><img src="werknotities/card.jpg" alt="" /></span>
+          <strong data-t="noTitle"></strong><span class="body" data-t="noBody"></span><em data-t="noOpen"></em>
+        </a>
+      </nav>
 
-      <a class="web-link" id="open-ig" href="instagram/">
-        <img src="instagram/img/card.jpg" alt="" />
-        <span><strong data-t="igTitle"></strong><span data-t="igBody"></span><em data-t="igOpen"></em></span>
-      </a>
-
-      <a class="web-link" id="open-analyse" href="analyse/">
-        <img src="analyse/card.jpg" alt="" />
-        <span><strong data-t="anTitle"></strong><span data-t="anBody"></span><em data-t="anOpen"></em></span>
-      </a>
-
-      <a class="web-link" id="open-notes" href="notlar/">
-        <img src="notlar/card.jpg" alt="" />
-        <span><strong data-t="noTitle"></strong><span data-t="noBody"></span><em data-t="noOpen"></em></span>
-      </a>
-
-      <div class="parts">
-        <section class="part">
-          <span class="step">1</span>
-          <h2 data-t="appTitle"></h2>
-          <p data-t="appBody"></p>
-          <p class="try" data-t="appTry"></p>
-          <a class="button" id="open-app" href="app/" target="_blank" rel="noopener" data-t="appOpen"></a>
+      <div class="demo">
+        <section class="part app">
+          <div class="copy">
+            <span class="step">1</span>
+            <h2 data-t="appTitle"></h2>
+            <p data-t="appBody"></p>
+            <p class="try" data-t="appTry"></p>
+            <a class="button" id="open-app" href="app/" target="_blank" rel="noopener" data-t="appOpen"></a>
+          </div>
           <div class="preview app-preview">
             <div class="phone">
               <div class="screen">
@@ -417,12 +561,14 @@
           </div>
         </section>
 
-        <section class="part">
-          <span class="step">2</span>
-          <h2 data-t="adminTitle"></h2>
-          <p data-t="adminBody"></p>
-          <p class="try" data-t="adminTry"></p>
-          <a class="button" id="open-admin" href="beheer/" target="_blank" rel="noopener" data-t="adminOpen"></a>
+        <section class="part admin">
+          <div class="copy">
+            <span class="step">2</span>
+            <h2 data-t="adminTitle"></h2>
+            <p data-t="adminBody"></p>
+            <p class="try" data-t="adminTry"></p>
+            <a class="button" id="open-admin" href="beheer/" target="_blank" rel="noopener" data-t="adminOpen"></a>
+          </div>
           <div class="preview">
             <a class="window" id="admin-window" href="beheer/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
               <span class="bar"><i></i><i></i><i></i></span>
@@ -432,7 +578,7 @@
         </section>
       </div>
 
-      <div class="facts">
+      <section class="facts">
         <div class="fact">
           <strong data-t="realTitle"></strong>
           <p data-t="real"></p>
@@ -441,17 +587,17 @@
           <strong data-t="fakeTitle"></strong>
           <p data-t="fake"></p>
         </div>
-      </div>
+      </section>
+    </main>
 
-      <footer data-t="footer"></footer>
-    </div>
+    <footer data-t="footer"></footer>
 
     <script src="lang.js"></script>
     <script>
       const TEXT = {
         nl: {
           lang: 'Taal',
-          title: 'Pure Clinics · <em>demo</em>',
+          title: 'Pure Clinics&nbsp;· <em>demo</em>',
           lead: 'Dit is een voorbeeld van de nieuwe Pure Clinics-app en het beheerscherm. Alles is nep: namen, afspraken en betalingen. Klik gerust rond, je kunt niets kapotmaken.',
           helpTitle: 'Bekijk de uitlegvideo',
           helpBody: 'Ongeveer 3 minuten · alles over de app en het beheer',
@@ -483,7 +629,7 @@
         },
         en: {
           lang: 'Language',
-          title: 'Pure Clinics · <em>demo</em>',
+          title: 'Pure Clinics&nbsp;· <em>demo</em>',
           lead: "This is a preview of the new Pure Clinics app and admin screen. Everything is fake: names, appointments and payments. Click around freely, you can't break anything.",
           helpTitle: 'Watch the explainer video',
           helpBody: 'About 3 minutes · all about the app and the admin panel',
@@ -515,7 +661,7 @@
         },
         ar: {
           lang: 'اللغة',
-          title: 'Pure Clinics · <em>نسخة تجريبية</em>',
+          title: 'Pure Clinics&nbsp;· <em>نسخة تجريبية</em>',
           lead: 'هذه معاينة لتطبيق Pure Clinics الجديد ولوحة الإدارة. كل البيانات وهمية: الأسماء والمواعيد والمدفوعات. تجوّل بحرية، فلن تُفسد شيئًا.',
           helpTitle: 'شاهد فيديو الشرح',
           helpBody: 'نحو 3 دقائق · كل شيء عن التطبيق ولوحة الإدارة',
@@ -547,7 +693,7 @@
         },
         fr: {
           lang: 'Langue',
-          title: 'Pure Clinics · <em>démo</em>',
+          title: 'Pure Clinics&nbsp;· <em>démo</em>',
           lead: 'Voici un aperçu de la nouvelle app Pure Clinics et de l’écran de gestion. Tout est fictif : noms, rendez-vous et paiements. Explore librement, tu ne peux rien casser.',
           helpTitle: 'Regarder la vidéo explicative',
           helpBody: 'Environ 3 minutes · tout sur l’app et l’espace de gestion',
@@ -579,7 +725,7 @@
         },
         de: {
           lang: 'Sprache',
-          title: 'Pure Clinics · <em>Demo</em>',
+          title: 'Pure Clinics&nbsp;· <em>Demo</em>',
           lead: 'Das ist eine Vorschau der neuen Pure-Clinics-App und der Verwaltung. Alles ist erfunden: Namen, Termine und Zahlungen. Klick dich ruhig durch, du kannst nichts kaputt machen.',
           helpTitle: 'Erklärvideo ansehen',
           helpBody: 'Etwa 3 Minuten · alles über die App und die Verwaltung',
@@ -611,7 +757,7 @@
         },
         it: {
           lang: 'Lingua',
-          title: 'Pure Clinics · <em>demo</em>',
+          title: 'Pure Clinics&nbsp;· <em>demo</em>',
           lead: 'Questa è un’anteprima della nuova app di Pure Clinics e della schermata di gestione. È tutto finto: nomi, appuntamenti e pagamenti. Esplora pure, non puoi rompere nulla.',
           helpTitle: 'Guarda il video di presentazione',
           helpBody: 'Circa 3 minuti · tutto sull’app e sulla gestione',
@@ -643,7 +789,7 @@
         },
         es: {
           lang: 'Idioma',
-          title: 'Pure Clinics · <em>demo</em>',
+          title: 'Pure Clinics&nbsp;· <em>demo</em>',
           lead: 'Esta es una vista previa de la nueva app de Pure Clinics y del panel de gestión. Todo es ficticio: nombres, citas y pagos. Explora con total libertad, no puedes romper nada.',
           helpTitle: 'Mira el vídeo explicativo',
           helpBody: 'Unos 3 minutos · todo sobre la app y la gestión',

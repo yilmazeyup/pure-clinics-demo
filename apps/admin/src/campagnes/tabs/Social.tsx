@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 
-import { HuidlyConnect, HuidlyConnected } from '../../huidly/Connect';
+import { HuidlyConnected, HuidlyConnectLine } from '../../huidly/Connect';
 import { useHuidlyTeam } from '../../huidly/client';
 import { useToast } from '../../components/ui';
 import { useI18n, type MessageKey } from '../../i18n';
@@ -152,7 +152,7 @@ export function SocialTab() {
   if (load === 'signin') {
     return (
       <div className="pk-stack so">
-        <HuidlyConnect what={t('hy.why.social')} />
+        <HuidlyConnectLine what={t('hy.why.social')} />
         {note}
       </div>
     );

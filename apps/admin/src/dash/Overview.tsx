@@ -1,11 +1,8 @@
 import { addDays, dateKey, LOCATIONS, productById, sameDay, treatmentById, type TreatmentId } from '@pure-clinics/shared';
 import { useEffect, useMemo, useState } from 'react';
 
-import { HuidlyConnect } from '../huidly/Connect';
-import { useHuidlyTeam } from '../huidly/client';
 import { useHuidlyDay } from '../huidly/day';
 import type { LiveStock } from '../praktijk/live/api';
-import { Card } from '../praktijk/kit';
 
 import { AgendaView } from '../components/AgendaView';
 import { ClinicsView } from '../components/ClinicsView';
@@ -16,7 +13,7 @@ import { ShopView } from '../components/ShopView';
 import { KpiTile, MiniBars, Sparkline, Squares, useToast, type FeedItem } from '../components/ui';
 import { isOpen, occupancy, phaseOf, revenueOf, ROOMS, works, type Appt } from '../data/clinics';
 import { courseState, type Course } from '../data/courses';
-import { diaryAt, diaryOn, happenedBy, ordersOn, paidBy, revenueAt, weekFrame, weekSales, type DayChanges, type LiveEvent } from '../data/live';
+import { diaryAt, diaryOn, happenedBy, NO_CHANGES, ordersOn, paidBy, revenueAt, weekFrame, weekSales, type DayChanges, type LiveEvent } from '../data/live';
 import { sendReminders, todayLive, useCourses, useReminderBatches, type ReminderBatch } from '../data/reminders';
 import { orderTotal, ordersUntil, type Order } from '../data/shop';
 import { useI18n, type Line } from '../i18n';
@@ -144,24 +141,13 @@ function feedItem(e: LiveEvent): FeedItem {
 type Props = { now: Date; playing: boolean; onCourses: () => void; onAgenda: () => void };
 
 /**
- * The overview shows the day as Huidly has it (huidly/day.ts): the agenda as the team changed it in Kliniek, the real
- * orders and new members. Without the team's Huidly connection it asks for it, and shows no day of its own.
+ * The overview always shows the day, with its clinics, sales and webshop in 3D. Its data is Huidly's (huidly/day.ts):
+ * once this admin is connected, the agenda as the team changed it in Kliniek, the real orders, the stock and the new
+ * members; until then the very diary Kliniek starts from (the same generator in both programs), without orders.
  */
 export function Overview(props: Props) {
-  const { t } = useI18n();
-  const team = useHuidlyTeam();
   const day = useHuidlyDay();
-  if (!team) return <HuidlyConnect what={t('hy.why.overview')} />;
-  if (day.status === 'ready' && day.changes) return <OverviewDay {...props} changes={day.changes} stock={day.stock} />;
-  return (
-    <Card eyebrow={t('hy.eyebrow')} title={t(day.status === 'error' ? 'hy.day.failed' : 'hy.day.loading')} className="hy-connect">
-      {day.status === 'error' ? (
-        <button className="btn btn-ghost" type="button" onClick={day.retry}>
-          {t('hy.day.retry')}
-        </button>
-      ) : null}
-    </Card>
-  );
+  return <OverviewDay {...props} changes={day.changes ?? NO_CHANGES} stock={day.stock} />;
 }
 
 /** The one overview of Pure Clinics: both clinics, the treatment series, the webshop and the week, all following the clock. */

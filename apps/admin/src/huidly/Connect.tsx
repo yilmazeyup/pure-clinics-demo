@@ -90,6 +90,27 @@ export function HuidlyConnect({ what }: { what: string }) {
   );
 }
 
+/**
+ * One quiet line on a screen whose data lives only at Huidly (the real orders, the social planning): what it is for,
+ * and the form only when someone asks for it. Every other screen shows its views without asking.
+ */
+export function HuidlyConnectLine({ what }: { what: string }) {
+  const { t } = useI18n();
+  const team = useHuidlyTeam();
+  const [open, setOpen] = useState(false);
+  if (team) return null;
+  if (open) return <HuidlyConnect what={what} />;
+  return (
+    <p className="hy-connected hy-ask pk-small">
+      <PkIcon name="info" size={15} />
+      <span>{what}</span>
+      <button className="btn btn-ghost btn-small" type="button" onClick={() => setOpen(true)}>
+        {t('hy.connect')}
+      </button>
+    </p>
+  );
+}
+
 /** One quiet line: who is connected to Huidly, with a way to end it. */
 export function HuidlyConnected() {
   const { t } = useI18n();

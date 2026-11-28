@@ -3,7 +3,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { useToast } from '../components/ui';
 import { retryShared, sharedGet, sharedSet, useSharedStatus, useSharedValue } from '../data/sharedStore';
-import { HuidlyConnect } from '../huidly/Connect';
 import { useHuidlyTeam } from '../huidly/client';
 import { Card } from '../praktijk/kit';
 import { useI18n, type Arg, type MessageKey } from '../i18n';
@@ -244,13 +243,15 @@ export function CpProvider({ now, route, onRoute, children }: Props) {
   return <CpContext.Provider value={value}>{children}</CpContext.Provider>;
 }
 
-/** Campagnes shows the team's campaigns as Huidly keeps them: without the team's connection it asks for one first. */
+/**
+ * Campagnes always shows its screens. Connected, they are the team's campaigns as Huidly keeps them, and wait for
+ * Huidly's copy first; not connected, they are kept in this browser.
+ */
 export function CpGate({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const team = useHuidlyTeam();
   const shared = useSharedStatus();
-  if (!team) return <HuidlyConnect what={t('hy.why.campaigns')} />;
-  if (shared !== 'ready') {
+  if (team && (shared === 'loading' || shared === 'error')) {
     return (
       <Card eyebrow={t('hy.eyebrow')} title={t(shared === 'error' ? 'hy.day.failed' : 'hy.day.loading')} className="hy-connect">
         {shared === 'error' ? (

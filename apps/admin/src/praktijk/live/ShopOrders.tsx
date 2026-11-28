@@ -2,7 +2,7 @@ import './live.css';
 import { LOCATIONS, type LocationId } from '@pure-clinics/shared';
 import { useState } from 'react';
 
-import { HuidlyConnect, HuidlyConnected } from '../../huidly/Connect';
+import { HuidlyConnected, HuidlyConnectLine } from '../../huidly/Connect';
 import { useHuidlyTeam } from '../../huidly/client';
 import { useI18n } from '../../i18n';
 import { cityOf } from '../data/core';
@@ -13,15 +13,15 @@ const STATUSES: OrderStatus[] = ['new', 'ready', 'shipped', 'done', 'cancelled']
 
 /**
  * Webshop & voorraad: the real orders from Pure's own site and app (marked site or app) and the stock the shop sells
- * from. They come in at Huidly; without the team's Huidly connection in this browser the screen asks for it first, and
- * the demo webshop below stays as it is.
+ * from. They come in at Huidly; without the team's Huidly connection in this browser one quiet line offers it, and the
+ * demo webshop below stays as it is.
  */
 export function ShopOrders() {
   const { t } = useI18n();
   const team = useHuidlyTeam();
   const orders = useLive(live.orders);
   const stock = useLive(live.stock);
-  if (!team) return <HuidlyConnect what={t('hy.why.shop')} />;
+  if (!team) return <HuidlyConnectLine what={t('hy.why.shop')} />;
   if (orders.status !== 'ready' || !orders.data) return null;
   return (
     <div className="pk-live">

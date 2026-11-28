@@ -46,7 +46,11 @@ const KEY = 'pure-admin-account';
 export function storedAccount(): Account | null {
   try {
     // A shared link can choose the account: …/beheer/?als=client
-    const asked = new URLSearchParams(window.location.search).get('als');
+    const params = new URLSearchParams(window.location.search);
+    const asked = params.get('als');
+    // The start page's small preview (…/beheer/?embed=1) shows the overview straight away: the admin's view unless this
+    // browser already chose one, and nothing is remembered for it.
+    if (params.get('embed') === '1') return accountById(window.localStorage.getItem(KEY)) ?? accountById('admin');
     if (asked && accountById(asked)) {
       window.localStorage.setItem(KEY, asked);
       const url = new URL(window.location.href);

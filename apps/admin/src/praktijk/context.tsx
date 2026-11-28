@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { useToast } from '../components/ui';
 import { useI18n } from '../i18n';
 import { retryShared, sharedGet, sharedHas, sharedSet, useSharedStatus, useSharedValue } from '../data/sharedStore';
-import { HuidlyConnect } from '../huidly/Connect';
 import { useHuidlyTeam } from '../huidly/client';
 import { Card } from './kit';
 import type { ScreenId } from './nav';
@@ -145,9 +144,9 @@ export function PraktijkProvider({ now, screen, initialFeature, onScreen, childr
   );
   return (
     <PraktijkContext.Provider value={value}>
-      {!team ? (
-        <HuidlyConnect what={t('hy.why.shop')} />
-      ) : shared !== 'ready' ? (
+      {/* Not connected: the screens as they are, kept in this browser. Connected: Huidly's copy first, so nothing
+          written here can overwrite it with an older one. */}
+      {team && (shared === 'loading' || shared === 'error') ? (
         <Card eyebrow={t('hy.eyebrow')} title={t(shared === 'error' ? 'hy.day.failed' : 'hy.day.loading')} className="hy-connect">
           {shared === 'error' ? (
             <button className="btn btn-ghost" type="button" onClick={retryShared}>

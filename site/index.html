@@ -370,6 +370,139 @@
         transform-origin: top left;
         pointer-events: none;
       }
+      /* Huidly: the program behind the site, the app and the admin screen, in Huidly's own sage */
+      .huidly {
+        --sage: #24402f;
+        --sage-paper: #f4f1e9;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: clamp(32px, 4.4vw, 80px);
+        align-items: start;
+        padding: clamp(56px, 7vw, 112px) var(--pad) 0;
+      }
+      .huidly .copy p {
+        margin: 0;
+        max-width: 620px;
+        color: var(--text);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 26px;
+        margin-top: 4px;
+      }
+      .more {
+        font-size: 15px;
+        color: var(--walnut);
+        text-decoration: none;
+        border-bottom: 1px solid currentColor;
+        padding-bottom: 1px;
+      }
+      .flow {
+        display: flex;
+        flex-direction: column;
+      }
+      .sources {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .sources span,
+      .kliniek {
+        display: grid;
+        place-items: center;
+        min-height: 64px;
+        padding: 12px 16px;
+        text-align: center;
+        font: 400 clamp(19px, 1.5vw, 22px) / 1.15 var(--display);
+      }
+      .sources span {
+        background: var(--paper);
+        border: 1px solid var(--line);
+      }
+      .link {
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 0;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .link::before,
+      .link::after {
+        content: '';
+        width: 1px;
+        height: 16px;
+        background: currentColor;
+      }
+      .core {
+        background: var(--sage);
+        color: var(--sage-paper);
+        padding: clamp(22px, 2.6vw, 36px);
+      }
+      .core .mark {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 3px;
+        font: 500 26px/1 var(--body);
+        letter-spacing: -0.01em;
+      }
+      .core .mark i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #9dbfa6;
+      }
+      .core strong {
+        display: block;
+        margin-top: 12px;
+        font: 300 clamp(28px, 2.6vw, 38px) / 1.05 var(--display);
+      }
+      .core ul {
+        list-style: none;
+        margin: 18px 0 0;
+        padding: 16px 0 0;
+        border-top: 1px solid rgba(244, 241, 233, 0.22);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 28px;
+        font-size: 15px;
+      }
+      .core li::before {
+        content: '—';
+        margin-inline-end: 8px;
+        opacity: 0.55;
+      }
+      .kliniek {
+        border: 1px solid var(--sage);
+        color: var(--sage);
+      }
+      .examples {
+        grid-column: 1 / -1;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(24px, 3vw, 48px);
+      }
+      .examples li {
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        font-size: 15.5px;
+        color: var(--text);
+      }
+      .examples b {
+        display: block;
+        margin-bottom: 6px;
+        font: 400 24px/1.1 var(--display);
+        color: var(--ink);
+      }
+
       /* What is real and what is not */
       .facts {
         display: grid;
@@ -422,6 +555,11 @@
         .part.app .preview {
           margin: 0;
           padding: 0;
+        }
+      }
+      @media (max-width: 1100px) {
+        .huidly {
+          grid-template-columns: minmax(0, 1fr);
         }
       }
       @media (max-width: 960px) {
@@ -482,6 +620,18 @@
         }
         .facts {
           grid-template-columns: minmax(0, 1fr);
+        }
+        .examples,
+        .core ul {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sources {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+        .sources span,
+        .kliniek {
+          min-height: 52px;
         }
         .lang > span {
           display: none;
@@ -578,6 +728,31 @@
         </section>
       </div>
 
+      <section class="huidly" id="huidly">
+        <div class="copy">
+          <span class="step">3</span>
+          <h2 data-t="huTitle"></h2>
+          <p data-t="huBody"></p>
+          <p class="try" data-t="huTeam"></p>
+          <div class="actions">
+            <a class="button" id="open-huidly" href="https://huidly.com/" target="_blank" rel="noopener" data-t="huOpen"></a>
+            <a class="more" id="huidly-more" href="werknotities/#huidly" data-t="huMore"></a>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="sources"><span data-t="huSite"></span><span data-t="huApp"></span><span data-t="huAdmin"></span></div>
+          <span class="link" data-t="huRw"></span>
+          <div class="core">
+            <span class="mark" lang="nl" dir="ltr">huidly<i></i></span>
+            <strong data-t="huCore"></strong>
+            <ul data-t="huList"></ul>
+          </div>
+          <span class="link" data-t="huWork"></span>
+          <div class="kliniek" data-t="huKliniek"></div>
+        </div>
+        <ul class="examples" data-t="huEx"></ul>
+      </section>
+
       <section class="facts">
         <div class="fact">
           <strong data-t="realTitle"></strong>
@@ -613,6 +788,20 @@
           noTitle: 'Werknotities',
           noBody: 'Wat we dag voor dag voor Pure hebben gedaan, het socialemediaverslag met wat goed ging en wat beter kan, het plan voor volgende week en hoe Huidly en Pure samenwerken. In het Nederlands, Engels en Turks.',
           noOpen: 'Lees de notities',
+          huTitle: 'Huidly, het programma <em>erachter</em>',
+          huBody: 'Huidly is een eigen programma voor huidklinieken en salons, gemaakt om SkinAdmin te vervangen. Pure is de eerste kliniek die overstapt. De website, de app en het beheerscherm hierboven houden de stijl van Pure, maar halen al hun gegevens uit Huidly en schrijven ze daar ook terug. Niets wordt twee keer ingevoerd.',
+          huTeam: 'Het team werkt in Kliniek op huidly.com en logt in met een code per e‑mail, zonder wachtwoord.',
+          huOpen: 'Naar huidly.com',
+          huMore: 'Meer in de werknotities',
+          huSite: 'Website van Pure',
+          huApp: 'Pure-app',
+          huAdmin: 'Beheerscherm van Pure',
+          huRw: 'lezen en schrijven',
+          huCore: 'Eén bron voor alles',
+          huList: '<li>Agenda en afspraakverzoeken</li><li>Cliëntdossiers en behandelplannen</li><li>Kassa en facturen</li><li>Eén voorraad voor kliniek en webshop</li><li>Team en rooster</li><li>Prijzen en openingstijden</li>',
+          huWork: 'hier werkt het team',
+          huKliniek: 'Kliniek op huidly.com',
+          huEx: '<li><b>Afspraak</b>Een cliënt vraagt in de app een dag en dagdeel aan. Het verzoek komt binnen in Kliniek en het team bevestigt de tijd.</li><li><b>Bestelling</b>Een webshopbestelling gaat af van de ene voorraad in Huidly en staat meteen in het beheerscherm.</li><li><b>Prijs</b>Verandert het team een prijs of openingstijd in Kliniek, dan tonen de site en de app die de volgende keer dat ze openen.</li>',
           appTitle: 'De app voor cliënten',
           appBody: 'Zo ziet de app eruit op een telefoon. Cliënten plannen hier een gratis intake of een behandeling, volgen hun lasertraject en bestellen hun nazorg.',
           appTry: 'Probeer dit: tik op Boeken, kies Laser ontharen, vink je zones aan en kies een tijd.',
@@ -645,6 +834,20 @@
           noTitle: 'Work notes',
           noBody: 'What we did for Pure day by day, the social media report with what went well and what to improve, next week\'s plan, and how Huidly and Pure work together. In Dutch, English and Turkish.',
           noOpen: 'Read the notes',
+          huTitle: 'Huidly, the program <em>behind it</em>',
+          huBody: 'Huidly is a program of its own for skin clinics and salons, made to replace SkinAdmin. Pure is the first clinic moving over to it. The website, the app and the admin screen above keep Pure’s own look, but take all their data from Huidly and write it back there. Nothing is entered twice.',
+          huTeam: 'The team works in Kliniek on huidly.com and signs in with a code by e‑mail, without a password.',
+          huOpen: 'Go to huidly.com',
+          huMore: 'More in the work notes',
+          huSite: 'Pure’s website',
+          huApp: 'Pure app',
+          huAdmin: 'Pure’s admin screen',
+          huRw: 'read and write',
+          huCore: 'One source for everything',
+          huList: '<li>Diary and appointment requests</li><li>Client files and treatment plans</li><li>Till and invoices</li><li>One stock for clinic and webshop</li><li>Team and rota</li><li>Prices and opening hours</li>',
+          huWork: 'the team works here',
+          huKliniek: 'Kliniek on huidly.com',
+          huEx: '<li><b>Appointment</b>A client asks for a day and part of the day in the app. The request arrives in Kliniek and the team confirms the time.</li><li><b>Order</b>A webshop order comes off the one stock in Huidly and shows straight away in the admin screen.</li><li><b>Price</b>When the team changes a price or opening hours in Kliniek, the site and the app show it the next time they open.</li>',
           appTitle: 'The app for clients',
           appBody: 'This is how the app looks on a phone. Clients book a free intake or a treatment here, follow their laser treatment plan and order their aftercare.',
           appTry: 'Try this: tap Book, choose Laser hair removal, tick your zones and pick a time.',
@@ -677,6 +880,20 @@
           noTitle: 'ملاحظات العمل',
           noBody: 'ما قمنا به لـ Pure يومًا بيوم، وتقرير وسائل التواصل الاجتماعي مع ما نجح وما يجب تحسينه، وخطة الأسبوع القادم، وكيف يعمل Huidly وPure معًا. بالهولندية والإنجليزية والتركية.',
           noOpen: 'اقرأ الملاحظات',
+          huTitle: 'Huidly، <em>البرنامج خلف الكواليس</em>',
+          huBody: 'Huidly برنامج مستقل لعيادات البشرة والصالونات، صُمّم ليحلّ محل SkinAdmin. Pure هي أول عيادة تنتقل إليه. يحتفظ الموقع والتطبيق وشاشة الإدارة أعلاه بمظهر Pure، لكنها تأخذ كل بياناتها من Huidly وتكتبها فيه أيضًا. لا يُدخَل شيء مرتين.',
+          huTeam: 'يعمل الفريق في Kliniek على huidly.com ويسجّل الدخول برمز يصل بالبريد الإلكتروني، من دون كلمة مرور.',
+          huOpen: 'انتقل إلى huidly.com',
+          huMore: 'المزيد في ملاحظات العمل',
+          huSite: 'موقع Pure',
+          huApp: 'تطبيق Pure',
+          huAdmin: 'شاشة إدارة Pure',
+          huRw: 'قراءة وكتابة',
+          huCore: 'مصدر واحد لكل شيء',
+          huList: '<li>المواعيد وطلبات الحجز</li><li>ملفات العملاء وخطط العلاج</li><li>الصندوق والفواتير</li><li>مخزون واحد للعيادة والمتجر الإلكتروني</li><li>الفريق وجدول المناوبات</li><li>الأسعار وساعات العمل</li>',
+          huWork: 'هنا يعمل الفريق',
+          huKliniek: 'Kliniek على huidly.com',
+          huEx: '<li><b>موعد</b>تطلب العميلة في التطبيق يومًا وفترة من اليوم. يصل الطلب إلى Kliniek ويؤكد الفريق الوقت.</li><li><b>طلب شراء</b>يُخصم طلب المتجر الإلكتروني من المخزون الواحد في Huidly ويظهر فورًا في شاشة الإدارة.</li><li><b>سعر</b>عندما يغيّر الفريق سعرًا أو ساعات العمل في Kliniek، يعرضه الموقع والتطبيق في المرة التالية التي يُفتحان فيها.</li>',
           appTitle: 'التطبيق للعملاء',
           appBody: 'هكذا يبدو التطبيق على الهاتف. يحجز فيه العملاء استشارة مجانية أو علاجًا، ويتابعون خطة الليزر، ويطلبون منتجات العناية اللاحقة.',
           appTry: 'جرّب: اضغط على «الحجز»، واختر إزالة الشعر بالليزر، وحدّد المناطق، ثم اختر وقتًا.',
@@ -709,6 +926,20 @@
           noTitle: 'Notes de travail',
           noBody: 'Ce que nous avons fait pour Pure jour après jour, le rapport réseaux sociaux avec ce qui a bien marché et ce qu’il faut améliorer, le plan de la semaine prochaine et la façon dont Huidly et Pure travaillent ensemble. En néerlandais, en anglais et en turc.',
           noOpen: 'Lire les notes',
+          huTitle: 'Huidly, le logiciel <em>en coulisses</em>',
+          huBody: 'Huidly est un logiciel à part entière pour les cliniques de la peau et les instituts, conçu pour remplacer SkinAdmin. Pure est la première clinique à y passer. Le site, l’app et l’écran de gestion ci-dessus gardent le style de Pure, mais prennent toutes leurs données dans Huidly et les y enregistrent. Rien n’est saisi deux fois.',
+          huTeam: 'L’équipe travaille dans Kliniek sur huidly.com et se connecte avec un code reçu par e‑mail, sans mot de passe.',
+          huOpen: 'Aller sur huidly.com',
+          huMore: 'Plus dans les notes de travail',
+          huSite: 'Site de Pure',
+          huApp: 'App Pure',
+          huAdmin: 'Écran de gestion de Pure',
+          huRw: 'lecture et écriture',
+          huCore: 'Une seule source pour tout',
+          huList: '<li>Agenda et demandes de rendez-vous</li><li>Dossiers clients et plans de traitement</li><li>Caisse et factures</li><li>Un seul stock pour la clinique et la boutique en ligne</li><li>Équipe et planning</li><li>Prix et horaires</li>',
+          huWork: 'ici travaille l’équipe',
+          huKliniek: 'Kliniek sur huidly.com',
+          huEx: '<li><b>Rendez-vous</b>Une cliente demande un jour et un moment de la journée dans l’app. La demande arrive dans Kliniek et l’équipe confirme l’heure.</li><li><b>Commande</b>Une commande de la boutique en ligne est déduite du stock unique de Huidly et apparaît aussitôt dans l’écran de gestion.</li><li><b>Prix</b>Quand l’équipe change un prix ou un horaire dans Kliniek, le site et l’app l’affichent à la prochaine ouverture.</li>',
           appTitle: 'L’app pour les clients',
           appBody: 'Voici l’app sur un téléphone. Les clients y réservent une consultation gratuite ou un soin, suivent leur parcours laser et commandent leurs soins après traitement.',
           appTry: 'Essaie : touche Réserver, choisis l’épilation laser, coche tes zones puis un horaire.',
@@ -741,6 +972,20 @@
           noTitle: 'Arbeitsnotizen',
           noBody: 'Was wir Tag für Tag für Pure gemacht haben, der Social-Media-Bericht mit dem, was gut lief und was besser werden soll, der Plan für nächste Woche und wie Huidly und Pure zusammenarbeiten. Auf Niederländisch, Englisch und Türkisch.',
           noOpen: 'Notizen lesen',
+          huTitle: 'Huidly, das Programm <em>dahinter</em>',
+          huBody: 'Huidly ist ein eigenes Programm für Hautkliniken und Salons und soll SkinAdmin ersetzen. Pure ist die erste Klinik, die umsteigt. Website, App und Verwaltung oben behalten den Stil von Pure, holen aber alle Daten aus Huidly und schreiben sie dorthin zurück. Nichts wird doppelt eingegeben.',
+          huTeam: 'Das Team arbeitet in Kliniek auf huidly.com und meldet sich mit einem Code per E‑Mail an, ohne Passwort.',
+          huOpen: 'Zu huidly.com',
+          huMore: 'Mehr in den Arbeitsnotizen',
+          huSite: 'Website von Pure',
+          huApp: 'Pure-App',
+          huAdmin: 'Verwaltung von Pure',
+          huRw: 'lesen und schreiben',
+          huCore: 'Eine Quelle für alles',
+          huList: '<li>Kalender und Terminanfragen</li><li>Kundenakten und Behandlungspläne</li><li>Kasse und Rechnungen</li><li>Ein Lager für Klinik und Webshop</li><li>Team und Dienstplan</li><li>Preise und Öffnungszeiten</li>',
+          huWork: 'hier arbeitet das Team',
+          huKliniek: 'Kliniek auf huidly.com',
+          huEx: '<li><b>Termin</b>Eine Kundin wünscht in der App einen Tag und eine Tageszeit. Die Anfrage kommt in Kliniek an und das Team bestätigt die Uhrzeit.</li><li><b>Bestellung</b>Eine Webshop-Bestellung wird vom einen Lager in Huidly abgebucht und steht sofort in der Verwaltung.</li><li><b>Preis</b>Ändert das Team in Kliniek einen Preis oder eine Öffnungszeit, zeigen Website und App das beim nächsten Öffnen.</li>',
           appTitle: 'Die App für Kunden',
           appBody: 'So sieht die App auf dem Handy aus. Hier buchen Kund:innen ein kostenloses Erstgespräch oder eine Behandlung, verfolgen ihre Laserreihe und bestellen ihre Nachpflege.',
           appTry: 'Probier es aus: Tippe auf Buchen, wähle Laser-Haarentfernung, hak deine Zonen an und wähle eine Uhrzeit.',
@@ -773,6 +1018,20 @@
           noTitle: 'Note di lavoro',
           noBody: 'Cosa abbiamo fatto per Pure giorno per giorno, il report sui social con cosa è andato bene e cosa migliorare, il piano della prossima settimana e come Huidly e Pure lavorano insieme. In olandese, inglese e turco.',
           noOpen: 'Leggi le note',
+          huTitle: 'Huidly, il programma <em>dietro le quinte</em>',
+          huBody: 'Huidly è un programma a sé per cliniche della pelle e centri estetici, pensato per sostituire SkinAdmin. Pure è la prima clinica a passarci. Il sito, l’app e la schermata di gestione qui sopra mantengono lo stile di Pure, ma prendono tutti i dati da Huidly e li salvano lì. Niente viene inserito due volte.',
+          huTeam: 'Il team lavora in Kliniek su huidly.com ed entra con un codice via e‑mail, senza password.',
+          huOpen: 'Vai su huidly.com',
+          huMore: 'Altro nelle note di lavoro',
+          huSite: 'Sito di Pure',
+          huApp: 'App Pure',
+          huAdmin: 'Gestione di Pure',
+          huRw: 'lettura e scrittura',
+          huCore: 'Un’unica fonte per tutto',
+          huList: '<li>Agenda e richieste di appuntamento</li><li>Schede clienti e piani di trattamento</li><li>Cassa e fatture</li><li>Un solo magazzino per clinica e negozio online</li><li>Team e turni</li><li>Prezzi e orari</li>',
+          huWork: 'qui lavora il team',
+          huKliniek: 'Kliniek su huidly.com',
+          huEx: '<li><b>Appuntamento</b>Una cliente chiede nell’app un giorno e una fascia oraria. La richiesta arriva in Kliniek e il team conferma l’orario.</li><li><b>Ordine</b>Un ordine del negozio online scala dall’unico magazzino in Huidly e compare subito nella gestione.</li><li><b>Prezzo</b>Se il team cambia un prezzo o un orario in Kliniek, il sito e l’app lo mostrano alla prossima apertura.</li>',
           appTitle: 'L’app per i clienti',
           appBody: 'Ecco l’app su un telefono. Qui i clienti prenotano una consulenza gratuita o un trattamento, seguono il loro percorso laser e ordinano i prodotti per dopo il trattamento.',
           appTry: 'Prova: tocca Prenota, scegli Epilazione laser, seleziona le zone e poi un orario.',
@@ -805,6 +1064,20 @@
           noTitle: 'Notas de trabajo',
           noBody: 'Lo que hicimos para Pure día a día, el informe de redes sociales con lo que funcionó y lo que hay que mejorar, el plan de la próxima semana y cómo Huidly y Pure trabajan juntos. En neerlandés, inglés y turco.',
           noOpen: 'Leer las notas',
+          huTitle: 'Huidly, el programa <em>entre bastidores</em>',
+          huBody: 'Huidly es un programa propio para clínicas de la piel y salones, pensado para sustituir a SkinAdmin. Pure es la primera clínica que se pasa a él. La web, la app y el panel de gestión de arriba mantienen el estilo de Pure, pero toman todos sus datos de Huidly y los guardan allí. Nada se introduce dos veces.',
+          huTeam: 'El equipo trabaja en Kliniek en huidly.com y entra con un código por e‑mail, sin contraseña.',
+          huOpen: 'Ir a huidly.com',
+          huMore: 'Más en las notas de trabajo',
+          huSite: 'Web de Pure',
+          huApp: 'App de Pure',
+          huAdmin: 'Panel de gestión de Pure',
+          huRw: 'leer y escribir',
+          huCore: 'Una sola fuente para todo',
+          huList: '<li>Agenda y solicitudes de cita</li><li>Fichas de clientes y planes de tratamiento</li><li>Caja y facturas</li><li>Un solo stock para clínica y tienda online</li><li>Equipo y turnos</li><li>Precios y horarios</li>',
+          huWork: 'aquí trabaja el equipo',
+          huKliniek: 'Kliniek en huidly.com',
+          huEx: '<li><b>Cita</b>Una clienta pide en la app un día y una franja del día. La solicitud llega a Kliniek y el equipo confirma la hora.</li><li><b>Pedido</b>Un pedido de la tienda online se descuenta del único stock de Huidly y aparece al momento en el panel de gestión.</li><li><b>Precio</b>Si el equipo cambia un precio o un horario en Kliniek, la web y la app lo muestran la próxima vez que se abren.</li>',
           appTitle: 'La app para clientes',
           appBody: 'Así se ve la app en un teléfono. Aquí los clientes reservan una consulta gratuita o un tratamiento, siguen su programa de láser y piden sus cuidados posteriores.',
           appTry: 'Prueba esto: toca Reservar, elige Depilación láser, marca tus zonas y elige una hora.',
@@ -841,6 +1114,11 @@
         document.getElementById('open-admin').href = admin;
         document.getElementById('admin-window').href = admin;
         document.getElementById('open-help').href = `hulp/?lang=${lang}`;
+        // Huidly speaks every language of this page; the work notes are in Dutch, Turkish and English.
+        document.getElementById('open-huidly').href = `https://huidly.com/?lang=${lang}`;
+        const notes = lang === 'nl' ? 'werknotities/' : 'werknotities/en.html';
+        document.getElementById('open-notes').href = notes;
+        document.getElementById('huidly-more').href = `${notes}#huidly`;
         const appFrame = document.getElementById('app-frame');
         const adminFrame = document.getElementById('admin-frame');
         if (!appFrame.src.endsWith(app)) appFrame.src = app;

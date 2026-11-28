@@ -96,6 +96,64 @@ export function totals(inv: Invoice) {
   return { gross, discount, total, vat21: round2(vat[21]), net: round2(total - vat[21]), paid, open };
 }
 
+export type VatReturn = {
+  /** Rubriek 1a: turnover at 21% (without VAT) and the VAT on it. */
+  high: { base: number; vat: number };
+  /** Rubriek 1b: turnover at 9%; nothing the program sells has this rate now. */
+  low: { base: number; vat: number };
+  /** Exempt medical care received in the period: not in the return, shown for the overview. */
+  exempt: number;
+  /** Gift cards sold: no turnover yet (a multi-purpose voucher), VAT comes when they are spent. */
+  vouchers: number;
+  /** Everything received in the period. */
+  received: number;
+};
+
+/**
+ * The BTW-aangifte of a period on the kasstelsel, which a beauty or skin clinic has to use: VAT is due on what was
+ * received in the period. Every payment counts in proportion to its invoice: its 21% part, its exempt part and the gift
+ * cards sold on it; paying with a gift card is an ordinary payment for what is bought with it. Credit notes count back.
+ */
+export function vatReturn(invoices: Invoice[], from: Date, to: Date): VatReturn {
+  const out: VatReturn = { high: { base: 0, vat: 0 }, low: { base: 0, vat: 0 }, exempt: 0, vouchers: 0, received: 0 };
+  for (const inv of invoices) {
+    if (!inv.number) continue;
+    const sums = totals(inv);
+    if (!sums.total) continue;
+    const factor = sums.gross ? sums.total / sums.gross : 1;
+    let high = 0;
+    let exempt = 0;
+    let vouchers = 0;
+    for (const l of inv.lines) {
+      const amount = l.qty * l.unit * factor;
+      if (l.ref.type === 'giftcard') vouchers += amount;
+      else if (l.vat === 21) high += amount;
+      else exempt += amount;
+    }
+    for (const p of inv.payments) {
+      const at = p.at.getTime();
+      if (at < from.getTime() || at >= to.getTime()) continue;
+      const share = p.amount / sums.total;
+      out.high.base += (high * share) / 1.21;
+      out.high.vat += high * share - (high * share) / 1.21;
+      out.exempt += exempt * share;
+      out.vouchers += vouchers * share;
+      out.received += p.amount;
+    }
+  }
+  const r = (n: number) => round2(n);
+  return { high: { base: r(out.high.base), vat: r(out.high.vat) }, low: out.low, exempt: r(out.exempt), vouchers: r(out.vouchers), received: r(out.received) };
+}
+
+/** The quarter a day falls in: its first day, the first day after it, and when the return is due (the end of the next month). */
+export function quarterOf(day: Date): { from: Date; to: Date; due: Date; label: string } {
+  const q = Math.floor(day.getMonth() / 3);
+  const from = new Date(day.getFullYear(), q * 3, 1);
+  const to = new Date(day.getFullYear(), q * 3 + 3, 1);
+  const due = new Date(day.getFullYear(), q * 3 + 4, 0);
+  return { from, to, due, label: `Q${q + 1} ${day.getFullYear()}` };
+}
+
 /** The next invoice number of the year: 2026-0948 after 2026-0947. */
 export function nextNumber(invoices: Invoice[], year: number): string {
   const max = invoices.reduce((m, i) => {

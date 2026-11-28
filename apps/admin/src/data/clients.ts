@@ -197,7 +197,7 @@ export function agendaFile(appt: Appt, agenda: AgendaState, edits: Record<string
   const today = startOfDay(appt.start);
   const visits: Visit[] = [];
   for (let offset = -1; offset >= -120 && visits.length < 6; offset--) {
-    for (const a of diaryOn(addDays(today, offset), agenda).reverse()) {
+    for (const a of [...diaryOn(addDays(today, offset), agenda)].reverse()) {
       if (a.client !== appt.client || visits.length >= 6) continue;
       visits.push({ date: a.start, treatment: a.treatment, specialist: a.specialist, price: a.price, note: pick(r, notesFor(a.treatment)) });
     }

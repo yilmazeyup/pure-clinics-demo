@@ -75,10 +75,27 @@ export function asAppt(a: AgAppt, firstVisit = false): Appt | null {
   return { id: a.id, clinic: a.clinic, room, specialist: ROOMS[a.clinic][room], treatment: a.treatment, client: a.client, start: a.start, end: a.end, price: a.price, firstVisit };
 }
 
-/** A day's appointments as Kliniek's agenda shows them: the diary with every move, deletion and new appointment. */
+/** Days already worked out for the agenda as it stands; a new agenda starts afresh. */
+const diaryCache = new Map<string, Appt[]>();
+let diaryFor: AgendaState | null = null;
+
+/**
+ * A day's appointments as Kliniek's agenda shows them: the diary with every move, deletion and new appointment.
+ * Remembered per day for the same agenda: the list is shared, so a caller that wants to change it copies it first.
+ */
 export function diaryOn(day: Date, agenda: AgendaState): Appt[] {
+  if (agenda !== diaryFor) {
+    diaryCache.clear();
+    diaryFor = agenda;
+  }
+  const key = dateKey(day);
+  const known = diaryCache.get(key);
+  if (known) return known;
   const first = new Map(clinicDay(day).map((a) => [a.id, a.firstVisit]));
-  return dayAppts(day, agenda).flatMap((a) => asAppt(a, first.get(a.id) ?? false) ?? []);
+  const list = dayAppts(day, agenda).flatMap((a) => asAppt(a, first.get(a.id) ?? false) ?? []);
+  if (diaryCache.size > 1200) diaryCache.clear();
+  diaryCache.set(key, list);
+  return list;
 }
 
 export const ordersOn = (orders: Order[], day: Date) => orders.filter((o) => sameDay(o.at, day));

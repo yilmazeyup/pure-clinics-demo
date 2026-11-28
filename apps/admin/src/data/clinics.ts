@@ -71,8 +71,25 @@ function makeAppt(clinic: LocationId, room: number, treatment: Treatment, start:
 
 export const works = (s: Specialist, day: Date) => s.days.includes(day.getDay());
 
-/** A full day for both clinics, the same on every load. Each clinic keeps its own hours; specialists work on their own days. */
+/** Days already worked out: a day is the same on every call, and reports ask for a year of them more than once. */
+const dayCache = new Map<string, Appt[]>();
+
+/**
+ * A full day for both clinics, the same on every load. Each clinic keeps its own hours; specialists work on their own
+ * days. Remembered per day: the list is shared, so a caller that wants to change it copies it first.
+ */
 export function clinicDay(day: Date): Appt[] {
+  const key = dateKey(day);
+  let known = dayCache.get(key);
+  if (!known) {
+    known = buildDay(day);
+    if (dayCache.size > 1200) dayCache.clear();
+    dayCache.set(key, known);
+  }
+  return known;
+}
+
+function buildDay(day: Date): Appt[] {
   const base = startOfDay(day).getTime();
   const out: Appt[] = [];
   for (const location of LOCATIONS) {

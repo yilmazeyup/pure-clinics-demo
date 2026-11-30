@@ -26,7 +26,8 @@ export type Outcome = {
   /** The face model's version, when it ran. */
   faceModel?: string;
 };
-export type FaceSignal = 'lines' | 'eyes' | 'texture' | 'acne';
+/** What the face model reads on the whole face, 0–1: redness and pigmentation come from EVREN's face models. */
+export type FaceSignal = 'lines' | 'eyes' | 'texture' | 'acne' | 'redness' | 'pigmentation';
 
 export const ZONES: ZoneId[] = ['forehead', 'cheekL', 'cheekR', 'nose', 'chin'];
 

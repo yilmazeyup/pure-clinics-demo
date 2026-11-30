@@ -9,6 +9,8 @@ import { overallOf, type Outcome, type Pt, type Signals, type ZoneId, ZONES } fr
 // head's blend is above 0.
 // A second file pair, huidscan-face.json and its .onnx, is the face model: one zone, the whole face, for what the
 // colour measures cannot see (lines and wrinkles, the eye zone). Its heads with a blend above 0 go into outcome.face.
+// Its "also" models (EVREN's whole-face classifiers) carry "replace": the head they read is taken from them alone, and
+// without them (not downloaded, an error) that head does not count at all.
 // Training, export and the files' format: ml/huidscan/README.md. The photo never leaves the device.
 
 const ORT_VERSION = '1.31.1';
@@ -43,6 +45,8 @@ export type AlsoInfo = {
   /** The grade (0–3) of each output class, in order. */
   grades: number[];
   licence?: string;
+  /** The head is read by this model instead of the main model's own head (the face model's EVREN models). */
+  replace?: boolean;
 };
 
 type OrtTensor = { data: Float32Array | ArrayLike<number>; dims: readonly number[] };
@@ -297,20 +301,28 @@ export async function readAlso(model: ZoneModel, source: HTMLCanvasElement, lm: 
   return out;
 }
 
-/** Per zone and head, the mean of the main model's reading and the "also" models' readings for that head. */
-export function combineReadings(main: ZoneReadings, also: ZoneReadings[]): ZoneReadings {
+/**
+ * Per zone and head, the mean of the main model's reading and the "also" models' readings for that head. For the heads
+ * in `replace` only the "also" readings count; with none of them, the head is left out.
+ */
+export function combineReadings(main: ZoneReadings, also: ZoneReadings[], replace: string[] = []): ZoneReadings {
   const out: ZoneReadings = {};
   for (const [zone, heads] of Object.entries(main)) {
     out[zone] = { ...heads };
     for (const head of Object.keys(heads)) {
-      const vals = [heads[head], ...also.map((r) => r[zone]?.[head])].filter(
+      const own = replace.includes(head) ? [] : [heads[head]];
+      const vals = [...own, ...also.map((r) => r[zone]?.[head])].filter(
         (v): v is number => typeof v === 'number' && Number.isFinite(v),
       );
       if (vals.length) out[zone][head] = vals.reduce((s, v) => s + v, 0) / vals.length;
+      else delete out[zone][head];
     }
   }
   return out;
 }
+
+/** The heads that the model's "also" models read instead of the model itself. */
+export const replacedHeads = (info: ModelInfo): string[] => (info.also ?? []).filter((a) => a.replace).map((a) => a.head);
 
 // Which head feeds which of the scan's signals. Shine is never the model's (oily/dry is not modelled); blemishes will
 // come from the box detector later. Fine lines and the eye zone are kept in outcome.model until the screen shows them.
@@ -365,7 +377,9 @@ export async function withZoneModel(outcome: Outcome, source: HTMLCanvasElement,
   try {
     const face = await loadFaceModel();
     if (face) {
-      const readings = await readZones(face, source, lm);
+      const own = await readZones(face, source, lm);
+      const also = face.also.length ? await readAlso(face, source, lm).catch(() => []) : [];
+      const readings = combineReadings(own, also, replacedHeads(face.info));
       out = { ...out, face: { ...out.face, ...faceSignals(readings, face.info) }, faceModel: face.info.version };
     }
   } catch {

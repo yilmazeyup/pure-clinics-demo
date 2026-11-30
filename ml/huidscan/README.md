@@ -314,6 +314,30 @@ node train/browser_check.mjs runs/face-v1/export && node train/browser_check.mjs
 - **Not modelled**: pores and scars (too few face close-ups), hair loss, tattoos, leg veins, unwanted hair, brows and
   nails; those come from the answers.
 
+### EVREN's face models in the app (30 November 2026)
+
+Day 1 of the EVREN plan (EVREN-DAILY.md): 50 YOLO classification trainings on the FairFace faces (28 Nov). The best
+three per concern by EVREN's validation F1 were downloaded and scored on the 783 kept-back test faces
+(runs/evren-face/compare-2026-11-30.json, leaderboard.md). They beat the face model clearly for lines, pigmentation and
+redness; averaging them with face-v1's own head scored worse than the EVREN model alone (pigmentation QWK 0.42 against
+0.67, redness 0.25 against 0.51), so they replace that head:
+
+| head | app file | model | AUROC visible / clear, QWK (face-v1 before) |
+|---|---|---|---|
+| lines | huidscan-face-lines-evren.onnx (13.1 MB) | face-lines-yolo26l-224-e100 | 0.951 / 0.972, 0.842 (0.928 / 0.960, 0.799) |
+| pigmentation | huidscan-face-pigment-evren.onnx (28.6 MB) | face-pigment-yolo26x-224-e100 | 0.924 / 0.967, 0.663 (0.851 / 0.940, 0.228) |
+| redness | huidscan-face-roodheid-evren.onnx (28.6 MB) | face-redness-yolo26x-224-e100-s1 | 0.868 / 0.942, 0.507 (0.847 / 0.935, 0.063) |
+
+Scores are of the int8 app files. Made with `train/add_yolo.py --face` (int8 checked on 240 test faces, entries with
+`"replace": true`, blend 1 for the three heads); face model version face-v1-2026-11-28+evren-2026-11-30. In the app
+(scan/model.ts) the face model runs its "also" models and takes a replaced head from them alone; without them that head
+does not count. Redness and pigmentation go to outcome.face; the advice (scan/advice.ts) counts them from grade 1 of 2
+(0.5) next to the colour measures, the stronger of the two per concern. The screen is unchanged. browser_check.mjs:
+everything matches Python except the redness model on the reference face (0.094 in Python, 0.024 in the browser; the
+crop the browser draws differs a little from Python's, 4 of 255 per pixel on average), which stays on the same side of
+0.5. Eyes keep face-v1 (the EVREN models gained little there). Not done yet: Monk 7-10 has too few red faces to score
+redness.
+
 ## The SCIN pilot (a pipeline test, not a model)
 
 `train/run_pilot.sh` does it all. What it showed:

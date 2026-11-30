@@ -26,6 +26,11 @@ days, free of charge: EVREN's GPUs with the account's credits ("Evren'den GPU ki
 Coordinates in the 1504x812 screenshot frame of the EVREN tab, page https://evren.ssyz.org.tr/training.
 The "Yeni Eğitim" form keeps the previous job's values (project, dataset, version switch, task, family, size,
 hyperparameters, GPU); replace text fields with triple_click + cmd+a + type.
+0. **Since 30 Nov the form opens empty after a page load**, in another layout: press "Son Ayarları Yükle" (loads the last
+   job's settings and brings back the Genel / Hiperparametre tabs), then pick the project at (483,210) → "Pure Clinics
+   Huidscan" (435,239), then the dataset. "Hesaplama Gücü" has no GPU chosen and the start button stays grey until one
+   is: scroll down 10 on the Genel tab and click "Tek GPU" (~410,480). The family row is at y≈476. After that the form
+   keeps its values and the coordinates below work. The confirm dialog estimates 0.34 CR a job.
 1. "Yeni Eğitim" (1422,357); wait 2; scroll up 15 at (750,300).
 2. Name (548,161); tags (945,161).
 3. Dataset: open (747,210), option x=712, y: Lijnen 238, Ogen 262, Pigment (gezichten) 285, Roodheid (gezichten) 330
@@ -43,14 +48,22 @@ hyperparameters, GPU); replace text fields with triple_click + cmd+a + type.
    eğitim işiniz olabilir" and the start button stays grey. Watch the "Aktif" count and start the next job when a slot
    opens; a job takes about 4-14 minutes, so 50 jobs take well over an hour (28 Nov: 46 jobs in about 75 minutes).
    Keep each wait under about two minutes per tool call (longer browser batches time out).
+   **30 Nov:** queued jobs can wait a long time when EVREN's GPUs are reserved (the GPU Rezervasyon calendar showed 30
+   Nov and 1 Dec busy): five jobs sat at queue positions #7-#11 for 45 minutes, and as they count toward the five, no
+   more could start. Check the reservation calendar before a big day.
 9. **Cost**: the form's estimate (0.2-0.6 credits) is too low. Finished jobs cost 0.7-2.1 credits each (XLarge at
    224 px about 1.1-1.6, YOLOv8x up to 2.1), so a day of 50 jobs is roughly 60-80 credits.
 
 ## Each day
 
 1. Read the leaderboard (`runs/evren-face/leaderboard.md`, git-ignored) and yesterday's jobs on EVREN (their P/R/F1).
-2. Download the ONNX export of the best two or three models per concern from EVREN (the model's page; the file
-   arrives in ~/Downloads, move it to `runs/evren-face/<job-name>.onnx`) and score them, alone and averaged, with
+2. Download the ONNX export of the best two or three models per concern from EVREN (model page
+   https://evren.ssyz.org.tr/models/uc902aa5ae116/<job-name>, the "ONNX" button of the v1.0.0 (pytorch) version, a real
+   click — a script click does nothing; ~113 MB for an XLarge; every file arrives as ~/Downloads/best.onnx, move it to
+   `runs/evren-face/<job-name>.onnx` before the next). Chrome holds the second and later downloads as "Unconfirmed"
+   until the owner allows automatic downloads for evren.ssyz.org.tr. Pick models from the job list
+   (`runs/evren-face/jobs-<date>.csv`; LR0 0.001 suits lines and eyes, the default 0.01 pigment and redness) and score
+   them, alone and averaged, with
    `train/eval_face_cls.py`. Add the numbers to the leaderboard.
 3. Launch at least 50 new jobs: about half exploit (the best family/size/settings per concern with new seeds, so
    their average can be scored as an ensemble; fine-tuning from the best model), about half explore (image size 192

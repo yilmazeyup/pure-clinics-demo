@@ -31,6 +31,10 @@ export const SEEN: Record<ScanSignal, number> = {
   lines: 0.5,
   eyes: 0.5,
 };
+/** The face model's whole-face readings of redness and pigmentation (EVREN's models, grade 0-2 scaled to 0-1) count
+ * from grade 1, "visible"; they point at the same signals as the colour measures, and the stronger of the two counts. */
+const FACE_SEEN = { redness: 0.5, pigmentation: 0.5 } as const;
+const FACE_SIGNAL = { redness: 'redness', pigmentation: 'tone' } as const;
 const LEADS_TO: Record<ScanSignal, ConcernId> = {
   redness: 'redness',
   tone: 'pigment',
@@ -44,18 +48,25 @@ const LEADS_TO: Record<ScanSignal, ConcernId> = {
 /** What the photo suggests looking at, strongest first; one finding per concern (the colour measure and the model
  * may both see blemishes). */
 export function findingsFromScan(outcome: Outcome): Finding[] {
+  const { redness: faceRedness, pigmentation: facePigment, ...face } = outcome.face ?? {};
   const values: Partial<Record<ScanSignal, number>> = {
     redness: outcome.overall.redness,
     tone: outcome.overall.tone,
     blemish: outcome.overall.blemish,
-    ...(outcome.face ?? {}),
+    ...face,
   };
   const out: Finding[] = [];
+  // How far past the threshold, 0 (just seen) to 1 (as clear as it gets).
+  const past = (v: number | undefined, seen: number) =>
+    typeof v === 'number' && Number.isFinite(v) && v >= seen ? Math.min(1, (v - seen) / (1 - seen)) : null;
   for (const signal of Object.keys(LEADS_TO) as ScanSignal[]) {
-    const v = values[signal];
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < SEEN[signal]) continue;
-    // How far past the threshold, 0 (just seen) to 1 (as clear as it gets).
-    out.push({ signal, concern: LEADS_TO[signal], strength: Math.min(1, (v - SEEN[signal]) / (1 - SEEN[signal])) });
+    const strength = past(values[signal], SEEN[signal]);
+    if (strength !== null) out.push({ signal, concern: LEADS_TO[signal], strength });
+  }
+  for (const [head, v] of [['redness', faceRedness], ['pigmentation', facePigment]] as const) {
+    const strength = past(v, FACE_SEEN[head]);
+    const signal = FACE_SIGNAL[head];
+    if (strength !== null) out.push({ signal, concern: LEADS_TO[signal], strength });
   }
   out.sort((a, b) => b.strength - a.strength);
   return out.filter((f, i) => out.findIndex((g) => g.concern === f.concern) === i);

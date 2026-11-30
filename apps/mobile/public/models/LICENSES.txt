@@ -17,4 +17,11 @@ huidscan-pigment-evren.onnx, huidscan-roodheid-evren.onnx
   Source of the app that runs them, the scripts that made the training data and the int8 copies:
   https://github.com/yilmazeyup/pure-clinics-demo (apps/mobile/src/scan/model.ts, ml/huidscan/).
 
+huidscan-face-lines-evren.onnx (YOLO26l-cls), huidscan-face-pigment-evren.onnx and huidscan-face-roodheid-evren.onnx
+(YOLO26x-cls)
+  Ultralytics whole-face classifiers for lines and wrinkles, pigmentation and redness, trained on EVREN
+  (evren.ssyz.org.tr) on FairFace faces only (Kärkkäinen & Joo, 2021, CC BY 4.0, https://github.com/joojs/fairface);
+  Pure's own photos were never uploaded. Weights stored as int8 (first and last layer fp32).
+  Licence: AGPL-3.0 (https://ultralytics.com/license, https://www.gnu.org/licenses/agpl-3.0.html), source as above.
+
 The models describe what is visible on the skin. They do not give a medical diagnosis.

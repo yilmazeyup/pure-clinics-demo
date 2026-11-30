@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "face-v1-2026-11-28",
+  "version": "face-v1-2026-11-28+evren-2026-11-30",
   "file": "huidscan-face.onnx",
   "files": {},
   "pilot": false,
@@ -112,8 +112,8 @@
     ]
   },
   "blend": {
-    "redness": 0.0,
-    "pigmentation": 0.0,
+    "redness": 1.0,
+    "pigmentation": 1.0,
     "acne": 0.0,
     "lines": 1.0,
     "eyes": 1.0
@@ -134,5 +134,77 @@
     "int8_top_class_agreement": 0.9765625,
     "int8_mean_abs_diff": 0.008146393112838268
   },
-  "attribution": "Trained in part on the SCIN dataset (Google Research), SCIN Data Use License, https://github.com/google-research-datasets/scin. Trained in part on FairFace (K\u00e4rkk\u00e4inen & Joo, 2021), CC BY 4.0, https://github.com/joojs/fairface"
+  "attribution": "Trained in part on the SCIN dataset (Google Research), SCIN Data Use License, https://github.com/google-research-datasets/scin. Trained in part on FairFace (K\u00e4rkk\u00e4inen & Joo, 2021), CC BY 4.0, https://github.com/joojs/fairface",
+  "also": [
+    {
+      "file": "huidscan-face-lines-evren.onnx",
+      "head": "lines",
+      "input": {
+        "name": "images",
+        "size": 224,
+        "layout": "NCHW",
+        "range": "RGB 0-1"
+      },
+      "output": "output0",
+      "grades": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "licence": "AGPL-3.0 License (https://ultralytics.com/license); Ultralytics YOLO26l-cls model",
+      "trainedOn": "FairFace faces (CC BY 4.0, train and validation people only), each graded by one or two helpers; trained on EVREN (evren.ssyz.org.tr)",
+      "checks": {
+        "int8_top_class_agreement": 0.9958333333333333,
+        "int8_mean_abs_diff": 0.0026307825464755297
+      },
+      "replace": true
+    },
+    {
+      "file": "huidscan-face-pigment-evren.onnx",
+      "head": "pigmentation",
+      "input": {
+        "name": "images",
+        "size": 224,
+        "layout": "NCHW",
+        "range": "RGB 0-1"
+      },
+      "output": "output0",
+      "grades": [
+        0,
+        1,
+        2
+      ],
+      "licence": "AGPL-3.0 License (https://ultralytics.com/license); Ultralytics YOLO26x-cls model",
+      "trainedOn": "FairFace faces (CC BY 4.0, train and validation people only), each graded by one or two helpers; trained on EVREN (evren.ssyz.org.tr)",
+      "checks": {
+        "int8_top_class_agreement": 1.0,
+        "int8_mean_abs_diff": 0.0025278704706579447
+      },
+      "replace": true
+    },
+    {
+      "file": "huidscan-face-roodheid-evren.onnx",
+      "head": "redness",
+      "input": {
+        "name": "images",
+        "size": 224,
+        "layout": "NCHW",
+        "range": "RGB 0-1"
+      },
+      "output": "output0",
+      "grades": [
+        0,
+        1,
+        2
+      ],
+      "licence": "AGPL-3.0 License (https://ultralytics.com/license); Ultralytics YOLO26x-cls model",
+      "trainedOn": "FairFace faces (CC BY 4.0, train and validation people only), each graded by one or two helpers; trained on EVREN (evren.ssyz.org.tr)",
+      "checks": {
+        "int8_top_class_agreement": 1.0,
+        "int8_mean_abs_diff": 0.0021311009768396616
+      },
+      "replace": true
+    }
+  ]
 }

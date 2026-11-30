@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pure Clinics · app</title>
+    <link rel="icon" href="icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@300;400;500&display=swap"
+    />
+    <style>
+      /* The member app on a computer: the app itself runs in a 390 x 844 frame inside a drawn phone, so its layout is
+         the telephone's; beside it a few words and a code to open it on your own phone. phone-gate.js sends a
+         computer here; phones, tablets and frames never come here. */
+      :root {
+        --bg: #f6f1ea;
+        --ink: #3f3128;
+        --text: #5e4c40;
+        --muted: #8a7665;
+        --line: #e3d8ca;
+        --walnut: #6f3a22;
+        --pad: clamp(28px, 5vw, 88px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: radial-gradient(120% 90% at 78% 40%, #fbf8f3 0%, var(--bg) 46%, #efe6da 100%);
+        color: var(--ink);
+        font: 400 17px/1.6 'Jost', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+      a {
+        color: inherit;
+      }
+      .stage {
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
+        align-items: center;
+        gap: clamp(24px, 4vw, 72px);
+        padding: 0 var(--pad);
+      }
+      .copy {
+        max-width: 470px;
+      }
+      .logo {
+        font: 300 15px/1 'Jost', sans-serif;
+        letter-spacing: 0.36em;
+      }
+      .logo b {
+        font-weight: 500;
+      }
+      h1 {
+        margin: clamp(28px, 5vh, 56px) 0 0;
+        font: 300 clamp(46px, 4.6vw, 72px) / 1 'Cormorant Garamond', Georgia, serif;
+        letter-spacing: -0.01em;
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--walnut);
+      }
+      .lead {
+        margin: 22px 0 0;
+        color: var(--text);
+        font-size: 18px;
+      }
+      .qr {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: clamp(26px, 5vh, 44px);
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+      }
+      .qr img {
+        width: 108px;
+        height: 108px;
+        flex: none;
+        background: #fffdf9;
+        padding: 6px;
+        border-radius: 8px;
+      }
+      .qr p {
+        margin: 0;
+        font-size: 15px;
+        color: var(--text);
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        margin-top: 26px;
+        font-size: 15px;
+      }
+      .links a {
+        text-decoration: none;
+        border-bottom: 1px solid currentColor;
+        padding-bottom: 1px;
+      }
+      .links a.full {
+        color: var(--walnut);
+      }
+      .links a.back {
+        color: var(--muted);
+      }
+      .hold {
+        position: relative;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* The phone: a walnut-dark body, side buttons, the screen with the app at its real size. */
+      .phone {
+        position: relative;
+        width: 418px;
+        height: 872px;
+        padding: 14px;
+        border-radius: 64px;
+        background: linear-gradient(150deg, #4a3a30 0%, #2b211b 45%, #3a2d25 100%);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+          0 50px 90px -40px rgba(63, 49, 40, 0.55),
+          0 18px 36px -24px rgba(63, 49, 40, 0.45);
+        transform-origin: center center;
+        flex: none;
+      }
+      .phone::before,
+      .phone::after,
+      .phone i {
+        content: '';
+        position: absolute;
+        width: 4px;
+        border-radius: 2px;
+        background: #2b211b;
+      }
+      .phone::before {
+        left: -4px;
+        top: 170px;
+        height: 36px;
+      }
+      .phone::after {
+        left: -4px;
+        top: 230px;
+        height: 64px;
+      }
+      .phone i {
+        right: -4px;
+        top: 250px;
+        height: 96px;
+      }
+      .screen {
+        width: 390px;
+        height: 844px;
+        border-radius: 50px;
+        overflow: hidden;
+        /* the bezel's own colour, so no light edge shows where the screen's corners are rounded */
+        background: #2b211b;
+        isolation: isolate;
+      }
+      .screen iframe {
+        display: block;
+        width: 390px;
+        height: 844px;
+        border: 0;
+      }
+      [dir='rtl'] .phone::before,
+      [dir='rtl'] .phone::after {
+        left: auto;
+        right: -4px;
+      }
+      [dir='rtl'] .phone i {
+        right: auto;
+        left: -4px;
+      }
+      @media (max-width: 1100px) {
+        .stage {
+          grid-template-columns: minmax(260px, 4fr) minmax(0, 5fr);
+        }
+        .qr img {
+          width: 92px;
+          height: 92px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <section class="copy">
+        <span class="logo" role="img" aria-label="Pure Clinics"><b>PURE</b>CLINICS</span>
+        <h1 id="t-title">De app voor <em>cliënten</em></h1>
+        <p class="lead" id="t-lead"></p>
+        <div class="qr">
+          <img src="app-qr.svg" alt="" />
+          <p id="t-qr"></p>
+        </div>
+        <div class="links">
+          <a class="full" id="full" href="./?full=1"></a>
+          <a class="back" id="back" href="../"></a>
+        </div>
+      </section>
+      <div class="hold" id="hold">
+        <div class="phone" id="phone">
+          <i aria-hidden="true"></i>
+          <div class="screen">
+            <iframe id="app" title="Pure Clinics app" allow="camera; microphone; clipboard-write; fullscreen"></iframe>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var TEXT = {
+          nl: ['De app voor <em>cliënten</em>', 'Zo ziet de app eruit op een telefoon. Klik gerust rond: boek een behandeling, doe de huidscan of kijk in de shop.', 'Scan de code om de app op je eigen telefoon te openen.', 'Op volledig scherm openen', 'Terug naar de startpagina'],
+          en: ['The app for <em>clients</em>', 'This is how the app looks on a phone. Click around: book a treatment, try the skin scan or browse the shop.', 'Scan the code to open the app on your own phone.', 'Open full screen', 'Back to the start page'],
+          ar: ['التطبيق <em>للعملاء</em>', 'هكذا يبدو التطبيق على الهاتف. جرّب بحرية: احجز علاجًا، أو جرّب فحص البشرة، أو تصفّح المتجر.', 'امسح الرمز لفتح التطبيق على هاتفك.', 'فتح بملء الشاشة', 'العودة إلى الصفحة الرئيسية'],
+          fr: ['L’app pour les <em>clients</em>', 'Voici l’app telle qu’elle s’affiche sur un téléphone. Explorez librement : réservez un soin, faites le scan de peau ou parcourez la boutique.', 'Scannez le code pour ouvrir l’app sur votre téléphone.', 'Ouvrir en plein écran', 'Retour à la page d’accueil'],
+          de: ['Die App für <em>Kunden</em>', 'So sieht die App auf einem Telefon aus. Klicken Sie sich ruhig durch: eine Behandlung buchen, den Hautscan machen oder im Shop stöbern.', 'Scannen Sie den Code, um die App auf Ihrem eigenen Telefon zu öffnen.', 'Im Vollbild öffnen', 'Zurück zur Startseite'],
+          it: ['L’app per i <em>clienti</em>', 'Ecco come appare l’app su un telefono. Esplora pure: prenota un trattamento, prova lo scan della pelle o sfoglia lo shop.', 'Scansiona il codice per aprire l’app sul tuo telefono.', 'Apri a schermo intero', 'Torna alla pagina iniziale'],
+          es: ['La app para <em>clientes</em>', 'Así se ve la app en un teléfono. Explora libremente: reserva un tratamiento, prueba el escáner de piel o mira la tienda.', 'Escanea el código para abrir la app en tu propio teléfono.', 'Abrir a pantalla completa', 'Volver a la página de inicio'],
+        };
+
+        // Where the app should open: a path of the app itself (phone-gate.js passes the address it was opened on).
+        var base = new URL('./', location.href);
+        var to = new URL(base.href);
+        try {
+          var asked = new URLSearchParams(location.search).get('to');
+          if (asked) {
+            var u = new URL(asked, location.origin);
+            if (u.origin === location.origin && u.pathname.indexOf(base.pathname) === 0 && !/phone\.html/.test(u.pathname)) to = u;
+          }
+        } catch (e) {}
+
+        // The language the app opens in: the link's ?lang=, else the choice made on the site, else Dutch.
+        var lang = to.searchParams.get('lang');
+        if (!TEXT[lang]) {
+          try {
+            lang = localStorage.getItem('pure-lang');
+          } catch (e) {
+            lang = null;
+          }
+        }
+        if (!TEXT[lang]) lang = 'nl';
+        var t = TEXT[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('t-title').innerHTML = t[0];
+        document.getElementById('t-lead').textContent = t[1];
+        document.getElementById('t-qr').textContent = t[2];
+        var full = new URL(to.href);
+        full.searchParams.set('full', '1');
+        var a = document.getElementById('full');
+        a.textContent = t[3];
+        a.href = full.href;
+        var back = document.getElementById('back');
+        back.textContent = t[4];
+        back.href = new URL('../?lang=' + lang, base).href;
+        document.getElementById('app').src = to.pathname + to.search + to.hash;
+
+        // The phone at its real size when it fits, smaller when the window is low or narrow.
+        var phone = document.getElementById('phone');
+        var hold = document.getElementById('hold');
+        function fit() {
+          var s = Math.min(1, (window.innerHeight - 64) / 872, (hold.clientWidth - 24) / 418);
+          phone.style.transform = 'scale(' + Math.max(0.5, s) + ')';
+        }
+        fit();
+        window.addEventListener('resize', fit);
+      })();
+    </script>
+  </body>
+</html>

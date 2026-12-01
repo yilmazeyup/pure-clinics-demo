@@ -17,6 +17,7 @@ export const errorText = (e) =>
       'date-invalid': 'errDate',
       'out-of-stock': 'errStock',
       'too-late': 'errTooLate',
+      'booking-closed': 'errBookingClosed',
       offline: 'errOffline',
     }[e?.code] ?? 'errGeneric',
   );

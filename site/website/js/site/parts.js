@@ -13,9 +13,11 @@ import {
   $,
   $$,
   BASE,
+  LOCALE,
   L,
   REDUCED,
   S,
+  acties,
   activeCampaigns,
   arrow,
   bookLink,
@@ -363,7 +365,12 @@ export function laserPackages() {
   if (!box) return;
   const groups = ['women', 'men', 'students'];
   onLang(() => {
+    // The packages are Huidly's (Kliniek, catalog.deals); a group without packages is left out, no packages at all
+    // hides the section.
+    const section = box.closest('section');
+    if (section) section.hidden = !data.deals.length;
     box.innerHTML = groups
+      .filter((g) => data.deals.some((d) => d.group === g))
       .map(
         (g) => `<div class="menu-group"><h3>${S('laser_' + g)}</h3>${data.deals
           .filter((d) => d.group === g)
@@ -552,6 +559,24 @@ const FAQ_GROUPS = [
   { key: 'faqSkin', ids: ['skinpen', 'sylfirm', 'tixel', 'prx', 'skinbooster', 'exosomes', 'pdrn', 'tca', 'peel', 'deepclean', 'facial', 'massage'] },
   { key: 'faqHair', ids: ['xlhair', 'camouflage'] },
 ];
+/** "Where are you?": each clinic's address and the evenings it stays open late, from Huidly's opening hours. */
+function whereAnswer() {
+  const day = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long' });
+  const days = new Intl.ListFormat(LOCALE[state.lang], { type: 'conjunction' });
+  const hh = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+  const out = data.locations.map((l) => S('faqWherePlace', { c: l.city, a: l.address }));
+  for (const l of data.locations) {
+    // Evenings: open after 19:00, grouped by closing time (Monday first).
+    const late = new Map();
+    for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+      const h = l.hours?.[d];
+      if (h && h.close > 19) late.set(h.close, [...(late.get(h.close) ?? []), day.format(new Date(2026, 10, 15 + d))]);
+    }
+    for (const [close, names] of late) out.push(S('faqWhereLate', { c: l.city, d: days.format(names), t: hh(close) }));
+  }
+  return out.join(' ');
+}
+
 export function faq() {
   const listEl = $('#faq-list');
   if (!listEl) return;
@@ -561,8 +586,9 @@ export function faq() {
     for (const g of FAQ_GROUPS)
       for (const id of g.ids) for (const f of byId[id]?.info?.faq ?? []) out.push({ group: g.key, id, q: L(f.q), a: L(f.a), tag: L(byId[id].name) });
     out.push({ group: 'faqGeneral', q: S('faqInsuranceQ'), a: S('q2Body'), tag: S('faqGeneral') });
-    out.push({ group: 'faqGeneral', q: S('faqWhereQ'), a: S('faqWhereA'), tag: S('faqGeneral') });
-    out.push({ group: 'faqGeneral', q: S('faqGiftQ'), a: S('faqGiftA'), tag: S('faqGeneral') });
+    out.push({ group: 'faqGeneral', q: S('faqWhereQ'), a: whereAnswer(), tag: S('faqGeneral') });
+    const g = acties.giftcard;
+    out.push({ group: 'faqGeneral', q: S('faqGiftQ'), a: [S('faqGiftA'), g?.active && g.bonus ? S('giftOffer', { a: money(g.amount), b: money(g.bonus) }) : ''].filter(Boolean).join(' '), tag: S('faqGeneral') });
     out.push({ group: 'faqGeneral', q: S('faqAccountQ'), a: S('faqAccountA'), tag: S('faqGeneral') });
     return out;
   };

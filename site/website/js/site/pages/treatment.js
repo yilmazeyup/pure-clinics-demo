@@ -8,23 +8,26 @@ import {
   byId,
   data,
   dealsFor,
+  emailLink,
   esc,
-  img,
   link,
   money,
   onLang,
   params,
+  phoneLink,
   photo,
   priceLine,
   productLink,
+  soldOut,
   treatmentLink,
+  treatmentOnline,
   treatments,
   untilLine,
   watch,
 } from '../core.js';
 import { laserPackages, results } from '../parts.js';
 import { track } from '../track.js';
-import { PRODUCT_RENDER } from '../shell.js';
+import { productImage } from '../shell.js';
 
 const t = byId[params.get('id')];
 
@@ -64,12 +67,18 @@ function draw() {
     .map(({ campaign, deal }) => `<p class="deal-note"><b>${esc(L(campaign.name))}</b> ${esc(L(deal.text))} <small>${untilLine(campaign)}</small></p>`)
     .join('');
 
+  // Booked online only when Pure takes it online now (Huidly's booking rules); otherwise call or mail.
+  const online = treatmentOnline(t.id);
+  $('#t-book').hidden = !online;
   $('#t-book').href = bookLink(t.id);
   $('#t-book').textContent = t.id === 'consult' ? S('ctaIntakePlan') : S('bookThis');
   const intake = $('#t-intake');
-  intake.hidden = t.id === 'consult';
+  intake.hidden = t.id === 'consult' || !treatmentOnline('consult');
   intake.href = bookLink('consult');
   intake.textContent = S('ctaIntake');
+  const closedLine = S('treatClosed', { phone: phoneLink(), email: emailLink() });
+  $('#t-closed').hidden = online;
+  $('#t-closed').innerHTML = online ? '' : closedLine;
 
   $('#t-text').innerHTML = [
     i.how && `<h2 class="card-title">${S('howH')}</h2><p>${esc(L(i.how))}</p>`,
@@ -83,8 +92,12 @@ function draw() {
       <p class="eyebrow">${S('price')}</p>
       <p class="aside-price">${priceLine(t)}</p>
       ${t.insurable ? `<p class="insured">${S('insurable')}</p><p class="fine">${S('q2Body')}</p>` : ''}
-      <a class="btn btn-solid" href="${bookLink(t.id)}">${t.id === 'consult' ? S('ctaIntakePlan') : S('bookThis')}</a>
-      <p class="fine">${S('orCall')} <a href="tel:+31246792236">${data.clinic.phone}</a></p>
+      ${
+        online
+          ? `<a class="btn btn-solid" href="${bookLink(t.id)}">${t.id === 'consult' ? S('ctaIntakePlan') : S('bookThis')}</a>
+      <p class="fine">${S('orCall')} ${phoneLink()}</p>`
+          : `<p class="notice">${closedLine}</p>`
+      }
     </div>`;
 
   // Questions the clinic answers about this treatment
@@ -98,8 +111,8 @@ function draw() {
   $('#t-product-list').innerHTML = products
     .map(
       (p) => `<a class="product-tile" href="${productLink(p.id)}">
-        <figure><img src="${img(`products/${PRODUCT_RENDER[p.id] ?? 'jar'}.webp`)}" alt="" loading="lazy" /></figure>
-        <p class="brand-name">${esc(p.brand ?? 'Pure Clinics')}</p><h3>${esc(L(p.name))}</h3><p class="price">${money(p.price)}</p>
+        <figure><img src="${esc(productImage(p))}" alt="" loading="lazy" /></figure>
+        <p class="brand-name">${esc(p.brand ?? 'Pure Clinics')}</p><h3>${esc(L(p.name))}</h3><p class="price">${money(p.price)}${soldOut(p) ? ` · <span class="sold-out">${S('soldOut')}</span>` : ''}</p>
       </a>`,
     )
     .join('');

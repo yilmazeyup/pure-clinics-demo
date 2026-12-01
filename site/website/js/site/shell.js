@@ -22,13 +22,16 @@ import {
   link,
   money,
   params,
+  phoneText,
   productById,
   root,
   runLang,
   session,
+  soldOut,
   splitWords,
   state,
   store,
+  telHref,
   watch,
 } from './core.js';
 import { account } from './account.js';
@@ -146,9 +149,22 @@ export function applyTexts() {
   drawGiftOffer();
   drawAccount();
   drawPlaces();
+  drawContact();
 }
 
-/* ---------- Footer: both clinics with their hours ---------- */
+/** Pure's phone and e-mail in a page's own HTML (data-contact="phone" or "email"), as Huidly has them now. */
+function drawContact() {
+  $$('[data-contact="phone"]').forEach((el) => {
+    el.textContent = phoneText();
+    if (el.tagName === 'A') el.href = telHref();
+  });
+  $$('[data-contact="email"]').forEach((el) => {
+    el.textContent = data.clinic.email;
+    if (el.tagName === 'A') el.href = `mailto:${data.clinic.email}`;
+  });
+}
+
+/* ---------- Footer: both clinics with their hours, from Huidly (site/core.js) ---------- */
 
 function drawPlaces() {
   const fmt = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long' });
@@ -156,12 +172,12 @@ function drawPlaces() {
   const hh = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   $('#footer-places').innerHTML = data.locations
     .map(
-      (l) => `<div><p class="footer-kicker">${l.city}</p><p>${esc(l.address)}<br /><a href="tel:${l.phone.replace(/\s/g, '')}">${l.phone}</a></p>
+      (l) => `<div><p class="footer-kicker">${esc(l.city)}</p><p>${esc(l.address)}<br /><a href="${telHref(l.phone)}" dir="ltr">${esc(phoneText(l.phone))}</a></p>
       <table aria-label="${S('hours')}">${[1, 2, 3, 4, 5, 6, 0]
         .map((d) => `<tr><td>${dayName(d)}</td><td>${l.hours[d] ? `${hh(l.hours[d].open)} – ${hh(l.hours[d].close)}` : S('closed')}</td></tr>`)
         .join('')}</table></div>`,
     )
-    .concat(`<div><p class="footer-kicker">Contact</p><p><a href="mailto:${data.clinic.email}">${data.clinic.email}</a><br /><a href="tel:+31246792236">${data.clinic.phone}</a></p></div>`)
+    .concat(`<div><p class="footer-kicker">Contact</p><p><a href="mailto:${esc(data.clinic.email)}">${esc(data.clinic.email)}</a><br /><a href="${telHref()}" dir="ltr">${esc(phoneText())}</a></p></div>`)
     .join('');
 }
 
@@ -222,7 +238,9 @@ function drawCart() {
         const bonus = lineBonus(l) * l.qty;
         return `<li class="cart-line">
           <img src="${lineThumb(l)}" alt="" />
-          <div><p class="cart-name">${esc(lineName(l))}</p>${bonus ? `<p class="cart-bonus">${S('giftBonusLine', { b: money(bonus) })}</p>` : ''}
+          <div><p class="cart-name">${esc(lineName(l))}</p>${bonus ? `<p class="cart-bonus">${S('giftBonusLine', { b: money(bonus) })}</p>` : ''}${
+            l.kind === 'product' && soldOut(productById[l.id]) ? `<p class="sold-out">${S('soldOut')}</p>` : ''
+          }
             <div class="qty"><button type="button" data-qty="${i}" data-d="-1" aria-label="−">−</button><span>${l.qty}</span><button type="button" data-qty="${i}" data-d="1" aria-label="+">+</button></div></div>
           <p class="cart-price">${money(cart.price(l) * l.qty)}</p>
         </li>`;

@@ -3,7 +3,7 @@
 import { pointer, onFrame } from '../../fx/core.js';
 import { startHeroGL } from '../../fx/gl.js';
 import { buildLogoFromSquares } from '../../fx/loader.js';
-import { $, HERO, L, REDUCED, S, activeCampaigns, img, link, money, onLang, state, untilLine } from '../core.js';
+import { $, HERO, L, REDUCED, S, acties, activeCampaigns, img, link, money, onLang, state, untilLine } from '../core.js';
 import { brands, drift, effects, peek, reviews, ringCta, scan, statement, ticker } from '../parts.js';
 import { showGiftNote } from '../shell.js';
 
@@ -44,7 +44,11 @@ export function start() {
     chip.href = link('prijzen/', {}) + '#acties';
     onLang(() => (chip.innerHTML = `<b>${L(c.name)}</b><span>${untilLine(c)}</span><span class="arr">${state.lang === 'ar' ? '←' : '→'}</span>`));
   }
-  onLang(() => ($('#gift-band-offer').textContent = S('giftOffer', { a: money(100), b: money(15) })));
+  // The gift card offer as Huidly sells it (/gift-cards, via refreshFromHuidly), or the card on its own.
+  onLang(() => {
+    const g = acties.giftcard;
+    $('#gift-band-offer').textContent = g?.active && g.bonus ? S('giftOffer', { a: money(g.amount), b: money(g.bonus) }) : S('giftPlain');
+  });
 }
 
 // The loader counts while the fonts and the first photo arrive; the wordmark builds itself out of squares, then the

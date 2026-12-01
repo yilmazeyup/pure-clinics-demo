@@ -598,6 +598,32 @@ a.room {
 .deal-note small {
   color: var(--muted);
 }
+/* A plain line from the clinic, from Huidly's booking rules: not online right now, cancel by phone */
+.notice {
+  max-width: 60ch;
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-inline-start: 2px solid var(--deep);
+  background: var(--surface);
+  font-size: 15px;
+  color: var(--body);
+}
+.notice a,
+.book-closed a:not(.btn),
+.row-rule a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.book-closed {
+  margin-top: 28px;
+}
+.btn[hidden] {
+  display: none;
+}
+.book-closed .note {
+  margin: 10px 0 24px;
+}
 .treat-body {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);

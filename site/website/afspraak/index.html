@@ -23,7 +23,10 @@
       <div class="flow-head">
         <p class="crumbs"><a href="../">Pure Clinics</a><span aria-hidden="true">/</span><span data-t="ctaBook">Afspraak maken</span></p>
         <h1 class="title lines" data-t="bookFlowTitle" data-html>Plan <em>je afspraak.</em></h1>
-        <p class="note" data-t="bookFlowNote">Kies wat je wilt, waar en wanneer. We bevestigen de precieze tijd met je.</p>
+        <p class="note" id="b-flow-note" data-t="bookFlowNote">Kies wat je wilt, waar en wanneer. We bevestigen de precieze tijd met je.</p>
+        <!-- When Pure closed online booking in Huidly (Kliniek › Online boeken): its phone and e-mail instead of the form -->
+        <div class="book-closed" id="b-closed" hidden></div>
+        <div id="b-notices"></div>
       </div>
       <div class="flow-grid">
         <div class="flow-steps" id="booking">

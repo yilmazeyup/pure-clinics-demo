@@ -1,5 +1,6 @@
 // The website's own words in every app language. Dutch is the source; clinic data (treatments, FAQ, products) comes from data/pure.json.
-// Keys ending in Html may hold <em>; {n}, {p} and {m} are filled in by main.js.
+// Keys ending in Html may hold <em>; {n}, {p} and {m} are filled in by the pages; {im} (the intake's minutes),
+// {phone} and {email} come from Huidly (site/core.js S()).
 
 export const LANGS = ['nl', 'en', 'es', 'fr', 'de', 'it', 'ar'];
 
@@ -41,7 +42,7 @@ export const STRINGS = {
     philBody1:
       'Onze huidtherapeuten zijn hbo-opgeleid en experts in hun vak. Ze werken met de nieuwste behandelmethoden en technieken, en doen er alles aan om jou weer te laten stralen.',
     philBody2:
-      "Elk traject begint met een gratis intake van 30 minuten. Je krijgt eerlijk advies over resultaat, risico's en herstel, en daarna beslis je zelf.",
+      "Elk traject begint met een gratis intake van {im} minuten. Je krijgt eerlijk advies over resultaat, risico's en herstel, en daarna beslis je zelf.",
     googleReviews: 'Google-reviews',
     closeEyebrow: 'Van dichtbij',
     closeTitle: 'Huid is <em>persoonlijk.</em>',
@@ -94,7 +95,6 @@ export const STRINGS = {
     faqGeneral: 'Algemeen',
     faqInsuranceQ: 'Wordt mijn behandeling vergoed?',
     faqWhereQ: 'Waar zitten jullie en wanneer zijn jullie open?',
-    faqWhereA: 'In Nijmegen aan de Sint Annastraat 1 en in Uden aan de Kastanjeweg 1. In Nijmegen zijn we op woensdag tot 21:00 open, in Uden op dinsdag en woensdag.',
     faqMore: 'Meer over {t}',
     bookTitle: 'Plan <em>nu</em> je afspraak',
     bookBody:
@@ -120,7 +120,7 @@ export const STRINGS = {
     teamSee: "Bekijk {name}",
     loaderLine: "Even je huid laten rusten…",
     tickerLabel: "Pure Clinics in het kort",
-    tick1: "Gratis intake van 30 minuten",
+    tick1: "Gratis intake van {im} minuten",
     tick2: "Hbo-opgeleide huidtherapeuten",
     tick3: "Soms vergoed door je zorgverzekeraar",
     tick4: "<em>6811</em> cliënten gingen je voor",
@@ -198,7 +198,7 @@ export const STRINGS = {
     mirrorSkip: "Sla over",
     collapse: 'Inklappen',
     expand: 'Uitklappen',
-    barText: 'Gratis intake · 30 min',
+    barText: 'Gratis intake · {im} min',
     barCta: 'Plan nu',
     catAll: 'Alles',
     cat_removal: 'Ontharen',
@@ -255,7 +255,7 @@ export const STRINGS = {
     philBody1:
       'Our skin therapists are degree-qualified experts in their field. They work with the latest treatment methods and techniques, and do everything they can to make you glow again.',
     philBody2:
-      'Every journey starts with a free 30-minute intake. You get honest advice on results, risks and recovery, and then you decide for yourself.',
+      'Every journey starts with a free {im}-minute intake. You get honest advice on results, risks and recovery, and then you decide for yourself.',
     googleReviews: 'Google reviews',
     closeEyebrow: 'Up close',
     closeTitle: 'Skin is <em>personal.</em>',
@@ -308,7 +308,6 @@ export const STRINGS = {
     faqGeneral: 'General',
     faqInsuranceQ: 'Is my treatment covered by insurance?',
     faqWhereQ: 'Where are you, and when are you open?',
-    faqWhereA: 'In Nijmegen at Sint Annastraat 1 and in Uden at Kastanjeweg 1. In Nijmegen we are open until 21:00 on Wednesdays, in Uden on Tuesdays and Wednesdays.',
     faqMore: 'More about {t}',
     bookTitle: 'Book your <em>appointment</em> now',
     bookBody:
@@ -334,7 +333,7 @@ export const STRINGS = {
     teamSee: "Meet {name}",
     loaderLine: "Letting your skin rest for a moment…",
     tickerLabel: "Pure Clinics in short",
-    tick1: "Free 30-minute intake",
+    tick1: "Free {im}-minute intake",
     tick2: "Degree-trained skin therapists",
     tick3: "Sometimes covered by your health insurer",
     tick4: "<em>6811</em> clients came before you",
@@ -412,7 +411,7 @@ export const STRINGS = {
     mirrorSkip: "Skip",
     collapse: 'Collapse',
     expand: 'Expand',
-    barText: 'Free intake · 30 min',
+    barText: 'Free intake · {im} min',
     barCta: 'Book now',
     catAll: 'All',
     cat_removal: 'Hair removal',
@@ -469,7 +468,7 @@ export const STRINGS = {
     philBody1:
       'Nuestras terapeutas de la piel tienen formación universitaria y son expertas en su campo. Trabajan con los métodos y técnicas de tratamiento más recientes, y hacen todo lo posible para que vuelvas a brillar.',
     philBody2:
-      'Cada programa empieza con una consulta gratuita de 30 minutos. Recibes un consejo sincero sobre el resultado, los riesgos y la recuperación, y después decides tú.',
+      'Cada programa empieza con una consulta gratuita de {im} minutos. Recibes un consejo sincero sobre el resultado, los riesgos y la recuperación, y después decides tú.',
     googleReviews: 'Reseñas de Google',
     closeEyebrow: 'De cerca',
     closeTitle: 'La piel es <em>personal.</em>',
@@ -523,7 +522,6 @@ export const STRINGS = {
     faqGeneral: 'General',
     faqInsuranceQ: '¿Me cubre el seguro mi tratamiento?',
     faqWhereQ: '¿Dónde estáis y cuándo abrís?',
-    faqWhereA: 'En Nijmegen, en Sint Annastraat 1, y en Uden, en Kastanjeweg 1. En Nijmegen abrimos los miércoles hasta las 21:00, y en Uden, los martes y los miércoles.',
     faqMore: 'Más sobre {t}',
     bookTitle: 'Reserva tu cita <em>ahora</em>',
     bookBody:
@@ -549,7 +547,7 @@ export const STRINGS = {
     teamSee: "Conoce a {name}",
     loaderLine: "Dejando descansar tu piel un momento…",
     tickerLabel: "Pure Clinics en breve",
-    tick1: "Consulta inicial gratuita de 30 minutos",
+    tick1: "Consulta inicial gratuita de {im} minutos",
     tick2: "Terapeutas de la piel con titulación superior",
     tick3: "A veces lo cubre tu seguro médico",
     tick4: "<em>6811</em> clientes antes que tú",
@@ -627,7 +625,7 @@ export const STRINGS = {
     mirrorSkip: "Saltar",
     collapse: 'Contraer',
     expand: 'Desplegar',
-    barText: 'Consulta gratuita · 30 min',
+    barText: 'Consulta gratuita · {im} min',
     barCta: 'Reserva ya',
     catAll: 'Todo',
     cat_removal: 'Depilación',
@@ -684,7 +682,7 @@ export const STRINGS = {
     philBody1:
       'Nos thérapeutes de la peau sont diplômées et expertes dans leur domaine. Elles travaillent avec les méthodes et techniques de soin les plus récentes, et font tout pour que tu rayonnes à nouveau.',
     philBody2:
-      'Chaque parcours commence par une consultation gratuite de 30 minutes. Tu reçois des conseils honnêtes sur le résultat, les risques et la récupération, puis c’est toi qui décides.',
+      'Chaque parcours commence par une consultation gratuite de {im} minutes. Tu reçois des conseils honnêtes sur le résultat, les risques et la récupération, puis c’est toi qui décides.',
     googleReviews: 'Avis Google',
     closeEyebrow: 'De près',
     closeTitle: 'La peau, c’est <em>personnel.</em>',
@@ -738,7 +736,6 @@ export const STRINGS = {
     faqGeneral: 'Général',
     faqInsuranceQ: 'Mon soin est-il remboursé ?',
     faqWhereQ: 'Où êtes-vous et quand êtes-vous ouverts ?',
-    faqWhereA: 'À Nijmegen, Sint Annastraat 1, et à Uden, Kastanjeweg 1. À Nijmegen, nous sommes ouverts jusqu’à 21:00 le mercredi, et à Uden le mardi et le mercredi.',
     faqMore: 'En savoir plus sur {t}',
     bookTitle: 'Prends rendez-vous <em>maintenant</em>',
     bookBody:
@@ -764,7 +761,7 @@ export const STRINGS = {
     teamSee: "Découvre {name}",
     loaderLine: "Ta peau se repose un instant…",
     tickerLabel: "Pure Clinics en bref",
-    tick1: "Consultation gratuite de 30 minutes",
+    tick1: "Consultation gratuite de {im} minutes",
     tick2: "Thérapeutes de la peau diplômés",
     tick3: "Parfois remboursé par ta mutuelle",
     tick4: "<em>6811</em> clientes avant toi",
@@ -842,7 +839,7 @@ export const STRINGS = {
     mirrorSkip: "Passer",
     collapse: 'Réduire',
     expand: 'Déplier',
-    barText: 'Consultation gratuite · 30 min',
+    barText: 'Consultation gratuite · {im} min',
     barCta: 'Réserver',
     catAll: 'Tout',
     cat_removal: 'Épilation',
@@ -899,7 +896,7 @@ export const STRINGS = {
     philBody1:
       'Unsere Hauttherapeutinnen sind akademisch ausgebildet und Expertinnen auf ihrem Gebiet. Sie arbeiten mit den neuesten Behandlungsmethoden und -techniken und tun alles dafür, dass du wieder strahlst.',
     philBody2:
-      'Jede Behandlung beginnt mit einem kostenlosen Erstgespräch von 30 Minuten. Du bekommst eine ehrliche Beratung zu Ergebnis, Risiken und Erholung und entscheidest danach selbst.',
+      'Jede Behandlung beginnt mit einem kostenlosen Erstgespräch von {im} Minuten. Du bekommst eine ehrliche Beratung zu Ergebnis, Risiken und Erholung und entscheidest danach selbst.',
     googleReviews: 'Google-Bewertungen',
     closeEyebrow: 'Aus der Nähe',
     closeTitle: 'Haut ist <em>persönlich.</em>',
@@ -953,7 +950,6 @@ export const STRINGS = {
     faqGeneral: 'Allgemein',
     faqInsuranceQ: 'Wird meine Behandlung erstattet?',
     faqWhereQ: 'Wo seid ihr und wann habt ihr geöffnet?',
-    faqWhereA: 'In Nijmegen in der Sint Annastraat 1 und in Uden am Kastanjeweg 1. In Nijmegen haben wir mittwochs bis 21:00 Uhr geöffnet, in Uden dienstags und mittwochs.',
     faqMore: 'Mehr zu {t}',
     bookTitle: 'Buch <em>jetzt</em> deinen Termin',
     bookBody:
@@ -979,7 +975,7 @@ export const STRINGS = {
     teamSee: "Lerne {name} kennen",
     loaderLine: "Deine Haut ruht kurz aus…",
     tickerLabel: "Pure Clinics kurz gesagt",
-    tick1: "Kostenloses Erstgespräch von 30 Minuten",
+    tick1: "Kostenloses Erstgespräch von {im} Minuten",
     tick2: "Hochschulisch ausgebildete Hauttherapeutinnen",
     tick3: "Manchmal von deiner Krankenkasse erstattet",
     tick4: "<em>6811</em> Kundinnen und Kunden vor dir",
@@ -1057,7 +1053,7 @@ export const STRINGS = {
     mirrorSkip: "Überspringen",
     collapse: 'Einklappen',
     expand: 'Ausklappen',
-    barText: 'Gratis Erstgespräch · 30 Min.',
+    barText: 'Gratis Erstgespräch · {im} Min.',
     barCta: 'Jetzt buchen',
     catAll: 'Alle',
     cat_removal: 'Haarentfernung',
@@ -1114,7 +1110,7 @@ export const STRINGS = {
     philBody1:
       'Le nostre terapiste della pelle sono laureate ed esperte nel loro campo. Lavorano con i metodi e le tecniche di trattamento più recenti, e fanno di tutto per farti tornare a splendere.',
     philBody2:
-      'Ogni percorso inizia con una consulenza gratuita di 30 minuti. Ricevi consigli onesti su risultato, rischi e recupero, e poi decidi tu.',
+      'Ogni percorso inizia con una consulenza gratuita di {im} minuti. Ricevi consigli onesti su risultato, rischi e recupero, e poi decidi tu.',
     googleReviews: 'Recensioni Google',
     closeEyebrow: 'Da vicino',
     closeTitle: 'La pelle è <em>personale.</em>',
@@ -1168,7 +1164,6 @@ export const STRINGS = {
     faqGeneral: 'Generale',
     faqInsuranceQ: 'Il mio trattamento è rimborsato?',
     faqWhereQ: 'Dove siete e quando siete aperti?',
-    faqWhereA: 'A Nijmegen in Sint Annastraat 1 e a Uden in Kastanjeweg 1. A Nijmegen il mercoledì siamo aperti fino alle 21:00, a Uden il martedì e il mercoledì.',
     faqMore: 'Scopri di più su {t}',
     bookTitle: 'Prenota <em>ora</em> il tuo appuntamento',
     bookBody:
@@ -1194,7 +1189,7 @@ export const STRINGS = {
     teamSee: "Conosci {name}",
     loaderLine: "La tua pelle si riposa un attimo…",
     tickerLabel: "Pure Clinics in breve",
-    tick1: "Prima visita gratuita di 30 minuti",
+    tick1: "Prima visita gratuita di {im} minuti",
     tick2: "Terapiste della pelle laureate",
     tick3: "A volte rimborsato dalla tua assicurazione",
     tick4: "<em>6811</em> clienti prima di te",
@@ -1272,7 +1267,7 @@ export const STRINGS = {
     mirrorSkip: "Salta",
     collapse: 'Comprimi',
     expand: 'Espandi',
-    barText: 'Consulenza gratuita · 30 min',
+    barText: 'Consulenza gratuita · {im} min',
     barCta: 'Prenota ora',
     catAll: 'Tutti',
     cat_removal: 'Epilazione',
@@ -1329,7 +1324,7 @@ export const STRINGS = {
     philBody1:
       'أخصائيات البشرة لدينا حاصلات على شهادة جامعية وخبيرات في مجالهن. يعملن بأحدث أساليب العلاج وتقنياته، ويبذلن كل ما في وسعهن ليعود إليك إشراقك من جديد.',
     philBody2:
-      'يبدأ كل مسار علاجي بجلسة تعارف مجانية مدتها 30 دقيقة. تحصل على نصيحة صادقة حول النتيجة والمخاطر والتعافي، ثم تقرر بنفسك.',
+      'يبدأ كل مسار علاجي بجلسة تعارف مجانية مدتها {im} دقيقة. تحصل على نصيحة صادقة حول النتيجة والمخاطر والتعافي، ثم تقرر بنفسك.',
     googleReviews: 'مراجعات Google',
     closeEyebrow: 'عن قرب',
     closeTitle: 'البشرة <em>أمر شخصي.</em>',
@@ -1383,7 +1378,6 @@ export const STRINGS = {
     faqGeneral: 'عام',
     faqInsuranceQ: 'هل يغطي التأمين علاجي؟',
     faqWhereQ: 'أين تقع عياداتكم ومتى تفتحون؟',
-    faqWhereA: 'نحن في Sint Annastraat 1 في Nijmegen، وفي Kastanjeweg 1 في Uden. في Nijmegen نفتح حتى 21:00 أيام الأربعاء، وفي Uden أيام الثلاثاء والأربعاء.',
     faqMore: 'المزيد عن {t}',
     bookTitle: 'احجز موعدك <em>الآن</em>',
     bookBody:
@@ -1409,7 +1403,7 @@ export const STRINGS = {
     teamSee: "تعرّف على {name}",
     loaderLine: "لحظة راحة لبشرتك…",
     tickerLabel: "Pure Clinics باختصار",
-    tick1: "استشارة أولى مجانية مدتها 30 دقيقة",
+    tick1: "استشارة أولى مجانية مدتها {im} دقيقة",
     tick2: "معالجات بشرة بتعليم عالٍ",
     tick3: "يغطيه تأمينك الصحي أحيانًا",
     tick4: "سبقك <em>6811</em> عميلًا",
@@ -1487,7 +1481,7 @@ export const STRINGS = {
     mirrorSkip: "تخطَّ",
     collapse: 'طيّ',
     expand: 'توسيع',
-    barText: 'جلسة تعارف مجانية · 30 دقيقة',
+    barText: 'جلسة تعارف مجانية · {im} دقيقة',
     barCta: 'احجز الآن',
     catAll: 'الكل',
     cat_removal: 'إزالة الشعر',

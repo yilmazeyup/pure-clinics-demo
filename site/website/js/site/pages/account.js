@@ -1,6 +1,6 @@
 // Mijn Pure: sign in or sign up with a code by e-mail; then your appointment requests, your orders and your details.
 // Everything comes from Huidly's customer API (docs/customer-api.md in the huidly repository).
-import { $, $$, L, LOCALE, S, bookLink, byId, data, esc, link, money, onLang, productById, state } from '../core.js';
+import { $, $$, L, LOCALE, S, bookLink, bookingOpen, byId, data, emailLink, esc, link, money, onLang, phoneLink, productById, state } from '../core.js';
 import { account } from '../account.js';
 import { ORDER_STATUS_KEY, PART_KEY, STATUS_KEY, api } from '../api.js';
 import { errorText, signIn } from '../signin.js';
@@ -47,25 +47,48 @@ const dateFmt = (d) => new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'l
 const city = (id) => data.locations.find((l) => l.id === id)?.city ?? id ?? '';
 const fail = (err) => ($('#panel').innerHTML = `<p class="form-error">${errorText(err)}</p>`);
 
-async function bookings() {
+/**
+ * What can be done with an appointment online, by Pure's rule in Huidly (catalog.booking.cancel): a request the clinic
+ * has not confirmed yet can always be taken back; a confirmed one only while cancelling online is allowed and more than
+ * hoursBefore hours before it starts. Otherwise a short line says how (call the clinic).
+ */
+function cancelState(a, now = Date.now()) {
+  const start = a.start ? new Date(a.start).getTime() : null;
+  if (a.status === 'requested') return !a.date || a.date >= iso(new Date(now)) ? 'cancel' : null;
+  if (a.status !== 'confirmed' || (start != null && start <= now)) return null;
+  const rule = data.booking.cancel;
+  if (!rule.allowed) return 'phone';
+  return start == null || start - now > rule.hoursBefore * 3600 * 1000 ? 'cancel' : 'rule';
+}
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+async function bookings(problem) {
   try {
     const { appointments: list = [] } = (await api.appointments()) ?? {};
     const time = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' });
+    const bookBtn = bookingOpen() ? `<a class="btn btn-solid" href="${bookLink()}">${S('ctaBook')}</a>` : `<p class="notice">${S('bookClosedText', { phone: phoneLink(), email: emailLink() })}</p>`;
+    const error = problem ? `<p class="form-error" role="alert">${esc(errorText(problem))}</p>` : '';
     $('#panel').innerHTML = list.length
-      ? `<ul class="rows">${list
+      ? `${error}<ul class="rows">${list
           .map((a) => {
             const when = a.start ? time.format(new Date(a.start)) : `${dateFmt(a.date)}${a.part ? ', ' + S('part_' + (PART_KEY[a.part] ?? a.part)).toLowerCase() : ''}`;
             const name = a.treatmentName ? L(a.treatmentName) : byId[a.treatment] ? L(byId[a.treatment].name) : a.treatment;
-            const open = ['requested', 'confirmed'].includes(a.status) && (!a.start || new Date(a.start) > new Date());
+            const can = cancelState(a);
+            const rule =
+              can === 'rule'
+                ? S('cancelRule', { h: data.booking.cancel.hoursBefore, phone: phoneLink() })
+                : can === 'phone'
+                  ? S('cancelByPhone', { phone: phoneLink() })
+                  : '';
             return `<li class="row">
               <div><p class="row-title">${esc(name)}</p>
-              <p class="fine">${esc(when)} · ${esc(city(a.location))}</p>${a.message ? `<p class="row-msg">“${esc(a.message)}”</p>` : ''}</div>
+              <p class="fine">${esc(when)} · ${esc(city(a.location))}</p>${a.message ? `<p class="row-msg">“${esc(a.message)}”</p>` : ''}${rule ? `<p class="fine row-rule">${rule}</p>` : ''}</div>
               <span class="status status-${esc(a.status)}">${S('status_' + (STATUS_KEY[a.status] ?? a.status))}</span>
-              ${open ? `<button type="button" class="link-arrow" data-cancel="${esc(a.id)}">${S('cancel')}</button>` : ''}
+              ${can === 'cancel' ? `<button type="button" class="link-arrow" data-cancel="${esc(a.id)}">${S('cancel')}</button>` : ''}
             </li>`;
           })
-          .join('')}</ul><a class="btn btn-solid" href="${bookLink()}">${S('ctaBook')}</a>`
-      : `<p class="note">${S('noBookings')}</p><a class="btn btn-solid" href="${bookLink()}">${S('ctaBook')}</a>`;
+          .join('')}</ul>${bookBtn}`
+      : `${error}<p class="note">${S('noBookings')}</p>${bookBtn}`;
     $$('[data-cancel]').forEach((b) =>
       b.addEventListener('click', async () => {
         if (!confirm(S('cancelSure'))) return;
@@ -74,7 +97,8 @@ async function bookings() {
           await api.cancelAppointment(b.dataset.cancel);
           bookings();
         } catch (err) {
-          fail(err);
+          // 409 too-late: past Pure's deadline (or cancelling goes through the clinic); the list shows the rule again.
+          bookings(err);
         }
       }),
     );
@@ -83,12 +107,13 @@ async function bookings() {
   }
 }
 
-async function orders() {
+async function orders(problem) {
   try {
     const { orders: list = [] } = (await api.orders()) ?? {};
     const itemName = (i) => (i.name ? L(i.name) : productById[i.product] ? L(productById[i.product].name) : i.product);
+    const error = problem ? `<p class="form-error" role="alert">${esc(errorText(problem))}</p>` : '';
     $('#panel').innerHTML = list.length
-      ? `<ul class="rows">${list
+      ? `${error}<ul class="rows">${list
           .map((o) => {
             const what = [
               ...(o.items ?? []).map((i) => `${i.qty}× ${itemName(i)}`),
@@ -113,7 +138,7 @@ async function orders() {
           await api.cancelOrder(b.dataset.cancelOrder);
           orders();
         } catch (err) {
-          fail(err);
+          orders(err); // 409 too-late: no longer new; the list shows where it stands
         }
       }),
     );

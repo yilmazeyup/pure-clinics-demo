@@ -1,77 +1,143 @@
 // Afspraak maken: treatment, clinic, day and part of the day, who you are, a note. The request goes to Huidly, where
 // Pure's team sees it in Kliniek › Agenda › Aanvragen and confirms the exact time (Pure's agenda still runs in
 // SkinAdmin, so the site never promises a slot). Days and parts come from Huidly's /availability.
-import { $, L, LOCALE, S, byId, data, esc, img, link, onLang, params, photo, priceLine, state, treatments } from '../core.js';
+// What can be booked online is Pure's choice in Kliniek › Online boeken (Huidly's catalog.booking, site/core.js): closed
+// treatments and clinics are not offered, a link to one says so, and with online booking off the page gives Pure's phone
+// and e-mail instead of the form.
+import {
+  $,
+  L,
+  LOCALE,
+  S,
+  bookingOpen,
+  byId,
+  data,
+  emailLink,
+  esc,
+  img,
+  link,
+  onLang,
+  params,
+  phoneLink,
+  photo,
+  placesFor,
+  priceLine,
+  refreshCatalog,
+  state,
+  telHref,
+  treatmentOnline,
+  treatments,
+} from '../core.js';
 import { account } from '../account.js';
 import { PART_KEY, api } from '../api.js';
 import { errorText, signIn } from '../signin.js';
 import { track } from '../track.js';
 
-const choice = {
-  treatment: byId[params.get('behandeling')] ? params.get('behandeling') : 'consult',
-  location: data.locations.some((l) => l.id === params.get('locatie')) ? params.get('locatie') : null,
-  date: null,
-  part: null,
-};
-const DAYS = 28;
+const asked = { treatment: params.get('behandeling'), location: params.get('locatie') };
+const choice = { treatment: asked.treatment, location: asked.location, date: null, part: null };
+/** Days that can be asked for: the next four weeks, or fewer when Pure keeps a shorter window (booking.maxDays). */
+const dayCount = () => Math.max(0, Math.min(28, Math.floor(data.booking.maxDays ?? 28)));
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const loc = () => data.locations.find((l) => l.id === choice.location);
 const partText = (p) => S('part_' + (PART_KEY[p] ?? p));
+
+/** Keeps the choice within what can be booked online now: the intake (or the first open treatment), an open clinic. */
+function settle() {
+  if (!treatmentOnline(choice.treatment)) choice.treatment = treatmentOnline('consult') ? 'consult' : (treatments.find((t) => treatmentOnline(t.id))?.id ?? null);
+  const places = placesFor(choice.treatment);
+  if (!places.some((l) => l.id === choice.location)) {
+    choice.location = places.length === 1 ? places[0].id : null;
+    choice.date = null;
+    choice.part = null;
+  }
+}
+
+/** A link (?behandeling= / ?locatie=) that asked for something Pure does not take online right now. */
+function notices() {
+  const out = [];
+  const t = byId[asked.treatment];
+  if (t && !treatmentOnline(t.id)) out.push(S('bookTreatClosed', { t: esc(L(t.name)), phone: phoneLink() }));
+  const l = data.locations.find((x) => x.id === asked.location);
+  if (l && !placesFor(null).some((x) => x.id === l.id)) out.push(S('bookPlaceClosed', { c: esc(l.city), phone: phoneLink() }));
+  return out;
+}
 
 /** The days that can be asked for: from Huidly, or (when it cannot be reached) from the opening hours. */
 const cache = new Map();
 async function availability() {
   const key = `${choice.treatment}|${choice.location}`;
   if (cache.has(key)) return cache.get(key);
+  const n = dayCount();
   const from = new Date();
   from.setDate(from.getDate() + 1);
-  const to = new Date(from);
-  to.setDate(from.getDate() + DAYS - 1);
-  let days;
-  try {
-    days = (await api.availability({ treatment: choice.treatment, location: choice.location, from: iso(from), to: iso(to) })).days;
-  } catch {
-    days = byHours(from);
+  const to = new Date();
+  to.setDate(to.getDate() + n);
+  let answer = { days: new Map(), closed: false };
+  if (n > 0) {
+    try {
+      const r = await api.availability({ treatment: choice.treatment, location: choice.location, from: iso(from), to: iso(to) });
+      answer = { days: new Map((r?.days ?? []).map((d) => [d.date, d.parts ?? []])), closed: !!r?.closed };
+    } catch {
+      answer = { days: new Map(byHours(from, n).map((d) => [d.date, d.parts])), closed: false };
+    }
   }
-  const map = new Map(days.map((d) => [d.date, d.parts]));
-  cache.set(key, map);
-  return map;
+  cache.set(key, answer);
+  return answer;
 }
-function byHours(from) {
-  const PARTS = [
-    ['morning', 0, 12],
-    ['afternoon', 12, 17],
-    ['evening', 17, 24],
-  ];
+function byHours(from, n) {
   const out = [];
-  for (let i = 0; i < DAYS; i++) {
+  for (let i = 0; i < n; i++) {
     const d = new Date(from);
     d.setDate(from.getDate() + i);
     const h = loc()?.hours[d.getDay()];
     if (!h) continue;
-    out.push({ date: iso(d), parts: PARTS.filter(([, a, b]) => h.open < b && h.close > a + 0.5).map(([id]) => id) });
+    out.push({ date: iso(d), parts: data.dayParts.filter((p) => h.open < p.to && h.close > p.from + 0.5).map((p) => p.id) });
   }
   return out;
 }
 
 export function start() {
   const box = $('#booking');
-  track('booking_start', { treatment: choice.treatment, location: choice.location ?? '' });
+  const grid = $('.flow-grid');
+  let rules = '';
+  let askedAgain = false;
+
+  /** Online booking off (or nothing left to book): Pure's phone and e-mail instead of the form. */
+  const drawClosed = () => {
+    const closed = !bookingOpen();
+    $('#b-closed').hidden = !closed;
+    $('#b-flow-note').hidden = closed;
+    grid.style.display = closed ? 'none' : '';
+    $('#b-closed').innerHTML = closed
+      ? `<p class="lede">${S('bookClosed')}</p>
+        <p class="note">${S('bookClosedText', { phone: phoneLink(), email: emailLink() })}</p>
+        <div class="hero-actions"><a class="btn btn-solid" href="${telHref()}">${S('callUs')}</a><a class="btn btn-line" href="mailto:${esc(data.clinic.email)}">${S('mailUs')}</a></div>`
+      : '';
+    return closed;
+  };
+
+  const drawNotices = () => {
+    $('#b-notices').innerHTML = notices()
+      .map((n) => `<p class="notice">${n}</p>`)
+      .join('');
+  };
 
   const drawTreatments = () => {
     $('#b-treat').innerHTML = ['consult', 'removal', 'conditions', 'skin', 'hair']
-      .map(
-        (g) => `<optgroup label="${esc(S('cat_' + g))}">${treatments
-          .filter((t) => t.category === g)
-          .map((t) => `<option value="${t.id}"${t.id === choice.treatment ? ' selected' : ''}>${esc(L(t.name))} · ${esc(priceLine(t))}</option>`)
-          .join('')}</optgroup>`,
-      )
+      .map((g) => {
+        const list = treatments.filter((t) => t.category === g && treatmentOnline(t.id));
+        return list.length
+          ? `<optgroup label="${esc(S('cat_' + g))}">${list
+              .map((t) => `<option value="${t.id}"${t.id === choice.treatment ? ' selected' : ''}>${esc(L(t.name))} · ${esc(priceLine(t))}</option>`)
+              .join('')}</optgroup>`
+          : '';
+      })
       .join('');
     $('#b-treat-note').textContent = choice.treatment === 'consult' ? S('intakeNote') : S('notSureNote');
   };
 
   const drawPlaces = () => {
-    $('#b-places').innerHTML = data.locations
+    $('#b-places').innerHTML = placesFor(choice.treatment)
       .map(
         (l) => `<label class="choice"><input type="radio" name="location" value="${l.id}"${l.id === choice.location ? ' checked' : ''} /><span><b>${esc(l.city)}</b><small>${esc(l.address)}</small></span></label>`,
       )
@@ -88,14 +154,27 @@ export function start() {
     }
     const run = ++drawing;
     if (!cache.has(`${choice.treatment}|${choice.location}`)) daysBox.innerHTML = `<p class="fine">${S('loading')}</p>`;
-    const open = await availability();
+    const { days: open, closed } = await availability();
     if (run !== drawing) return;
+    if (closed) {
+      // Huidly closed this choice after our copy of its rules: say so, and ask for the rules again once.
+      daysBox.innerHTML = `<p class="notice">${S('daysClosed', { phone: phoneLink() })}</p>`;
+      $('#b-parts').innerHTML = '';
+      choice.date = null;
+      choice.part = null;
+      drawSummary();
+      if (!askedAgain) {
+        askedAgain = true;
+        refreshCatalog();
+      }
+      return;
+    }
     const fmtDay = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short' });
     const fmtDate = new Intl.DateTimeFormat(LOCALE[state.lang], { day: 'numeric', month: 'short' });
     const out = [];
     const d = new Date();
     d.setHours(12, 0, 0, 0);
-    for (let i = 1; i <= DAYS; i++) {
+    for (let i = 1; i <= dayCount(); i++) {
       const day = new Date(d);
       day.setDate(d.getDate() + i);
       const id = iso(day);
@@ -129,6 +208,7 @@ export function start() {
 
   const drawSummary = () => {
     const t = byId[choice.treatment];
+    if (!t) return;
     const l = loc();
     const date = choice.date ? new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(choice.date + 'T12:00')) : null;
     const ready = t && l && choice.date && choice.part && account.current();
@@ -146,11 +226,31 @@ export function start() {
       <p class="fine">${ready ? S('confirmLater') : S('fillAll')}</p>`;
   };
 
+  /** Everything, again: on a new language, and when Huidly's rules came in or changed ('pure:huidly'). */
+  const drawAll = () => {
+    if (!document.contains(box)) return; // the request was sent; the thank-you stays
+    const now = JSON.stringify(data.booking);
+    if (now !== rules) {
+      rules = now;
+      cache.clear();
+    }
+    if (drawClosed()) return;
+    settle();
+    drawNotices();
+    drawTreatments();
+    drawPlaces();
+    drawDays();
+    drawYou();
+    drawSummary();
+  };
+
   box.addEventListener('change', (e) => {
     const { name, value } = e.target;
     if (e.target.id === 'b-treat') {
       choice.treatment = value;
+      settle();
       $('#b-treat-note').textContent = value === 'consult' ? S('intakeNote') : S('notSureNote');
+      drawPlaces();
       drawDays();
     }
     if (name === 'location') {
@@ -184,6 +284,11 @@ export function start() {
         cache.clear();
         drawDays();
       }
+      // Pure closed this treatment, clinic or online booking in the meantime: take Huidly's rules again and redraw.
+      if (err.code === 'booking-closed') {
+        cache.clear();
+        refreshCatalog();
+      }
     }
   });
 
@@ -202,14 +307,11 @@ export function start() {
     scrollTo({ top: 0 });
   };
 
-  onLang(() => {
-    drawTreatments();
-    drawPlaces();
-    drawDays();
-    drawYou();
-    drawSummary();
-  });
+  settle();
+  if (bookingOpen()) track('booking_start', { treatment: choice.treatment ?? '', location: choice.location ?? '' });
+  onLang(drawAll);
   account.onChange(() => {
+    if (!bookingOpen()) return;
     drawYou();
     drawSummary();
   });

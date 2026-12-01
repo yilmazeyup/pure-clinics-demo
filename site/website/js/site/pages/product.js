@@ -1,7 +1,8 @@
-// One product: what it is, its price, the treatments it goes with, and add to the cart.
-import { $, L, S, byId, cart, data, dealsForProduct, esc, link, money, onLang, params, productById, treatmentLink, untilLine, watch } from '../core.js';
+// One product: what it is, its price, the treatments it goes with, and add to the cart. Price, stock and the delivery
+// fee come from Huidly (site/core.js); sold out means no buying, and never more in the cart than Huidly still has.
+import { $, L, S, byId, cart, data, dealsForProduct, esc, link, money, onLang, params, productById, soldOut, treatmentLink, untilLine, watch } from '../core.js';
 import { productImage } from '../shell.js';
-import { bindAdd, loadStock, productTile, soldOut } from './shop.js';
+import { bindAdd, productTile } from './shop.js';
 import { track } from '../track.js';
 
 const p = productById[params.get('id')];
@@ -14,13 +15,15 @@ export function start() {
   }
   track('view_item', { item_category: 'product', item_id: p.id, item_name: p.name.nl, item_brand: p.brand ?? 'Pure Clinics', price: p.price, currency: 'EUR', value: p.price });
   $('#p-photo').src = productImage(p);
+  const most = () => cart.maxQty({ kind: 'product', id: p.id });
   const setQty = (n) => {
-    qty = Math.max(1, Math.min(9, n));
+    qty = Math.max(1, Math.min(most(), n));
     $('#p-qty').textContent = String(qty);
   };
   $('#p-minus').addEventListener('click', () => setQty(qty - 1));
   $('#p-plus').addEventListener('click', () => setQty(qty + 1));
   $('#p-add').addEventListener('click', () => {
+    if (soldOut(p)) return;
     cart.add({ kind: 'product', id: p.id, qty });
     const b = $('#p-add');
     b.textContent = S('added');
@@ -28,11 +31,6 @@ export function start() {
     document.getElementById('cart-button')?.click();
   });
   bindAdd($('#p-more'));
-  loadStock(() => {
-    if (!soldOut.has(p.id)) return;
-    $('#p-add').disabled = true;
-    $('#p-add').textContent = S('soldOut');
-  });
   onLang(() => {
     document.title = `${L(p.name)} · Pure Clinics`;
     $('#p-crumb').textContent = L(p.name);
@@ -41,6 +39,15 @@ export function start() {
     $('#p-price').textContent = money(p.price);
     $('#p-desc').textContent = L(p.description);
     $('#p-photo').src = productImage(p);
+    const gone = soldOut(p);
+    $('#p-add').disabled = gone;
+    $('#p-add').textContent = gone ? S('soldOut') : S('addToCart');
+    $('#p-minus').disabled = gone;
+    $('#p-plus').disabled = gone;
+    setQty(qty);
+    const d = data.delivery;
+    $('#p-ship').hidden = !d;
+    $('#p-ship').textContent = d ? [S('sendHome'), money(d.fee), d.days ? S('shipDays', { d: d.days }) : '', S('payRequest')].filter(Boolean).join(' · ') : '';
     $('#p-deal').innerHTML = dealsForProduct(p.id)
       .map(({ campaign, deal }) => `<p class="deal-note"><b>${esc(L(campaign.name))}</b> ${esc(L(deal.text))} <small>${untilLine(campaign)}</small></p>`)
       .join('');

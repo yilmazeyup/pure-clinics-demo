@@ -1,6 +1,7 @@
 // Afrekenen: the cart, pick up in Nijmegen or Uden (pay in the clinic) or have it sent (the clinic sends a payment
 // request and ships once paid), and who you are. The order goes to Huidly: Kliniek › Webshop & voorraad.
-import { $, L, S, cart, data, esc, lineBonus, link, money, onLang, productById } from '../core.js';
+// Prices, stock, the clinics and the delivery fee, days and countries are Huidly's (site/core.js).
+import { $, L, LOCALE, S, cart, data, esc, forgetHuidly, lineBonus, link, money, onLang, productById, soldOut, state } from '../core.js';
 import { account } from '../account.js';
 import { api } from '../api.js';
 import { lineName, lineThumb } from '../shell.js';
@@ -8,23 +9,36 @@ import { errorText, signIn } from '../signin.js';
 import { track } from '../track.js';
 
 const order = { method: 'pickup', location: null };
-let delivery = null; // { fee, countries } from Huidly's catalog; without it, only pickup
+// Huidly's { fee, days, countries }; without it (Huidly not reached) only picking up is offered.
+const delivery = () => data.delivery;
+const goneLines = () => cart.lines().filter((l) => l.kind === 'product' && soldOut(productById[l.id]));
 
 export function start() {
   const steps = $('#checkout');
 
   const drawWhere = () => {
+    const d = delivery();
+    if (!d && order.method === 'post') order.method = 'pickup';
+    if (order.location && !data.locations.some((l) => l.id === order.location)) order.location = null;
     const places = data.locations
       .map(
         (l) =>
           `<label class="choice"><input type="radio" name="where" value="pickup:${l.id}"${order.method === 'pickup' && order.location === l.id ? ' checked' : ''} /><span><b>${S('pickupIn', { c: esc(l.city) })}</b><small>${esc(l.address)} · ${S('payInClinic')}</small></span></label>`,
       )
       .join('');
-    const post = delivery
-      ? `<label class="choice"><input type="radio" name="where" value="post"${order.method === 'post' ? ' checked' : ''} /><span><b>${S('sendHome')}</b><small>${money(delivery.fee)} · ${S('payRequest')}</small></span></label>`
+    const post = d
+      ? `<label class="choice"><input type="radio" name="where" value="post"${order.method === 'post' ? ' checked' : ''} /><span><b>${S('sendHome')}</b><small>${[money(d.fee), d.days ? S('shipDays', { d: d.days }) : '', S('payRequest')].filter(Boolean).join(' · ')}</small></span></label>`
       : '';
     $('#c-places').innerHTML = places + post;
     $('#c-address').hidden = order.method !== 'post';
+    // The countries Pure sends to, as Huidly lists them.
+    const country = $('#c-address').elements.country;
+    if (d?.countries?.length) {
+      const names = new Intl.DisplayNames([LOCALE[state.lang]], { type: 'region' });
+      const was = country.value;
+      country.innerHTML = d.countries.map((c) => `<option value="${esc(c)}">${esc(names.of(c) ?? c)}</option>`).join('');
+      country.value = d.countries.includes(was) ? was : d.countries[0];
+    }
   };
 
   const drawYou = () => {
@@ -37,7 +51,7 @@ export function start() {
     } else signIn($('#c-you'), { intro: S('signInToOrder') });
   };
 
-  const shipping = () => (order.method === 'post' && delivery ? delivery.fee : 0);
+  const shipping = () => (order.method === 'post' && delivery() ? delivery().fee : 0);
   const addressOk = () => {
     if (order.method !== 'post') return true;
     const f = $('#c-address').elements;
@@ -47,7 +61,8 @@ export function start() {
   const drawSummary = () => {
     const lines = cart.lines();
     const where = order.method === 'post' || order.location;
-    const ready = lines.length && where && addressOk() && account.current();
+    const gone = goneLines().length > 0;
+    const ready = lines.length && where && addressOk() && account.current() && !gone;
     $('#c-summary').innerHTML = lines.length
       ? `<p class="eyebrow">${S('cart')}</p>
         <ul class="cart-lines">${lines
@@ -55,11 +70,14 @@ export function start() {
             const bonus = lineBonus(l);
             return `<li class="cart-line"><img src="${lineThumb(l)}" alt="" /><div><p class="cart-name">${l.qty}× ${esc(lineName(l))}</p>${
               bonus ? `<p class="cart-bonus">${S('giftBonusLine', { b: money(bonus * l.qty) })}</p>` : ''
-            }${l.to ? `<p class="fine">${S('giftTo')}: ${esc(l.to)}</p>` : ''}</div><p class="cart-price">${money(cart.price(l) * l.qty)}</p></li>`;
+            }${l.to ? `<p class="fine">${S('giftTo')}: ${esc(l.to)}</p>` : ''}${
+              l.kind === 'product' && soldOut(productById[l.id]) ? `<p class="sold-out">${S('soldOut')}</p>` : ''
+            }</div><p class="cart-price">${money(cart.price(l) * l.qty)}</p></li>`;
           })
           .join('')}</ul>
         ${shipping() ? `<p class="cart-total small"><span>${S('shipping')}</span><span>${money(shipping())}</span></p>` : ''}
         <p class="cart-total"><span>${S('total')}</span><b>${money(cart.total() + shipping())}</b></p>
+        ${gone ? `<p class="form-error">${S('soldOutRemove')}</p>` : ''}
         <button class="btn btn-solid" type="button" data-submit ${ready ? '' : 'disabled'}>${S('placeOrder')}</button>
         <p class="fine">${order.method === 'post' ? S('payRequestLong') : S('payAtPickup')}</p>`
       : `<p class="note">${S('cartEmpty')}</p><a class="btn btn-line" href="${link('shop/')}">${S('toShop')}</a>`;
@@ -114,10 +132,15 @@ export function start() {
       scrollTo({ top: 0 });
     } catch (err) {
       let text = errorText(err);
-      if (err.code === 'out-of-stock' && err.body?.products?.length) text += ' ' + err.body.products.map((id) => (productById[id] ? L(productById[id].name) : id)).join(', ');
+      if (err.code === 'out-of-stock' && err.body?.products?.length) {
+        text += ' ' + err.body.products.map((id) => (productById[id] ? L(productById[id].name) : id)).join(', ');
+        // Huidly's stock changed since this visit's copy: mark them sold out here and ask Huidly again on the next page.
+        for (const id of err.body.products) if (productById[id]) productById[id].available = false;
+        forgetHuidly('products');
+      }
       $('#c-error').textContent = text;
       $('#c-error').hidden = false;
-      btn.disabled = false;
+      drawSummary();
     }
   });
 
@@ -127,19 +150,11 @@ export function start() {
     drawSummary();
   });
   onLang(() => {
+    if (!document.contains(steps)) return; // the order was placed; the thank-you stays
     drawWhere();
     drawYou();
     drawSummary();
   });
-  api
-    .catalog()
-    .then((c) => {
-      if (c?.delivery?.fee != null) {
-        delivery = c.delivery;
-        drawWhere();
-      }
-    })
-    .catch(() => {});
   account.refresh();
   const start = cart.lines();
   if (start.length) track('begin_checkout', { currency: 'EUR', value: cart.total(), items: start.map((l) => ({ item_id: l.id, item_category: l.kind, price: cart.price(l), quantity: l.qty })) });

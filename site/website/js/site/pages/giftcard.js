@@ -1,7 +1,6 @@
 // Cadeaubon: Pure's gift cards as Huidly sells them (/gift-cards: what you pay and what it is worth in the clinic),
 // for whom and a short message, then into the cart. Without Huidly the site falls back on Pure's own offer.
-import { $, S, acties, cart, esc, money, onLang, params } from '../core.js';
-import { api } from '../api.js';
+import { $, S, acties, cart, esc, huidly, money, onLang, params } from '../core.js';
 
 let cards = acties.giftcard.cards;
 let pick = cards[0]?.id;
@@ -47,8 +46,7 @@ export function start() {
   });
 
   // The cards Huidly sells right now (price and value can change there without a new site).
-  api
-    .giftCards()
+  huidly('gift-cards')
     .then((r) => {
       if (!r?.giftCards?.length) return;
       cards = r.giftCards.map((g) => ({ id: g.id, price: g.price, value: g.value }));

@@ -1538,6 +1538,46 @@ a.chip {
   min-height: 160px;
   margin-bottom: 28px;
 }
+/* Her points and Pure's loyalty discount (Huidly's GET /me), between the greeting and the tabs. */
+.loyalty {
+  max-width: 560px;
+  margin: 4px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.loyalty p {
+  margin: 0;
+}
+.loyalty .eyebrow {
+  margin-bottom: 6px;
+}
+.loyalty-main {
+  font-size: 17px;
+  color: var(--ink);
+}
+.loyalty.is-member .loyalty-main {
+  color: var(--accent);
+}
+.loyalty-bar {
+  height: 6px;
+  margin: 12px 0 10px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.loyalty-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.loyalty.is-member .fine {
+  margin-top: 6px;
+}
+.cart-total.loyalty-off {
+  color: var(--accent);
+}
 .rows {
   list-style: none;
   margin: 0 0 24px;

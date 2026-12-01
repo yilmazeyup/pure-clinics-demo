@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { api, ApiError, isoDay, type BookingRules, type Catalog, type DayPart, type GiftCard, type RemoteAppointment, type RemoteOrder, type ShopProduct } from '../api';
+import { api, ApiError, isoDay, type BookingRules, type Catalog, type DayPart, type GiftCard, type Loyalty, type RemoteAppointment, type RemoteOrder, type ShopProduct } from '../api';
 import type { PriceList } from '../cart';
 import { bookingRules } from '../requests';
 import { useAccount } from './account';
@@ -92,6 +92,21 @@ export function useStock() {
 }
 
 export const useGiftCards = () => useLoad<{ giftCards: GiftCard[] }>('gift-cards', api.giftCards, true);
+
+/** Huidly's answer when it has the shape of a loyalty programme; null otherwise (no programme on, or an older Huidly). */
+const loyaltyOf = (v: unknown): Loyalty | null => {
+  const l = v as Partial<Loyalty> | null | undefined;
+  return l && typeof l === 'object' && Number.isFinite(l.points) && Number.isFinite(l.threshold) && Number.isFinite(l.discountPct) ? (l as Loyalty) : null;
+};
+
+/**
+ * The signed-in client's points and loyalty discount (GET /me), one answer for every screen until a screen reloads it.
+ * `data` is null when Pure has no programme on; nothing about points shows then, nor while Huidly cannot be reached.
+ */
+export function useLoyalty() {
+  const { me } = useAccount();
+  return useLoad<Loyalty | null>(me ? `loyalty:${me.id}` : null, () => api.me().then((r) => loyaltyOf(r?.loyalty)), true);
+}
 
 /** The signed-in client's appointment requests, newest first. */
 export function useMyAppointments() {

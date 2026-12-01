@@ -16,7 +16,7 @@ function leaveTo(href: '/shop' | '/' | '/mijn') {
   router.navigate(href);
 }
 
-type Params = { id: string; number?: string; method?: string; location?: string; total?: string };
+type Params = { id: string; number?: string; method?: string; location?: string; total?: string; discount?: string; pct?: string };
 
 /** After an order: its number, and how it goes from here (pick up and pay, or a payment request and then the post). */
 export default function OrderPlaced() {
@@ -27,6 +27,9 @@ export default function OrderPlaced() {
   const number = params.number || params.id;
   const location = locationOf(params.location);
   const total = Number(params.total);
+  // The loyalty discount Huidly took off the products, when it did.
+  const discount = Number(params.discount);
+  const pct = Number(params.pct);
 
   return (
     <Screen gap={24}>
@@ -52,6 +55,14 @@ export default function OrderPlaced() {
           {t('orderNo', { n: number })}
         </Txt>
         {!post && location ? <Txt variant="body">{`${cityOf(location.id)} · ${location.address}`}</Txt> : null}
+        {Number.isFinite(discount) && discount > 0 && pct > 0 ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Txt variant="body" color={theme.c.primary}>
+              {t('loyaltyLine', { d: pct })}
+            </Txt>
+            <Txt variant="body" color={theme.c.primary}>{`− ${euro(discount)}`}</Txt>
+          </View>
+        ) : null}
         {Number.isFinite(total) && total > 0 ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt variant="bodyStrong">{t('total')}</Txt>

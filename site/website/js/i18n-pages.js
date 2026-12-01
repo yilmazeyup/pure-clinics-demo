@@ -1650,3 +1650,72 @@ const HUIDLY = {
   },
 };
 for (const [l, words] of Object.entries(HUIDLY)) Object.assign(PAGE_STRINGS[l], words);
+
+// Pure's loyalty programme, kept by Huidly (1 Dec 2026): points from what a client pays herself, and from a threshold on
+// a discount for good. The numbers ({e} = € 1, {n} points per euro, {t} the threshold, {d} the discount) come from Huidly.
+const LOYALTY = {
+  nl: {
+    loyaltyTitle: 'Je punten',
+    loyaltyPoints: '{p} punten · nog {r} tot {d}% korting',
+    loyaltyHas: 'Vaste klant · {d}% korting sinds {date}',
+    loyaltyHasShort: 'Vaste klant · {d}% korting',
+    loyaltyHow: 'Elke {e} = {n} punten; vanaf {t} punten krijg je voor altijd {d}% korting op behandelingen en producten.',
+    loyaltyHasHow: 'Je hebt {p} punten. Je {d}% korting geldt voor altijd, op behandelingen en producten in de kliniek en in de webshop.',
+    loyaltyLine: 'Vaste-klantkorting {d}%',
+  },
+  en: {
+    loyaltyTitle: 'Your points',
+    loyaltyPoints: '{p} points · {r} to go to {d}% off',
+    loyaltyHas: 'Loyal client · {d}% off since {date}',
+    loyaltyHasShort: 'Loyal client · {d}% off',
+    loyaltyHow: 'Every {e} = {n} points; from {t} points you get {d}% off treatments and products, for good.',
+    loyaltyHasHow: 'You have {p} points. Your {d}% discount is for good, on treatments and products in the clinic and in the web shop.',
+    loyaltyLine: 'Loyal client discount {d}%',
+  },
+  es: {
+    loyaltyTitle: 'Tus puntos',
+    loyaltyPoints: '{p} puntos · te faltan {r} para un {d}% de descuento',
+    loyaltyHas: 'Cliente fiel · {d}% de descuento desde el {date}',
+    loyaltyHasShort: 'Cliente fiel · {d}% de descuento',
+    loyaltyHow: 'Cada {e} = {n} puntos; a partir de {t} puntos tienes para siempre un {d}% de descuento en tratamientos y productos.',
+    loyaltyHasHow: 'Tienes {p} puntos. Tu {d}% de descuento es para siempre, en tratamientos y productos en la clínica y en la tienda online.',
+    loyaltyLine: 'Descuento cliente fiel {d}%',
+  },
+  fr: {
+    loyaltyTitle: 'Tes points',
+    loyaltyPoints: '{p} points · encore {r} pour {d} % de remise',
+    loyaltyHas: 'Fidélité · {d} % de remise depuis le {date}',
+    loyaltyHasShort: 'Fidélité · {d} % de remise',
+    loyaltyHow: 'Chaque {e} = {n} points ; dès {t} points, tu as {d} % de remise pour toujours sur les soins et les produits.',
+    loyaltyHasHow: 'Tu as {p} points. Ta remise de {d} % est pour toujours, sur les soins et les produits à la clinique et dans la boutique en ligne.',
+    loyaltyLine: 'Remise fidélité {d} %',
+  },
+  de: {
+    loyaltyTitle: 'Deine Punkte',
+    loyaltyPoints: '{p} Punkte · noch {r} bis {d} % Rabatt',
+    loyaltyHas: 'Stammkunde · {d} % Rabatt seit {date}',
+    loyaltyHasShort: 'Stammkunde · {d} % Rabatt',
+    loyaltyHow: 'Jeder {e} = {n} Punkte; ab {t} Punkten bekommst du für immer {d} % Rabatt auf Behandlungen und Produkte.',
+    loyaltyHasHow: 'Du hast {p} Punkte. Dein Rabatt von {d} % gilt für immer, auf Behandlungen und Produkte in der Klinik und im Webshop.',
+    loyaltyLine: 'Stammkundenrabatt {d} %',
+  },
+  it: {
+    loyaltyTitle: 'I tuoi punti',
+    loyaltyPoints: '{p} punti · ancora {r} per lo sconto del {d}%',
+    loyaltyHas: 'Cliente fedele · sconto del {d}% dal {date}',
+    loyaltyHasShort: 'Cliente fedele · sconto del {d}%',
+    loyaltyHow: 'Ogni {e} = {n} punti; da {t} punti hai per sempre lo sconto del {d}% su trattamenti e prodotti.',
+    loyaltyHasHow: 'Hai {p} punti. Il tuo sconto del {d}% vale per sempre, su trattamenti e prodotti in clinica e nel negozio online.',
+    loyaltyLine: 'Sconto cliente fedele {d}%',
+  },
+  ar: {
+    loyaltyTitle: 'نقاطك',
+    loyaltyPoints: '{p} نقطة · بقي {r} للحصول على خصم {d}%',
+    loyaltyHas: 'عميل دائم · خصم {d}% منذ {date}',
+    loyaltyHasShort: 'عميل دائم · خصم {d}%',
+    loyaltyHow: 'كل {e} = {n} نقاط؛ ابتداءً من {t} نقطة تحصل على خصم {d}% دائم على العلاجات والمنتجات.',
+    loyaltyHasHow: 'لديك {p} نقطة. خصمك {d}% دائم، على العلاجات والمنتجات في العيادة وفي المتجر الإلكتروني.',
+    loyaltyLine: 'خصم العميل الدائم {d}%',
+  },
+};
+for (const [l, words] of Object.entries(LOYALTY)) Object.assign(PAGE_STRINGS[l], words);

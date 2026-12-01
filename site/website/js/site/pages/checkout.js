@@ -52,6 +52,7 @@ export function start() {
   };
 
   const shipping = () => (order.method === 'post' && delivery() ? delivery().fee : 0);
+  const productsTotal = (lines) => lines.filter((l) => l.kind === 'product').reduce((sum, l) => sum + cart.price(l) * l.qty, 0);
   const addressOk = () => {
     if (order.method !== 'post') return true;
     const f = $('#c-address').elements;
@@ -63,6 +64,8 @@ export function start() {
     const where = order.method === 'post' || order.location;
     const gone = goneLines().length > 0;
     const ready = lines.length && where && addressOk() && account.current() && !gone;
+    // Her loyalty discount on the products, as a preview; Huidly takes it off the order itself (never gift cards or shipping).
+    const off = account.current() ? account.discountOn(productsTotal(lines)) : null;
     $('#c-summary').innerHTML = lines.length
       ? `<p class="eyebrow">${S('cart')}</p>
         <ul class="cart-lines">${lines
@@ -75,8 +78,9 @@ export function start() {
             }</div><p class="cart-price">${money(cart.price(l) * l.qty)}</p></li>`;
           })
           .join('')}</ul>
+        ${off ? `<p class="cart-total small loyalty-off"><span>${S('loyaltyLine', { d: off.pct })}</span><span>− ${money(off.amount)}</span></p>` : ''}
         ${shipping() ? `<p class="cart-total small"><span>${S('shipping')}</span><span>${money(shipping())}</span></p>` : ''}
-        <p class="cart-total"><span>${S('total')}</span><b>${money(cart.total() + shipping())}</b></p>
+        <p class="cart-total"><span>${S('total')}</span><b>${money(cart.total() - (off?.amount ?? 0) + shipping())}</b></p>
         ${gone ? `<p class="form-error">${S('soldOutRemove')}</p>` : ''}
         <button class="btn btn-solid" type="button" data-submit ${ready ? '' : 'disabled'}>${S('placeOrder')}</button>
         <p class="fine">${order.method === 'post' ? S('payRequestLong') : S('payAtPickup')}</p>`
@@ -126,7 +130,12 @@ export function start() {
       $('#main').innerHTML = `<section class="flow-done text-only"><div>
         <p class="eyebrow">${S('orderPlaced')}</p>
         <h1 class="title">${S('orderThanks')}</h1>
-        <p class="lede">${order.method === 'post' ? S('orderDonePost', { n: esc(res?.order?.number ?? '') }) : S('orderDoneText', { n: esc(res?.order?.number ?? ''), c: esc(city) })}</p>
+        <p class="lede">${order.method === 'post' ? S('orderDonePost', { n: esc(res?.order?.number ?? '') }) : S('orderDoneText', { n: esc(res?.order?.number ?? ''), c: esc(city) })}</p>${
+          // What Huidly charged: its loyalty discount and total, never the preview.
+          res?.order?.discount?.amount > 0
+            ? `<p class="fine">${S('loyaltyLine', { d: res.order.discount.pct })} · − ${money(res.order.discount.amount)} · ${S('total')} ${money(res.order.total ?? 0)}</p>`
+            : ''
+        }
         <div class="hero-actions"><a class="btn btn-solid" href="${link('account/')}#bestellingen">${S('myPure')}</a><a class="btn btn-line" href="${link('')}">${S('backHome')}</a></div>
       </div></section>`;
       scrollTo({ top: 0 });

@@ -232,6 +232,8 @@ function drawCart() {
     body.innerHTML = `<p class="drawer-empty" data-t="cartEmpty">${S('cartEmpty')}</p><a class="btn btn-line" href="${link('shop/')}">${S('toShop')}</a>`;
     return;
   }
+  // Her loyalty discount on the products, when Huidly told this visit that she has it (a preview; Huidly counts the order).
+  const off = account.discountOn(lines.filter((l) => l.kind === 'product').reduce((sum, l) => sum + cart.price(l) * l.qty, 0));
   body.innerHTML = `
     <ul class="cart-lines">${lines
       .map((l, i) => {
@@ -246,7 +248,8 @@ function drawCart() {
         </li>`;
       })
       .join('')}</ul>
-    <p class="cart-total"><span>${S('total')}</span><b>${money(cart.total())}</b></p>
+    ${off ? `<p class="cart-total small loyalty-off"><span>${S('loyaltyLine', { d: off.pct })}</span><span>− ${money(off.amount)}</span></p>` : ''}
+    <p class="cart-total"><span>${S('total')}</span><b>${money(cart.total() - (off?.amount ?? 0))}</b></p>
     <p class="fine">${S('payAtPickup')}</p>
     <a class="btn btn-solid" href="${link('afrekenen/')}">${S('toCheckout')}</a>`;
 }

@@ -29,6 +29,7 @@ function draw() {
   box.innerHTML = `
     <p class="crumbs"><a href="${link('')}">Pure Clinics</a><span aria-hidden="true">/</span><span>${S('myPure')}</span></p>
     <h1 class="title">${S('hello', { n: esc(me.name?.split(' ')[0] ?? '') })}</h1>
+    ${loyaltyBlock()}
     <div class="filters" role="tablist">${TABS.map((t) => `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${S('tab_' + t)}</button>`).join('')}</div>
     <div class="account-panel" id="panel" aria-live="polite"><p class="fine">${S('loading')}</p></div>
     <button class="link-arrow" type="button" id="signout">${S('signOut')}</button>`;
@@ -41,6 +42,34 @@ function draw() {
   );
   $('#signout').addEventListener('click', () => account.signOut());
   ({ afspraken: bookings, bestellingen: orders, gegevens: details })[tab]?.(me);
+}
+
+const num = (n) => new Intl.NumberFormat(LOCALE[state.lang]).format(n);
+
+/**
+ * Her points and Pure's loyalty discount, as Huidly counts them (GET /me): points with how far she is from the discount,
+ * or since when she has it. Nothing at all when Huidly did not answer or Pure has no programme on.
+ */
+function loyaltyBlock() {
+  const l = account.loyalty();
+  if (!l) return '';
+  const d = l.discountPct;
+  if (l.discount) {
+    const since = l.since ? new Intl.DateTimeFormat(LOCALE[state.lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${l.since}T12:00`)) : '';
+    return `<section class="loyalty is-member" aria-label="${S('loyaltyTitle')}">
+      <p class="eyebrow">${S('loyaltyTitle')}</p>
+      <p class="loyalty-main">${since ? S('loyaltyHas', { d, date: esc(since) }) : S('loyaltyHasShort', { d })}</p>
+      <p class="fine">${S('loyaltyHasHow', { p: num(l.points), d })}</p>
+    </section>`;
+  }
+  const togo = Number.isFinite(l.toGo) ? l.toGo : Math.max(0, l.threshold - l.points);
+  const part = l.threshold > 0 ? Math.min(100, Math.max(0, (l.points / l.threshold) * 100)) : 0;
+  return `<section class="loyalty" aria-label="${S('loyaltyTitle')}">
+    <p class="eyebrow">${S('loyaltyTitle')}</p>
+    <p class="loyalty-main">${S('loyaltyPoints', { p: num(l.points), r: num(togo), d })}</p>
+    <div class="loyalty-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${l.threshold}" aria-valuenow="${Math.min(l.points, l.threshold)}" aria-label="${S('loyaltyTitle')}"><i style="width:${part.toFixed(1)}%"></i></div>
+    ${l.pointsPerEuro > 0 ? `<p class="fine">${S('loyaltyHow', { e: money(1), n: num(l.pointsPerEuro), t: num(l.threshold), d })}</p>` : ''}
+  </section>`;
 }
 
 const dateFmt = (d) => new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d.length === 10 ? d + 'T12:00' : d));
@@ -122,7 +151,9 @@ async function orders(problem) {
             const where = o.delivery?.method === 'post' ? S('sendHome') : S('pickupIn', { c: city(o.delivery?.location) });
             return `<li class="row">
               <div><p class="row-title">${S('orderNo', { n: esc(o.number ?? o.id) })}</p>
-              <p class="fine">${esc(dateFmt(o.createdAt))} · ${esc(where)}</p><p class="fine">${esc(what)}</p>${o.track ? `<p class="fine">Track &amp; trace: ${esc(o.track)}</p>` : ''}</div>
+              <p class="fine">${esc(dateFmt(o.createdAt))} · ${esc(where)}</p><p class="fine">${esc(what)}</p>${
+                o.discount?.amount > 0 ? `<p class="fine">${S('loyaltyLine', { d: o.discount.pct })} · − ${money(o.discount.amount)}</p>` : ''
+              }${o.track ? `<p class="fine">Track &amp; trace: ${esc(o.track)}</p>` : ''}</div>
               <span class="status status-${esc(o.status)}">${S('ostatus_' + (ORDER_STATUS_KEY[o.status] ?? o.status))}</span>
               <b>${money(o.total ?? 0)}</b>
               ${o.status === 'new' ? `<button type="button" class="link-arrow" data-cancel-order="${esc(o.id)}">${S('cancel')}</button>` : ''}

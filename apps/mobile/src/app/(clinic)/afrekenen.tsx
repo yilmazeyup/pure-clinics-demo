@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { api, ApiError, type Address } from '@/api';
-import { cartTotals } from '@/cart';
+import { cartTotals, loyaltyDiscount } from '@/cart';
 import { Button, IconButton } from '@/components/Button';
 import { CartLineRow } from '@/components/CartLineRow';
 import { Chip } from '@/components/Chip';
@@ -19,7 +19,7 @@ import { useI18n, INTL_LOCALE } from '@/i18n';
 import { cityName } from '@/places';
 import { useAccount } from '@/state/account';
 import { useApp } from '@/state/app';
-import { useCatalog, useStock } from '@/state/remote';
+import { useCatalog, useLoyalty, useStock } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 type Where = { method: 'pickup'; location: LocationId } | { method: 'post' };
@@ -36,6 +36,7 @@ export default function Checkout() {
   const { me, signOut } = useAccount();
   const stock = useStock();
   const catalog = useCatalog();
+  const loyalty = useLoyalty();
   const errorText = useErrorText();
   const delivery = catalog.data?.delivery;
   const [where, setWhere] = useState<Where | null>(null);
@@ -52,6 +53,9 @@ export default function Checkout() {
 
   const shipping = where?.method === 'post' && delivery ? delivery.fee : 0;
   const totals = cartTotals(cart, shipping, stock.prices);
+  // Her loyalty discount on the products, as a preview; Huidly takes it off the order itself (never gift cards or shipping).
+  const off = me ? loyaltyDiscount(cart, loyalty.data, stock.prices) : null;
+  const total = Math.round((totals.total - (off?.amount ?? 0)) * 100) / 100;
   const addressOk = where?.method !== 'post' || (['name', 'street', 'postcode', 'city'] as const).every((k) => address[k].trim().length > 1);
   const ready = Boolean(me && where && addressOk && !busy);
   const countries = delivery?.countries?.length ? delivery.countries : ['NL', 'BE'];
@@ -89,7 +93,10 @@ export default function Checkout() {
           number: order?.number ?? '',
           method: where.method,
           location: where.method === 'pickup' ? where.location : '',
-          total: String(order?.total ?? totals.total),
+          total: String(order?.total ?? total),
+          // What Huidly took off (its own numbers, not the preview).
+          discount: order?.discount?.amount ? String(order.discount.amount) : '',
+          pct: order?.discount?.pct ? String(order.discount.pct) : '',
         },
       });
       clearCart();
@@ -108,7 +115,7 @@ export default function Checkout() {
     <Footer>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Txt variant="bodyStrong">{t('total')}</Txt>
-        <Txt variant="bodyStrong">{euro(totals.total)}</Txt>
+        <Txt variant="bodyStrong">{euro(total)}</Txt>
       </View>
       {error ? stockNames ? <Notice text={`${errorText(error)} ${stockNames}`} /> : <Notice error={error} /> : null}
       <Button label={t('placeOrder')} disabled={!ready} onPress={place} />
@@ -131,6 +138,7 @@ export default function Checkout() {
         ))}
         <View style={{ borderTopWidth: 1, borderTopColor: theme.c.line, paddingVertical: 14, gap: 8 }}>
           <Row label={`${t('shop.subtotal')} · ${tp('shop.items', totals.count)}`} value={euro(totals.subtotal)} />
+          {off ? <Row label={t('loyaltyLine', { d: off.pct })} value={`− ${euro(off.amount)}`} accent /> : null}
           {where?.method === 'post' ? <Row label={t('shipping')} value={euro(totals.shipping)} /> : null}
         </View>
       </View>
@@ -264,14 +272,16 @@ function Option({ icon, title, note, selected, onPress }: { icon: IconName; titl
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row({ label, value, strong, accent }: { label: string; value: string; strong?: boolean; accent?: boolean }) {
   const theme = useTheme();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <Txt variant={strong ? 'bodyStrong' : 'body'} color={strong ? theme.c.ink : theme.c.muted} style={{ flex: 1 }}>
+      <Txt variant={strong ? 'bodyStrong' : 'body'} color={accent ? theme.c.primary : strong ? theme.c.ink : theme.c.muted} style={{ flex: 1 }}>
         {label}
       </Txt>
-      <Txt variant={strong ? 'bodyStrong' : 'body'}>{value}</Txt>
+      <Txt variant={strong ? 'bodyStrong' : 'body'} color={accent ? theme.c.primary : undefined}>
+        {value}
+      </Txt>
     </View>
   );
 }

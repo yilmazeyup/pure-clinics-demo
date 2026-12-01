@@ -38,5 +38,15 @@ export function cartTotals(lines: CartLine[], shippingFee: number, prices?: Pric
   return { subtotal, shipping: shippingFee, total: cents(subtotal + shippingFee), count: lines.reduce((n, l) => n + l.qty, 0) };
 }
 
+/**
+ * What her loyalty discount takes off the products in the cart: { pct, amount } or null. Gift cards never get it. Only a
+ * preview: Huidly works out the order's real discount and total itself.
+ */
+export function loyaltyDiscount(lines: CartLine[], loyalty: { discount: boolean; discountPct: number } | null | undefined, prices?: PriceList) {
+  if (!loyalty?.discount || !(loyalty.discountPct > 0)) return null;
+  const products = lines.filter((l) => l.kind === 'product').reduce((sum, l) => sum + linePrice(l, prices) * l.qty, 0);
+  return products > 0 ? { pct: loyalty.discountPct, amount: Math.round(products * loyalty.discountPct) / 100 } : null;
+}
+
 /** What a gift card adds on top: its value in the clinic minus what you pay. */
 export const lineBonus = (line: CartLine) => (line.kind === 'giftcard' && line.value != null && line.amount != null ? Math.max(0, line.value - line.amount) : 0);

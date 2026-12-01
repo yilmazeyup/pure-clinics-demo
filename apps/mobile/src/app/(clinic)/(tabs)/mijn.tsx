@@ -17,13 +17,13 @@ import { Screen } from '@/components/Screen';
 import { SignIn } from '@/components/SignIn';
 import { useToast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
-import { useI18n } from '@/i18n';
+import { INTL_LOCALE, useI18n } from '@/i18n';
 import { startEdge } from '@/layout';
 import { cityName, cityOf } from '@/places';
 import { cancellable, cancelState, treatmentOf } from '@/requests';
 import { useAccount } from '@/state/account';
 import { useApp } from '@/state/app';
-import { useBooking, useMyAppointments, useMyOrders } from '@/state/remote';
+import { useBooking, useLoyalty, useMyAppointments, useMyOrders } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 /** Pure's questions page on the website, next to the app. */
@@ -78,9 +78,68 @@ function SignedIn({ me }: { me: Me }) {
           {me.email}
         </Txt>
       </View>
+      <LoyaltyCard />
       <Requests />
       <Orders />
       <Details me={me} />
+    </View>
+  );
+}
+
+/**
+ * Her points and Pure's loyalty discount, as Huidly counts them (GET /me): how far she is from the discount, or since
+ * when she has it for good. Nothing at all while Huidly has not answered, or when Pure has no programme on.
+ */
+function LoyaltyCard() {
+  const theme = useTheme();
+  const { t, num, euro, locale } = useI18n();
+  const loyalty = useLoyalty();
+  const l = loyalty.data;
+  if (!l) return null;
+  const d = l.discountPct;
+  const card = { backgroundColor: theme.c.surface, borderRadius: theme.r.card, padding: 18, gap: 8, boxShadow: theme.shadow.card } as const;
+  if (l.discount) {
+    const since = l.since
+      ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${l.since}T12:00:00`))
+      : '';
+    return (
+      <View style={card}>
+        <Txt variant="eyebrow" color={theme.c.muted}>
+          {t('loyaltyTitle')}
+        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icon name="check" size={18} color={theme.c.primary} strokeWidth={2.2} />
+          <Txt variant="bodyStrong" color={theme.c.primary} style={{ flex: 1 }}>
+            {since ? t('loyaltyHas', { d, date: since }) : t('loyaltyHasShort', { d })}
+          </Txt>
+        </View>
+        <Txt variant="small" color={theme.c.muted}>
+          {t('loyaltyHasHow', { p: num(l.points), d })}
+        </Txt>
+      </View>
+    );
+  }
+  const togo = Number.isFinite(l.toGo) ? l.toGo : Math.max(0, l.threshold - l.points);
+  const part = l.threshold > 0 ? Math.min(1, Math.max(0, l.points / l.threshold)) : 0;
+  return (
+    <View style={card}>
+      <Txt variant="eyebrow" color={theme.c.muted}>
+        {t('loyaltyTitle')}
+      </Txt>
+      <Txt variant="bodyStrong">{t('loyaltyPoints', { p: num(l.points), r: num(togo), d })}</Txt>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('loyaltyTitle')}
+        accessibilityValue={{ min: 0, max: l.threshold, now: Math.min(l.points, l.threshold) }}
+        style={{ height: 6, borderRadius: 3, backgroundColor: theme.c.line, overflow: 'hidden', marginVertical: 4 }}
+      >
+        <View style={{ width: `${part * 100}%`, height: '100%', borderRadius: 3, backgroundColor: theme.c.primary }} />
+      </View>
+      {l.pointsPerEuro > 0 ? (
+        <Txt variant="small" color={theme.c.muted}>
+          {t('loyaltyHow', { e: euro(1), n: num(l.pointsPerEuro), t: num(l.threshold), d })}
+        </Txt>
+      ) : null}
     </View>
   );
 }
@@ -345,6 +404,11 @@ function OrderRow({ order: o, first, onChanged }: { order: RemoteOrder; first: b
           {what ? (
             <Txt variant="small" color={theme.c.ink} numberOfLines={3}>
               {what}
+            </Txt>
+          ) : null}
+          {o.discount && o.discount.amount > 0 ? (
+            <Txt variant="small" color={theme.c.primary}>
+              {`${t('loyaltyLine', { d: o.discount.pct })} · − ${euro(o.discount.amount)}`}
             </Txt>
           ) : null}
           {o.track ? (

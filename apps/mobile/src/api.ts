@@ -14,6 +14,24 @@ export const clinicPhone = () => PURE_CLINICS.phone;
 
 export type Me = { id: string; email: string; name: string; phone: string; birthDate: string | null; locale: string };
 
+/**
+ * Her points and Pure's loyalty discount, as Huidly counts them (GET /me): points from what she pays herself, and from
+ * `threshold` points on `discountPct` % off treatments and products for good (`since`: the day she reached it).
+ * Huidly sends null when the business has no programme on; an older Huidly sends nothing at all.
+ */
+export type Loyalty = {
+  points: number;
+  threshold: number;
+  discountPct: number;
+  pointsPerEuro: number;
+  discount: boolean;
+  toGo: number;
+  since: string | null;
+};
+
+/** The loyalty discount Huidly took off an order's products (never gift cards or shipping). */
+export type OrderDiscount = { kind: 'loyalty'; pct: number; amount: number };
+
 export type DayPart = 'morning' | 'afternoon' | 'evening';
 
 /** How Pure lets clients book online, as the team sets it in Kliniek › Online boeken. Huidly enforces it either way. */
@@ -105,7 +123,10 @@ export type RemoteOrder = {
   items?: { product: string; name?: Partial<L10n>; qty: number; price: number; total: number }[];
   giftCards?: { id: string; qty: number; price: number; value: number; to?: string; message?: string }[];
   delivery?: { method: 'pickup'; location: LocationId } | { method: 'post'; address?: Address };
+  /** Products and gift cards at the regular price. */
   subtotal?: number;
+  /** Her loyalty discount on the products; total = subtotal − discount.amount + shipping. */
+  discount?: OrderDiscount | null;
   shipping?: number;
   total?: number;
   payment?: { method: 'in-clinic' | 'payment-request'; status: 'open' | 'paid' };
@@ -195,7 +216,7 @@ export const api = {
   requestCode: (email: string, locale: string) => call<{ ok: true }>('POST', 'auth/code', { email, locale }),
   signIn: (email: string, code: string) => call<{ token: string; expiresAt: string; isNew: boolean; me: Me }>('POST', 'auth/token', { email, code }),
   logout: () => call<{ ok: true }>('POST', 'auth/logout', {}).catch(() => null),
-  me: () => call<{ me: Me }>('GET', 'me'),
+  me: () => call<{ me: Me; loyalty?: Loyalty | null }>('GET', 'me'),
   updateMe: (fields: Partial<Pick<Me, 'name' | 'phone' | 'birthDate' | 'locale'>>) => call<{ me: Me }>('PATCH', 'me', fields),
   deleteMe: () => call<{ ok: true }>('DELETE', 'me'),
   // What Pure offers.

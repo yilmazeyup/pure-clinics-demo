@@ -2,7 +2,7 @@ import { productById } from '@pure-clinics/shared';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { cartTotals } from '@/cart';
+import { cartTotals, loyaltyDiscount } from '@/cart';
 import { Button, IconButton } from '@/components/Button';
 import { CartLineRow } from '@/components/CartLineRow';
 import { Footer, Screen } from '@/components/Screen';
@@ -10,7 +10,8 @@ import { Stepper } from '@/components/Stepper';
 import { Txt } from '@/components/Txt';
 import { useI18n } from '@/i18n';
 import { useApp } from '@/state/app';
-import { useStock } from '@/state/remote';
+import { useAccount } from '@/state/account';
+import { useLoyalty, useStock } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 /** The cart: products and gift cards, shared with Pure's website in the same browser. */
@@ -20,6 +21,10 @@ export default function Cart() {
   const { cart, setLineQty } = useApp();
   const stock = useStock();
   const totals = cartTotals(cart, 0, stock.prices);
+  // Her loyalty discount on the products, as a preview (Huidly takes it off the order itself).
+  const { me } = useAccount();
+  const loyalty = useLoyalty();
+  const off = me ? loyaltyDiscount(cart, loyalty.data, stock.prices) : null;
   const soldOut = cart.filter((l) => l.kind === 'product' && stock.soldOut(l.id));
   // More in the cart than Huidly still has (the cart may come from the website, or from before).
   const left = (id: string) => stock.left(id);
@@ -38,6 +43,14 @@ export default function Cart() {
           </Txt>
           <Txt variant="bodyStrong">{euro(totals.subtotal)}</Txt>
         </View>
+        {off ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Txt variant="body" color={theme.c.primary}>
+              {t('loyaltyLine', { d: off.pct })}
+            </Txt>
+            <Txt variant="body" color={theme.c.primary}>{`− ${euro(off.amount)}`}</Txt>
+          </View>
+        ) : null}
         <Button label={t('shop.checkout')} iconAfter="arrow" disabled={soldOut.length > 0 || tooMany.length > 0} onPress={() => router.push('/afrekenen')} />
       </Footer>
     ) : undefined;

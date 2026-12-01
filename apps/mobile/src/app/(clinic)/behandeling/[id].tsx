@@ -2,6 +2,7 @@ import {
   BEFORE_AFTER,
   CONCERNS,
   LASER_ZONES,
+  LOCATIONS,
   packagePrice,
   PRODUCTS,
   productsAfter,
@@ -9,6 +10,7 @@ import {
   type Treatment,
   type TreatmentInfo,
 } from '@pure-clinics/shared';
+import * as Linking from 'expo-linking';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -24,11 +26,12 @@ import { FadeIn, nativeDriver, PressableScale, Stagger } from '@/components/Moti
 import { ProductCard } from '@/components/ProductCard';
 import { Footer, Rail, Screen, useScrollY } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
+import { clinicPhone } from '@/api';
 import { useCampaigns } from '@/campaigns';
 import { useI18n } from '@/i18n';
 import { DETAIL_WIDTH, startEdge, useLayout } from '@/layout';
-import { treatmentOf } from '@/requests';
-import { useStock } from '@/state/remote';
+import { bookableOnline, treatmentOf } from '@/requests';
+import { useBooking, useCatalog, useStock } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 export default function TreatmentScreen() {
@@ -57,6 +60,12 @@ function TreatmentDetail({ treatment, location }: { treatment: Treatment; locati
   const price = treatment.priceFrom ? t('clinic.price.from', { price: euro(treatment.priceFrom) }) : t('clinic.price.free');
   const heroHeight = wide ? 460 : 470 + insets.top;
   const book = () => router.push({ pathname: '/afspraak/[treatmentId]', params: { treatmentId: treatment.id, ...(location ? { location } : {}) } });
+  // Not offered for online booking when Pure closed it in Kliniek (or every clinic that gives it): then the phone.
+  const rules = useBooking();
+  const givenAt = useCatalog().data?.treatments.find((tr) => tr.id === treatment.id)?.locations;
+  const online =
+    bookableOnline(rules, treatment.id) && LOCATIONS.some((l) => (!givenAt || givenAt.includes(l.id)) && !rules.closedLocations.includes(l.id));
+  const phone = clinicPhone();
 
   const footer = (
     <Footer>
@@ -69,8 +78,17 @@ function TreatmentDetail({ treatment, location }: { treatment: Treatment; locati
             {price}
           </Txt>
         </View>
-        <Button label={t('clinic.info.book')} iconAfter="arrow" onPress={book} style={{ flex: 1.25 }} />
+        {online ? (
+          <Button label={t('clinic.info.book')} iconAfter="arrow" onPress={book} style={{ flex: 1.25 }} />
+        ) : (
+          <Button label={t('clinic.contact.call', { phone })} onPress={() => Linking.openURL(`tel:${phone.replace(/\s/g, '')}`)} style={{ flex: 1.25 }} />
+        )}
       </View>
+      {online ? null : (
+        <Txt variant="caption" color={theme.c.muted} align="center">
+          {t('notOnline')}
+        </Txt>
+      )}
     </Footer>
   );
 

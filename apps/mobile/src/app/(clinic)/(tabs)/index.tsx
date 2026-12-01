@@ -1,6 +1,7 @@
 import {
   CONCERNS,
   DEALS,
+  LOCATIONS,
   PURE_CLINICS,
   timeOfDay,
   treatmentById,
@@ -31,7 +32,7 @@ import { PART_KEY, STATUS_KEY, type RemoteAppointment } from '@/api';
 import { campaignPhoto, useCampaigns, type Campaign } from '@/campaigns';
 import { GiftThumb } from '@/components/CartLineRow';
 import { useI18n } from '@/i18n';
-import { cityOf } from '@/places';
+import { cityName, cityOf, openDays } from '@/places';
 import { treatmentOf, upcoming } from '@/requests';
 import { useAccount } from '@/state/account';
 import { useApp } from '@/state/app';
@@ -526,6 +527,8 @@ function Deals() {
     .map((group) => DEALS.filter((d) => d.group === group).slice(0, group === 'women' ? 2 : 1))
     .flat()
     .filter((d): d is Deal => Boolean(d));
+  // The largest saving among Huidly's deals, for the title ("Tot € 130 korting op laser").
+  const most = Math.max(0, ...DEALS.map((d) => (d.was ? d.was - d.price : 0)));
   const cards = shown.map((deal) => (
     <PressableScale
       key={deal.id}
@@ -560,7 +563,7 @@ function Deals() {
   ));
   return (
     <View>
-      <SectionTitle eyebrow={t('clinic.deals.eyebrow')} title={t('clinic.deals.title')} />
+      <SectionTitle eyebrow={t('clinic.deals.eyebrow')} title={most > 0 ? t('dealsTitle', { a: euro(most) }) : t('dealsTitleNone')} />
       {wide ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
           {cards.map((card, i) => (
@@ -626,17 +629,21 @@ function Consult() {
   );
 }
 
-/** The clinic's own numbers from pureclinics.nl, counting up, plus opening hours. */
+/** The clinic's own numbers from pureclinics.nl, counting up, plus the days each clinic is open (Huidly's hours). */
 function Facts() {
   const theme = useTheme();
-  const { t, num } = useI18n();
+  const { t, num, locale } = useI18n();
   const clients = useCountUp(PURE_CLINICS.clients, { duration: 1800 });
   const years = useCountUp(PURE_CLINICS.years, { duration: 1400 });
   const facts = [
     { value: `${num(Math.round(clients))}+`, label: t('clinic.home.clients') },
     { value: String(Math.round(years)), label: t('clinic.home.years') },
-    { value: '2', label: t('clinic.home.locations') },
+    { value: String(LOCATIONS.length), label: t('clinic.home.locations') },
   ];
+  const days = LOCATIONS.map((l) => ({ l, days: openDays(l, locale) }))
+    .filter((x) => x.days)
+    .map((x) => `${cityName(x.l)} ${x.days}`)
+    .join(' · ');
   return (
     <View style={{ gap: 16 }}>
       <View style={{ flexDirection: 'row', backgroundColor: theme.c.surface, borderRadius: theme.r.card, paddingVertical: 22, boxShadow: theme.shadow.card }}>
@@ -654,7 +661,7 @@ function Facts() {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
         <Icon name="clock" size={15} color={theme.c.muted} />
         <Txt variant="small" color={theme.c.muted}>
-          {t('clinic.hours')}
+          {days}
         </Txt>
       </View>
     </View>

@@ -19,13 +19,14 @@ import { SignIn } from '@/components/SignIn';
 import { Txt } from '@/components/Txt';
 import { useI18n } from '@/i18n';
 import { cityName } from '@/places';
-import { treatmentOf, upcoming } from '@/requests';
+import { bookableOnline, treatmentOf, upcoming } from '@/requests';
 import { useAccount } from '@/state/account';
-import { useAvailability, useCatalog, useMyAppointments } from '@/state/remote';
+import { useAvailability, useBooking, useCatalog, useMyAppointments } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 type Params = { treatmentId: string; location?: string; deal?: string };
 
+/** How far ahead the day strip reaches, at most; Pure's booking window (Huidly's maxDays) may make it shorter. */
 const DAYS = 28;
 const PARTS: DayPart[] = ['morning', 'afternoon', 'evening'];
 const DEFAULT_TIMES: Record<DayPart, [string, string]> = { morning: ['09:00', '12:00'], afternoon: ['12:00', '17:00'], evening: ['17:00', '21:00'] };
@@ -38,10 +39,10 @@ export default function BookingScreen() {
 }
 
 /** When Huidly cannot be reached: the days the clinic is open, so the form still makes sense (sending will say why not). */
-function byOpeningHours(locationId: LocationId, from: Date): Map<string, DayPart[]> {
+function byOpeningHours(locationId: LocationId, from: Date, span: number): Map<string, DayPart[]> {
   const location = LOCATIONS.find((l) => l.id === locationId);
   const out = new Map<string, DayPart[]>();
-  for (let i = 0; i < DAYS; i++) {
+  for (let i = 0; i < span; i++) {
     const day = addDays(from, i);
     const h = location?.hours[day.getDay()];
     if (!h) continue;
@@ -61,7 +62,9 @@ function byOpeningHours(locationId: LocationId, from: Date): Map<string, DayPart
 /**
  * Afspraak aanvragen: treatment, clinic, a day and part of the day from Huidly's availability, and a note. The request
  * lands in Pure's program (Kliniek › Agenda › Aanvragen), where the team confirms the exact time; the app never
- * promises a slot. Laser zones and a chosen deal travel along in the note.
+ * promises a slot. Laser zones and a chosen deal travel along in the note. What Pure set in Kliniek › Online boeken
+ * holds here too: when online booking, this treatment or every clinic for it is closed, the screen says so and gives
+ * the phone number instead of the form; closed clinics are not offered; the days reach no further than Pure's window.
  */
 function Booking({ treatment, params }: { treatment: Treatment; params: Params }) {
   const theme = useTheme();
@@ -70,19 +73,34 @@ function Booking({ treatment, params }: { treatment: Treatment; params: Params }
   const catalog = useCatalog();
   const { dealsFor } = useCampaigns();
   const mine = useMyAppointments();
+  const rules = useBooking();
 
-  // Where somebody gives this treatment, as Huidly knows it.
+  // Where somebody gives this treatment, as Huidly knows it, and only the clinics that take online requests.
   const givenAt = catalog.data?.treatments.find((tr) => tr.id === treatment.id)?.locations;
-  const places = LOCATIONS.filter((l) => !givenAt || givenAt.includes(l.id));
-  const [locationId, setLocationId] = useState<LocationId>(() => places.find((l) => l.id === params.location)?.id ?? places[0]?.id ?? 'nijmegen');
-  const place = places.find((l) => l.id === locationId) ?? places[0];
+  const places = LOCATIONS.filter((l) => (!givenAt || givenAt.includes(l.id)) && !rules.closedLocations.includes(l.id));
+  const [picked, setLocationId] = useState<LocationId>(() => places.find((l) => l.id === params.location)?.id ?? places[0]?.id ?? 'nijmegen');
+  const place = places.find((l) => l.id === picked) ?? places[0];
+  const locationId = place?.id ?? picked;
+  // Online booking closed altogether, for this treatment, or in every clinic that gives it.
+  const closed = !bookableOnline(rules, treatment.id) || places.length === 0;
 
   const tomorrow = useMemo(() => addDays(startOfDay(new Date()), 1), []);
-  const days = useMemo(() => Array.from({ length: DAYS }, (_, i) => addDays(tomorrow, i)), [tomorrow]);
-  const availability = useAvailability(treatment.id, locationId, DAYS);
+  // From tomorrow up to today + maxDays, and never more than four weeks on one strip.
+  const span = Math.max(0, Math.min(DAYS, Math.floor(rules.maxDays)));
+  const days = useMemo(() => Array.from({ length: span }, (_, i) => addDays(tomorrow, i)), [tomorrow, span]);
+  const availability = useAvailability(treatment.id, locationId, closed ? 0 : span);
+  // Huidly answering "closed" means no days at all: never fall back on the opening hours then.
+  const shut = availability.data?.closed === true;
   const open = useMemo(
-    () => (availability.data ? new Map(availability.data.map((d) => [d.date, d.parts])) : availability.error ? byOpeningHours(locationId, tomorrow) : null),
-    [availability.data, availability.error, locationId, tomorrow],
+    () =>
+      span === 0 || shut
+        ? new Map<string, DayPart[]>()
+        : availability.data
+          ? new Map(availability.data.days.map((d) => [d.date, d.parts]))
+          : availability.error
+            ? byOpeningHours(locationId, tomorrow, span)
+            : null,
+    [availability.data, availability.error, locationId, tomorrow, span, shut],
   );
   const partsOn = (day: string | null) => (day && open?.get(day)) || [];
 
@@ -139,13 +157,15 @@ function Booking({ treatment, params }: { treatment: Treatment; params: Params }
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(0, { error: 'offline' });
       setError(err);
-      if (err.code === 'date-invalid') availability.reload();
+      if (err.code === 'date-invalid' || err.code === 'booking-closed') availability.reload();
+      // Pure closed online booking in the meantime: read the rules again, so the screen shows it.
+      if (err.code === 'booking-closed') rules.reload();
     } finally {
       setBusy(false);
     }
   };
 
-  const footer = (
+  const footer = closed ? undefined : (
     <Footer>
       {day && part ? (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
@@ -188,195 +208,203 @@ function Booking({ treatment, params }: { treatment: Treatment; params: Params }
         </Pressable>
       </View>
 
-      <Hint icon="leaf">{treatment.id === 'consult' ? t('intakeNote') : t('notSureNote')}</Hint>
+      {closed ? <Notice text={rules.open ? t('errBookingClosed') : t('bookClosed')} call /> : null}
 
-      {campaignDeals.map(({ campaign, deal: d }, index) => (
-        <View key={`${campaign.id}-${index}`} style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: theme.r.control, backgroundColor: theme.c.sand }}>
-          <Icon name="ticket" size={18} color={theme.c.primary} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="smallStrong" color={theme.c.primary}>
-              {campaign.until ? `${text(campaign.name)} · ${t('until', { d: untilDay(campaign.until) })}` : text(campaign.name)}
-            </Txt>
-            <Txt variant="small" color={theme.c.ink}>
-              {text(d.text)}
-            </Txt>
-          </View>
-        </View>
-      ))}
+      {closed ? null : (
+        <>
+          <Hint icon="leaf">{treatment.id === 'consult' ? t('intakeNote', { n: treatment.minutes }) : t('notSureNote')}</Hint>
 
-      {treatment.insurable ? <Hint icon="wallet">{t('clinic.book.insurance')}</Hint> : null}
-
-      {laser && deal ? <DealCard deal={deal} onChange={() => setDeal(null)} /> : null}
-      {laser && !deal ? (
-        <Group label={t('clinic.zones.title')}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {LASER_ZONES.map((z) => {
-              const on = zones.includes(z.id);
-              return (
-                <Chip
-                  key={z.id}
-                  label={`${text(z.name)} · ${euro(z.price)}`}
-                  icon={on ? 'check' : undefined}
-                  selected={on}
-                  onPress={() => setZones((list) => (on ? list.filter((x) => x !== z.id) : [...list, z.id]))}
-                />
-              );
-            })}
-          </View>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: pack }}
-            onPress={() => {
-              Haptics.selectionAsync();
-              setPack((on) => !on);
-            }}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              padding: 14,
-              borderRadius: theme.r.control,
-              backgroundColor: theme.c.surface,
-              borderWidth: pack ? 1.5 : 1,
-              borderColor: pack ? theme.c.ink : theme.c.line,
-              opacity: pressed ? 0.85 : 1,
-            })}
-          >
-            <View
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: 5,
-                borderWidth: pack ? 0 : 1.5,
-                borderColor: theme.c.lineStrong,
-                backgroundColor: pack ? theme.c.ink : 'transparent',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {pack ? <Icon name="check" size={14} color={theme.c.onPrimary} strokeWidth={2.4} /> : null}
+          {campaignDeals.map(({ campaign, deal: d }, index) => (
+            <View key={`${campaign.id}-${index}`} style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: theme.r.control, backgroundColor: theme.c.sand }}>
+              <Icon name="ticket" size={18} color={theme.c.primary} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="smallStrong" color={theme.c.primary}>
+                  {campaign.until ? `${text(campaign.name)} · ${t('until', { d: untilDay(campaign.until) })}` : text(campaign.name)}
+                </Txt>
+                <Txt variant="small" color={theme.c.ink}>
+                  {text(d.text)}
+                </Txt>
+              </View>
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt variant="bodyStrong">{t('clinic.zones.package')}</Txt>
-              <Txt variant="small" color={theme.c.muted}>
-                {t('clinic.zones.hint')}
-              </Txt>
-            </View>
-          </Pressable>
-          <Txt variant="bodyStrong" color={zones.length ? theme.c.ink : theme.c.muted}>
-            {zones.length ? t('clinic.zones.total', { price: euro(perTime) }) : t('clinic.zones.none')}
-          </Txt>
-        </Group>
-      ) : null}
+          ))}
 
-      {places.length > 1 ? (
-        <Group label={t('stepPlace')}>
-          <Segmented
-            label={t('stepPlace')}
-            value={locationId}
-            onChange={(id) => {
-              setLocationId(id);
-              setDay(null);
-              setPart(null);
-            }}
-            options={places.map((l) => ({ value: l.id, label: cityName(l), icon: 'pin' as const }))}
-          />
-          {place ? (
-            <Txt variant="small" color={theme.c.muted}>
-              {place.address}
-            </Txt>
-          ) : null}
-        </Group>
-      ) : null}
+          {treatment.insurable ? <Hint icon="wallet">{t('clinic.book.insurance')}</Hint> : null}
 
-      <Group label={t('stepDay')}>
-        {!open ? (
-          <Txt variant="body" color={theme.c.muted}>
-            {t('loading')}
-          </Txt>
-        ) : days.some((d) => partsOn(isoDay(d)).length) ? (
-          <DayStrip
-            days={days}
-            selected={day ? new Date(`${day}T12:00:00`) : days[0]}
-            onSelect={(d) => {
-              setDay(isoDay(d));
-              setPart(null);
-            }}
-            isDisabled={(d) => partsOn(isoDay(d)).length === 0}
-            isMarked={(d) => booked.some((a) => a.date === isoDay(d))}
-          />
-        ) : (
-          <Notice text={t('bookNoDays')} />
-        )}
-      </Group>
-
-      {open && day ? (
-        <Group label={t('bookPart')}>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {PARTS.map((p) => {
-              const possible = partsOn(day).includes(p);
-              const active = part === p;
-              const [from, to] = times(p);
-              return (
-                <Pressable
-                  key={p}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: active, disabled: !possible }}
-                  disabled={!possible}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setPart(p);
-                  }}
-                  style={({ pressed }) => ({
-                    flex: 1,
-                    height: 64,
-                    borderRadius: theme.r.control,
-                    backgroundColor: active ? theme.c.ink : theme.c.surface,
-                    borderWidth: active ? 0 : 1,
-                    borderColor: theme.c.line,
+          {laser && deal ? <DealCard deal={deal} onChange={() => setDeal(null)} /> : null}
+          {laser && !deal ? (
+            <Group label={t('clinic.zones.title')}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {LASER_ZONES.map((z) => {
+                  const on = zones.includes(z.id);
+                  return (
+                    <Chip
+                      key={z.id}
+                      label={`${text(z.name)} · ${euro(z.price)}`}
+                      icon={on ? 'check' : undefined}
+                      selected={on}
+                      onPress={() => setZones((list) => (on ? list.filter((x) => x !== z.id) : [...list, z.id]))}
+                    />
+                  );
+                })}
+              </View>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: pack }}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setPack((on) => !on);
+                }}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: 14,
+                  borderRadius: theme.r.control,
+                  backgroundColor: theme.c.surface,
+                  borderWidth: pack ? 1.5 : 1,
+                  borderColor: pack ? theme.c.ink : theme.c.line,
+                  opacity: pressed ? 0.85 : 1,
+                })}
+              >
+                <View
+                  style={{
+                    width: 22,
+                    height: 22,
+                    borderRadius: 5,
+                    borderWidth: pack ? 0 : 1.5,
+                    borderColor: theme.c.lineStrong,
+                    backgroundColor: pack ? theme.c.ink : 'transparent',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 2,
-                    opacity: !possible ? 0.35 : pressed ? 0.8 : 1,
-                  })}
+                  }}
                 >
-                  <Txt variant="bodyStrong" color={active ? theme.c.onPrimary : theme.c.ink}>
-                    {t(PART_KEY[p])}
+                  {pack ? <Icon name="check" size={14} color={theme.c.onPrimary} strokeWidth={2.4} /> : null}
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt variant="bodyStrong">{t('clinic.zones.package')}</Txt>
+                  <Txt variant="small" color={theme.c.muted}>
+                    {t('clinic.zones.hint')}
                   </Txt>
-                  <Txt variant="caption" color={active ? theme.c.onPrimary : theme.c.muted}>
-                    {`‎${from}–${to}`}
+                </View>
+              </Pressable>
+              <Txt variant="bodyStrong" color={zones.length ? theme.c.ink : theme.c.muted}>
+                {zones.length ? t('clinic.zones.total', { price: euro(perTime) }) : t('clinic.zones.none')}
+              </Txt>
+            </Group>
+          ) : null}
+
+          {places.length > 1 ? (
+            <Group label={t('stepPlace')}>
+              <Segmented
+                label={t('stepPlace')}
+                value={locationId}
+                onChange={(id) => {
+                  setLocationId(id);
+                  setDay(null);
+                  setPart(null);
+                }}
+                options={places.map((l) => ({ value: l.id, label: cityName(l), icon: 'pin' as const }))}
+              />
+              {place ? (
+                <Txt variant="small" color={theme.c.muted}>
+                  {place.address}
+                </Txt>
+              ) : null}
+            </Group>
+          ) : null}
+
+          <Group label={t('stepDay')}>
+            {!open ? (
+              <Txt variant="body" color={theme.c.muted}>
+                {t('loading')}
+              </Txt>
+            ) : shut ? (
+              <Notice text={t('errBookingClosed')} call />
+            ) : days.some((d) => partsOn(isoDay(d)).length) ? (
+              <DayStrip
+                days={days}
+                selected={day ? new Date(`${day}T12:00:00`) : days[0]}
+                onSelect={(d) => {
+                  setDay(isoDay(d));
+                  setPart(null);
+                }}
+                isDisabled={(d) => partsOn(isoDay(d)).length === 0}
+                isMarked={(d) => booked.some((a) => a.date === isoDay(d))}
+              />
+            ) : (
+              <Notice text={t('bookNoDays')} call />
+            )}
+          </Group>
+
+          {open && day ? (
+            <Group label={t('bookPart')}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {PARTS.map((p) => {
+                  const possible = partsOn(day).includes(p);
+                  const active = part === p;
+                  const [from, to] = times(p);
+                  return (
+                    <Pressable
+                      key={p}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: active, disabled: !possible }}
+                      disabled={!possible}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setPart(p);
+                      }}
+                      style={({ pressed }) => ({
+                        flex: 1,
+                        height: 64,
+                        borderRadius: theme.r.control,
+                        backgroundColor: active ? theme.c.ink : theme.c.surface,
+                        borderWidth: active ? 0 : 1,
+                        borderColor: theme.c.line,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 2,
+                        opacity: !possible ? 0.35 : pressed ? 0.8 : 1,
+                      })}
+                    >
+                      <Txt variant="bodyStrong" color={active ? theme.c.onPrimary : theme.c.ink}>
+                        {t(PART_KEY[p])}
+                      </Txt>
+                      <Txt variant="caption" color={active ? theme.c.onPrimary : theme.c.muted}>
+                        {`‎${from}–${to}`}
+                      </Txt>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Group>
+          ) : null}
+
+          <Field label={t('stepNote')} hint={t('optional')} value={note} onChangeText={(v) => setNote(v.slice(0, 450))} multiline placeholder={t('bookNoteHint')} />
+
+          <Group label={t('stepYou')}>
+            {me ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: theme.r.card, backgroundColor: theme.c.surface }}>
+                <Icon name="user" size={20} color={theme.c.muted} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt variant="bodyStrong">{me.name}</Txt>
+                  <Txt variant="small" color={theme.c.muted}>
+                    {[me.email, me.phone].filter(Boolean).join(' · ')}
+                  </Txt>
+                </View>
+                <Pressable accessibilityRole="button" onPress={() => signOut()} hitSlop={8}>
+                  <Txt variant="smallStrong" color={theme.c.primary}>
+                    {t('notYou')}
                   </Txt>
                 </Pressable>
-              );
-            })}
-          </View>
-        </Group>
-      ) : null}
-
-      <Field label={t('stepNote')} hint={t('optional')} value={note} onChangeText={(v) => setNote(v.slice(0, 450))} multiline placeholder={t('bookNoteHint')} />
-
-      <Group label={t('stepYou')}>
-        {me ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: theme.r.card, backgroundColor: theme.c.surface }}>
-            <Icon name="user" size={20} color={theme.c.muted} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt variant="bodyStrong">{me.name}</Txt>
-              <Txt variant="small" color={theme.c.muted}>
-                {[me.email, me.phone].filter(Boolean).join(' · ')}
-              </Txt>
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => signOut()} hitSlop={8}>
-              <Txt variant="smallStrong" color={theme.c.primary}>
-                {t('notYou')}
-              </Txt>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={{ padding: 16, borderRadius: theme.r.card, backgroundColor: theme.c.surface }}>
-            <SignIn intro={t('signInToBook')} />
-          </View>
-        )}
-      </Group>
+              </View>
+            ) : (
+              <View style={{ padding: 16, borderRadius: theme.r.card, backgroundColor: theme.c.surface }}>
+                <SignIn intro={t('signInToBook')} />
+              </View>
+            )}
+          </Group>
+        </>
+      )}
     </Screen>
   );
 }

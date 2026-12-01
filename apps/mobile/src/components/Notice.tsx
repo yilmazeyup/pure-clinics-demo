@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { View } from 'react-native';
 
-import { CLINIC_PHONE, ERROR_KEY, type ApiError } from '@/api';
+import { CALL_CODES, clinicPhone, ERROR_KEY, type ApiError } from '@/api';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -16,16 +16,27 @@ export function useErrorText() {
 }
 
 /**
- * A calm message when something did not work, on sand rather than in alarm red, with the clinic's number to call.
- * `tone="inline"` is a single line for under a form.
+ * A calm message when something did not work, on sand rather than in alarm red, with the clinic's number to call
+ * (Huidly's, `call` to show it with a text of the screen's own). `tone="inline"` is a single line for under a form.
  */
-export function Notice({ error, text, tone = 'box' }: { error?: ApiError | { code: string } | null; text?: string; tone?: 'box' | 'inline' }) {
+export function Notice({
+  error,
+  text,
+  tone = 'box',
+  call,
+}: {
+  error?: ApiError | { code: string } | null;
+  text?: string;
+  tone?: 'box' | 'inline';
+  call?: boolean;
+}) {
   const theme = useTheme();
   const { t } = useI18n();
   const errorText = useErrorText();
   const message = text ?? errorText(error);
   if (!message) return null;
-  const showCall = !text && (error?.code === 'offline' || !ERROR_KEY[error?.code ?? '']);
+  const phone = clinicPhone();
+  const showCall = call ?? (!text && (CALL_CODES.has(error?.code ?? '') || !ERROR_KEY[error?.code ?? '']));
   if (tone === 'inline') {
     return (
       <Txt variant="small" color={theme.c.primary} accessibilityRole="alert">
@@ -41,9 +52,9 @@ export function Notice({ error, text, tone = 'box' }: { error?: ApiError | { cod
           {message}
         </Txt>
         {showCall ? (
-          <PressableScale accessibilityRole="link" onPress={() => Linking.openURL(`tel:${CLINIC_PHONE.replace(/\s/g, '')}`)} style={{ alignSelf: 'flex-start' }}>
+          <PressableScale accessibilityRole="link" onPress={() => Linking.openURL(`tel:${phone.replace(/\s/g, '')}`)} style={{ alignSelf: 'flex-start' }}>
             <Txt variant="smallStrong" color={theme.c.primary}>
-              {t('clinic.contact.call', { phone: CLINIC_PHONE })}
+              {t('clinic.contact.call', { phone })}
             </Txt>
           </PressableScale>
         ) : null}

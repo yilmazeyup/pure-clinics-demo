@@ -20,10 +20,10 @@ import { Txt } from '@/components/Txt';
 import { useI18n } from '@/i18n';
 import { startEdge } from '@/layout';
 import { cityName, cityOf } from '@/places';
-import { cancellable, treatmentOf } from '@/requests';
+import { cancellable, cancelState, treatmentOf } from '@/requests';
 import { useAccount } from '@/state/account';
 import { useApp } from '@/state/app';
-import { useMyAppointments, useMyOrders } from '@/state/remote';
+import { useBooking, useMyAppointments, useMyOrders } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 /** Pure's questions page on the website, next to the app. */
@@ -152,16 +152,24 @@ function useWhen() {
   return (a: RemoteAppointment) => (a.start ? dateTime(a.start) : `${dateLong(a.date)}, ${t(PART_KEY[a.part] ?? 'part_middag').toLocaleLowerCase()}`);
 }
 
+/**
+ * One request or appointment still ahead. A request the clinic has not confirmed can always be withdrawn; a confirmed
+ * appointment only as Pure allows in Kliniek (Huidly's booking.cancel): otherwise a short line with the rule and the
+ * phone number instead of the button.
+ */
 function RequestCard({ appointment: a, onChanged }: { appointment: RemoteAppointment; onChanged: () => void }) {
   const theme = useTheme();
   const { t, text, textOf, dateShort, clockTime } = useI18n();
   const toast = useToast();
   const when = useWhen();
+  const rules = useBooking();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const treatment = treatmentOf(a.treatment);
   const name = textOf(a.treatmentName, treatment ? text(treatment.name) : a.treatment);
   const confirmed = a.status === 'confirmed';
+  const canCancel = cancelState(a, rules);
+  const rule = (state: 'phone' | 'late') => (state === 'phone' ? t('cancelByPhone') : t('cancelUntil', { h: rules.cancel.hoursBefore }));
 
   const cancel = async () => {
     if (!(await ask(t('cancelSure'), t('common.cancel'), t('common.back')))) return;
@@ -172,7 +180,10 @@ function RequestCard({ appointment: a, onChanged }: { appointment: RemoteAppoint
       toast(t('clinic.appts.cancelled'));
       onChanged();
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError(0, { error: 'offline' }));
+      const err = e instanceof ApiError ? e : new ApiError(0, { error: 'offline' });
+      setError(err);
+      // Past Pure's deadline, or cancelling goes through the clinic: read the rule again, so the card shows it.
+      if (err.code === 'too-late') rules.reload();
     } finally {
       setBusy(false);
     }
@@ -219,8 +230,18 @@ function RequestCard({ appointment: a, onChanged }: { appointment: RemoteAppoint
             {t('confirmLater')}
           </Txt>
         ) : null}
-        {error ? <Notice error={error} /> : null}
-        <Button kind="quiet" size="sm" label={t('common.cancel')} disabled={busy} onPress={cancel} style={{ alignSelf: 'flex-start' }} />
+        {error?.code === 'too-late' ? (
+          <Notice text={rule(rules.cancel.allowed ? 'late' : 'phone')} call />
+        ) : error ? (
+          <Notice error={error} />
+        ) : null}
+        {canCancel === 'ok' && error?.code !== 'too-late' ? (
+          <Button kind="quiet" size="sm" label={t('common.cancel')} disabled={busy} onPress={cancel} style={{ alignSelf: 'flex-start' }} />
+        ) : canCancel !== 'ok' && !error ? (
+          <Txt variant="small" color={theme.c.muted}>
+            {rule(canCancel)}
+          </Txt>
+        ) : null}
       </View>
     </View>
   );
@@ -433,7 +454,7 @@ function AccountActions() {
   );
 }
 
-/** Both clinics with today's opening hours; a tap calls the clinic. */
+/** Both clinics with today's opening hours, as Huidly has them (state/huidlyData.ts); a tap calls the clinic. */
 function Contact() {
   const theme = useTheme();
   const { t } = useI18n();

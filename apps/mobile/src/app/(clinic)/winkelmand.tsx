@@ -21,6 +21,13 @@ export default function Cart() {
   const stock = useStock();
   const totals = cartTotals(cart, 0, stock.prices);
   const soldOut = cart.filter((l) => l.kind === 'product' && stock.soldOut(l.id));
+  // More in the cart than Huidly still has (the cart may come from the website, or from before).
+  const left = (id: string) => stock.left(id);
+  const tooMany = cart.filter((l) => l.kind === 'product' && !stock.soldOut(l.id) && (left(l.id) ?? Infinity) < l.qty);
+  const nameOf = (id: string) => {
+    const p = productById(id);
+    return p ? text(p.name) : id;
+  };
 
   const footer =
     cart.length > 0 ? (
@@ -31,7 +38,7 @@ export default function Cart() {
           </Txt>
           <Txt variant="bodyStrong">{euro(totals.subtotal)}</Txt>
         </View>
-        <Button label={t('shop.checkout')} iconAfter="arrow" disabled={soldOut.length > 0} onPress={() => router.push('/afrekenen')} />
+        <Button label={t('shop.checkout')} iconAfter="arrow" disabled={soldOut.length > 0 || tooMany.length > 0} onPress={() => router.push('/afrekenen')} />
       </Footer>
     ) : undefined;
 
@@ -51,7 +58,12 @@ export default function Cart() {
         <View style={{ backgroundColor: theme.c.surface, borderRadius: theme.r.card, paddingHorizontal: 14 }}>
           {cart.map((line, index) => (
             <CartLineRow key={`${line.kind}-${line.id}-${index}`} line={line} prices={stock.prices} first={index === 0}>
-              <Stepper value={line.qty} min={0} max={10} onChange={(qty) => setLineQty(index, qty)} />
+              <Stepper
+                value={line.qty}
+                min={0}
+                max={line.kind === 'product' ? Math.max(line.qty, Math.min(10, left(line.id) ?? 10)) : 10}
+                onChange={(qty) => setLineQty(index, qty)}
+              />
             </CartLineRow>
           ))}
         </View>
@@ -61,9 +73,14 @@ export default function Cart() {
 
       {soldOut.length > 0 ? (
         <Txt variant="small" color={theme.c.primary}>
-          {`${t('errStock')} ${soldOut.map((l) => { const p = productById(l.id); return p ? text(p.name) : l.id; }).join(', ')}`}
+          {`${t('errStock')} ${soldOut.map((l) => nameOf(l.id)).join(', ')}`}
         </Txt>
       ) : null}
+      {tooMany.map((l) => (
+        <Txt key={`left-${l.id}`} variant="small" color={theme.c.primary}>
+          {t('stockLeft', { n: left(l.id) ?? 0, name: nameOf(l.id) })}
+        </Txt>
+      ))}
 
       {cart.length > 0 ? (
         <Txt variant="small" color={theme.c.muted}>

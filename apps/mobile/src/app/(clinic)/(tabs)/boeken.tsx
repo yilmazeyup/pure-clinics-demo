@@ -17,6 +17,7 @@ import { Badge } from '@/components/Badge';
 import { Glass } from '@/components/Glass';
 import { Icon } from '@/components/Icon';
 import { FadeIn, PressableScale } from '@/components/Motion';
+import { Notice } from '@/components/Notice';
 import { Photo } from '@/components/Photo';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
@@ -26,6 +27,7 @@ import { cityName } from '@/places';
 import { PURE_TREATMENTS } from '@/requests';
 import { useI18n } from '@/i18n';
 import { startEdge, useLayout } from '@/layout';
+import { useBooking } from '@/state/remote';
 import { useTheme } from '@/theme';
 
 type Category = 'all' | TreatmentCategory;
@@ -43,8 +45,13 @@ export default function BookScreen() {
   const theme = useTheme();
   const { t, text } = useI18n();
   const params = useLocalSearchParams<{ concern?: string; at?: string }>();
+  const rules = useBooking();
+  // The clinics that take online requests (Kliniek › Online boeken); all of them when none does, to browse by.
+  const open = LOCATIONS.filter((l) => !rules.closedLocations.includes(l.id));
+  const places = open.length ? open : LOCATIONS;
   const [category, setCategory] = useState<Category>('all');
-  const [location, setLocation] = useState<LocationId>('nijmegen');
+  const [picked, setLocation] = useState<LocationId>('nijmegen');
+  const location = places.find((l) => l.id === picked)?.id ?? places[0].id;
   const [concern, setConcern] = useState<ConcernId | null>(null);
   const [query, setQuery] = useState('');
 
@@ -78,14 +85,18 @@ export default function BookScreen() {
         </Txt>
       </View>
 
+      {!rules.open || !open.length ? <Notice text={t('bookClosed')} call /> : null}
+
       <View style={{ gap: 12 }}>
         <Search value={query} onChange={setQuery} />
-        <Segmented
-          label={t('clinic.book.location')}
-          value={location}
-          onChange={setLocation}
-          options={LOCATIONS.map((l) => ({ value: l.id, label: cityName(l), icon: 'pin' as const }))}
-        />
+        {places.length > 1 ? (
+          <Segmented
+            label={t('clinic.book.location')}
+            value={location}
+            onChange={setLocation}
+            options={places.map((l) => ({ value: l.id, label: cityName(l), icon: 'pin' as const }))}
+          />
+        ) : null}
       </View>
 
       <Categories

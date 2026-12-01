@@ -33,6 +33,9 @@ function ProductDetail({ product }: { product: Product }) {
   const catalog = useCatalog();
   const soldOut = stock.soldOut(product.id);
   const price = stock.prices[product.id] ?? product.price;
+  // Never more than Huidly still has (both clinics together), and never more than nine at once.
+  const left = stock.left(product.id);
+  const most = Math.max(1, Math.min(9, left ?? 9));
   const delivery = catalog.data?.delivery ?? { fee: SHIPPING_FEE, days: DELIVERY_DAYS };
   const toast = useToast();
   const [qty, setQty] = useState(1);
@@ -51,12 +54,12 @@ function ProductDetail({ product }: { product: Product }) {
         </>
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Stepper value={qty} onChange={setQty} />
+          <Stepper value={Math.min(qty, most)} onChange={setQty} max={most} />
           <Button
-            label={`${t('shop.add')} · ${euro(Math.round(price * qty * 100) / 100)}`}
+            label={`${t('shop.add')} · ${euro(Math.round(price * Math.min(qty, most) * 100) / 100)}`}
             style={{ flex: 1 }}
             onPress={() => {
-              addToCart({ kind: 'product', id: product.id, qty });
+              addToCart({ kind: 'product', id: product.id, qty: Math.min(qty, most) });
               toast(t('shop.added', { name }));
               router.back();
             }}

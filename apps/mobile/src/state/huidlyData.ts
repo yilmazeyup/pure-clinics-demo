@@ -4,14 +4,17 @@ import { AppState } from 'react-native';
 import { api, type Catalog, type ShopProduct } from '../api';
 import { sharedLoad } from './remote';
 
-// Huidly is where Pure's offer lives: the treatments with their prices and durations, the two clinics with their
-// addresses, phone numbers and opening hours, the business's phone and e-mail, and the webshop's products. The app
-// ships with a copy of it (packages/shared, the same data Huidly's catalogue was made from) only so it has something to
-// start from; every time it starts, while the splash screen still shows, it asks Huidly (GET catalog and products,
-// no sign-in needed) and writes the answer onto that same copy, which is what every screen reads. Nothing is kept
-// apart, so a price or an opening hour changed in Huidly is what the app shows from then on. Again when the app comes
-// back to the foreground, at most every five minutes. Appointments, orders, gift cards, stock and the client's
-// account were already Huidly's (api.ts, state/remote.ts).
+// Huidly is where Pure's offer lives: the treatments with their prices and durations, the laser zones and deals, the
+// two clinics with their addresses, phone numbers and opening hours, the business's phone and e-mail, and the
+// webshop's products with their prices and stock. The app ships with a copy of it (packages/shared, the same data
+// Huidly's catalogue was made from) only so it has something to start from when Huidly cannot be reached; every time
+// it starts, while the splash screen still shows, it asks Huidly (GET catalog and products, no sign-in needed) and
+// writes the answer onto that same copy, which is what every screen reads. Nothing is kept apart, so a price or an
+// opening hour changed in Huidly is what the app shows from then on. Again when the app comes back to the
+// foreground, at most every five minutes. The online booking rules, the delivery fee and days, the parts of the day
+// and the stock are read from the same answers by the screens that need them (state/remote.ts useCatalog, useBooking,
+// useStock); appointments, orders, gift cards and the client's account are Huidly's calls (api.ts).
+// Treatments or products Huidly has that the app does not know are left out: the app has no photo or texts for them.
 
 type Product = (typeof PRODUCTS)[number];
 type Hours = (typeof LOCATIONS)[number]['hours'];
@@ -33,14 +36,7 @@ const hour = (hhmm: string) => {
   return h + (m || 0) / 60;
 };
 
-type HuidlyCatalog = Catalog & {
-  treatments: (Catalog['treatments'][number] & { name?: Partial<L10n>; description?: Partial<L10n> })[];
-  /** Laser hair removal per zone, and the laser packages; read as soon as Huidly's catalogue carries them. */
-  laserZones?: { id: string; price: number; name?: Partial<L10n> }[];
-  deals?: { id: string; price: number; was?: number | null; zones?: Partial<L10n> }[];
-};
-
-export function applyCatalog(c: HuidlyCatalog) {
+export function applyCatalog(c: Catalog) {
   if (c.business) {
     if (c.business.phone) PURE_CLINICS.phone = c.business.phone;
     if (c.business.email) PURE_CLINICS.email = c.business.email;
@@ -78,12 +74,12 @@ export function applyCatalog(c: HuidlyCatalog) {
     const own = DEALS.find((x) => x.id === d.id);
     if (!own) continue;
     if (Number.isFinite(d.price)) own.price = d.price;
-    if (d.was !== undefined) own.was = d.was;
+    if (d.was === null || (typeof d.was === 'number' && Number.isFinite(d.was))) own.was = d.was;
     own.zones = texts(own.zones, d.zones);
   }
 }
 
-export function applyProducts(products: (ShopProduct & { brand?: string | null; name?: Partial<L10n>; description?: Partial<L10n>; category?: string })[]) {
+export function applyProducts(products: ShopProduct[]) {
   for (const p of products) {
     const own = PRODUCTS.find((x) => x.id === p.id) as Product | undefined;
     if (!own) continue;
@@ -103,7 +99,7 @@ let running: Promise<boolean> | null = null;
 export function loadFromHuidly(timeoutMs = 4000, fresh = false): Promise<boolean> {
   if (!running) {
     running = Promise.all([
-      sharedLoad('catalog', api.catalog, fresh).then((c) => applyCatalog(c as HuidlyCatalog)),
+      sharedLoad('catalog', api.catalog, fresh).then(applyCatalog),
       sharedLoad('products', api.products, fresh).then((r) => applyProducts(r.products ?? [])),
     ]).then(
       () => {

@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { api, ApiError, isoDay, type Catalog, type GiftCard, type RemoteAppointment, type RemoteOrder, type ShopProduct } from '../api';
+import { api, ApiError, isoDay, type BookingRules, type Catalog, type DayPart, type GiftCard, type RemoteAppointment, type RemoteOrder, type ShopProduct } from '../api';
 import type { PriceList } from '../cart';
+import { bookingRules } from '../requests';
 import { useAccount } from './account';
 
 type Remote<T> = { data: T | undefined; error: ApiError | null; loading: boolean; reload: () => void };
 
 // What Pure offers changes rarely, so one answer serves every screen until the app restarts (or a screen reloads it).
 const shared = new Map<string, Promise<unknown>>();
+/** The last answer per key, so a screen that opens later starts with it rather than with a moment of "loading". */
+const answered = new Map<string, unknown>();
 function once<T>(key: string, load: () => Promise<T>, fresh = false): Promise<T> {
   return sharedLoad(key, load, fresh);
 }
@@ -17,13 +20,24 @@ export function sharedLoad<T>(key: string, load: () => Promise<T>, fresh = false
   if (fresh || !shared.has(key)) {
     const p = load();
     shared.set(key, p);
-    p.catch(() => shared.delete(key));
+    p.then(
+      (data) => {
+        if (shared.get(key) === p) answered.set(key, data);
+      },
+      () => {
+        if (shared.get(key) === p) shared.delete(key);
+      },
+    );
   }
   return shared.get(key) as Promise<T>;
 }
 
 function useLoad<T>(key: string | null, load: () => Promise<T>, cache: boolean): Remote<T> {
-  const [state, setState] = useState<{ data?: T; error: ApiError | null; loading: boolean }>({ error: null, loading: key !== null });
+  const [state, setState] = useState<{ data?: T; error: ApiError | null; loading: boolean }>(() => ({
+    data: cache && key !== null ? (answered.get(key) as T | undefined) : undefined,
+    error: null,
+    loading: key !== null,
+  }));
   const [round, setRound] = useState(0);
   const loader = useRef(load);
   loader.current = load;
@@ -49,6 +63,13 @@ function useLoad<T>(key: string | null, load: () => Promise<T>, cache: boolean):
 
 export const useCatalog = () => useLoad<Catalog>('catalog', api.catalog, true);
 
+/** Pure's online booking rules from Huidly's catalogue; Huidly's defaults while it has not answered. */
+export function useBooking(): BookingRules & { reload: () => void } {
+  const catalog = useCatalog();
+  const rules = useMemo(() => bookingRules(catalog.data), [catalog.data]);
+  return useMemo(() => ({ ...rules, reload: catalog.reload }), [rules, catalog.reload]);
+}
+
 /** Stock and prices from Huidly's shop; `available` is false when a product is sold out or taken off the shop. */
 export function useStock() {
   const remote = useLoad<{ products: ShopProduct[] }>('products', api.products, true);
@@ -61,6 +82,11 @@ export function useStock() {
       prices,
       /** Sold out only when Huidly says so; without an answer, products stay orderable and checkout will tell. */
       soldOut: (id: string) => byId.get(id)?.available === false,
+      /** How many can still be ordered, when Huidly told; undefined without an answer. */
+      left: (id: string) => {
+        const p = byId.get(id);
+        return p && Number.isFinite(p.stock) ? (p.available === false ? 0 : Math.max(0, p.stock)) : undefined;
+      },
     };
   }, [remote]);
 }
@@ -78,12 +104,20 @@ export function useMyOrders() {
   return useLoad<RemoteOrder[]>(me ? `orders:${me.id}` : null, () => api.orders().then((r) => r?.orders ?? []), false);
 }
 
-/** Days and parts of the day that can be asked for, from tomorrow on, for four weeks. */
+/**
+ * Days and parts of the day that can be asked for, from tomorrow on, for `days` days (the screen keeps that within
+ * Pure's booking window). `closed` is Huidly saying online booking is off for this treatment or clinic: then there
+ * are no days, and the screen shows the phone number rather than the opening hours.
+ */
 export function useAvailability(treatment: string, location: string, days = 28) {
   const from = new Date();
   from.setDate(from.getDate() + 1);
   const to = new Date(from);
-  to.setDate(from.getDate() + days - 1);
+  to.setDate(from.getDate() + Math.max(1, days) - 1);
   const range = { treatment, location, from: isoDay(from), to: isoDay(to) };
-  return useLoad(`availability:${treatment}:${location}:${range.from}`, () => api.availability(range).then((r) => r?.days ?? []), true);
+  return useLoad<{ days: { date: string; parts: DayPart[] }[]; closed: boolean }>(
+    days > 0 ? `availability:${treatment}:${location}:${range.from}:${range.to}` : null,
+    () => api.availability(range).then((r) => ({ days: r?.days ?? [], closed: r?.closed === true })),
+    true,
+  );
 }

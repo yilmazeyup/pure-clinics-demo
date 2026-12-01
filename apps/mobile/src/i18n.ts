@@ -18,6 +18,7 @@ import {
 } from '@pure-clinics/shared';
 import { useMemo } from 'react';
 
+import { clinicPhone } from './api';
 import { useApp } from './state/app';
 import { LIVE_STRINGS, type LiveKey } from './strings';
 
@@ -26,15 +27,23 @@ function fill(template: string, vars?: Vars): string {
   return template.replace(/\{(\w+)\}/g, (match, name: string) => (vars[name] === undefined ? match : String(vars[name])));
 }
 
+/** Pure's number as Huidly has it ("024 679 22 36"); written the international way outside Dutch ("+31 24 679 22 36"). */
+export function phoneFor(locale: string, phone = clinicPhone()): string {
+  return locale !== 'nl' && /^0[1-9]/.test(phone) ? `+31 ${phone.slice(1)}` : phone;
+}
+
 /** Locale tags for dates and numbers, with Western digits in Arabic like the rest of the app. */
 export const INTL_LOCALE: Record<string, string> = { nl: 'nl-NL', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', ar: 'ar-u-nu-latn' };
 
 export function useI18n() {
   const { locale, now } = useApp();
   return useMemo(() => {
-    // The shared messages, and the live app's own words (signing in, requests, orders, the scan).
+    // The shared messages, and the live app's own words (signing in, requests, orders, the scan). {tel} in the app's
+    // own words is Pure's phone number as Huidly has it.
     const t = (key: MessageKey | LiveKey, vars?: Vars) =>
-      key in LIVE_STRINGS.nl ? fill(LIVE_STRINGS[locale][key as LiveKey] ?? LIVE_STRINGS.nl[key as LiveKey], vars) : translate(locale, key as MessageKey, vars);
+      key in LIVE_STRINGS.nl
+        ? fill(LIVE_STRINGS[locale][key as LiveKey] ?? LIVE_STRINGS.nl[key as LiveKey], { tel: phoneFor(locale), ...vars })
+        : translate(locale, key as MessageKey, vars);
     const dayShort = (date: Date) => formatDayShort(date, locale);
     return {
       locale,

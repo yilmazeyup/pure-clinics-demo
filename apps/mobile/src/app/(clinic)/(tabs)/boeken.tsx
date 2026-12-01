@@ -135,7 +135,8 @@ function Search({ value, onChange }: { value: string; onChange: (v: string) => v
         placeholderTextColor={theme.c.muted}
         accessibilityLabel={t('clinic.book.search')}
         returnKeyType="search"
-        style={{ flex: 1, height: 50, fontFamily: theme.f.body, fontSize: 15, color: theme.c.ink, textAlign: theme.rtl ? 'right' : 'left' }}
+        // outlineWidth 0: no browser focus ring around the field on the web (Chrome on Android draws a black box), as in Field.
+        style={{ flex: 1, height: 50, fontFamily: theme.f.body, fontSize: 15, color: theme.c.ink, textAlign: theme.rtl ? 'right' : 'left', outlineWidth: 0 }}
       />
       {value ? (
         <PressableScale accessibilityLabel={t('common.close')} onPress={() => onChange('')} style={{ padding: 4 }}>

@@ -99,7 +99,8 @@ export function formatEuro(amount: number, locale: Locale): string {
   const whole = Number.isInteger(amount);
   const decimalSep = locale === 'en' ? '.' : ',';
   const value = whole ? String(amount) : amount.toFixed(2).replace('.', decimalSep);
-  if (locale === 'nl') return `€ ${value}`;
+  // A non-breaking space, so a narrow phone never puts the € at the end of one line and the amount on the next.
+  if (locale === 'nl') return `€ ${value}`;
   if (locale === 'en') return `€${value}`;
   return `${value} €`;
 }

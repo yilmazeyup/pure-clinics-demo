@@ -161,4 +161,18 @@ export const clienten: Record<keyof typeof source, string> = {
   'pk.clienten.dup.done': 'Fusionné en une seule fiche : {name}.',
   'pk.clienten.dup.online': 'réservé en ligne le {date}',
   'pk.clienten.dup.blank': '(vide)',
+
+  'pk.clienten.loyalty.points': '{points} points · encore {left} avant {pct} % de remise',
+  'pk.clienten.loyalty.has': 'Cliente fidèle · {pct} % de remise depuis le {date}',
+  'pk.clienten.loyalty.hasShort': 'Cliente fidèle · {pct} % de remise',
+  'pk.clienten.loyalty.hasPoints': '{points} points cumulés',
+  'pk.clienten.loyalty.how': 'Chaque € 1 qu’elle paie elle-même = {n} points. Dès {threshold} points, elle a {pct} % de remise pour toujours sur les soins et les produits.',
+  'pk.clienten.loyalty.correct': 'Solde de départ / correction',
+  'pk.clienten.loyalty.correctTitle': 'Corriger les points',
+  'pk.clienten.loyalty.correctHelp': 'Par exemple les points de SkinAdmin, d’avant Huidly. Un nombre précédé d’un moins retire des points.',
+  'pk.clienten.loyalty.pointsField': 'Points',
+  'pk.clienten.loyalty.reason': 'Raison',
+  'pk.clienten.loyalty.reasonHint': 'Ex. solde de SkinAdmin',
+  'pk.clienten.loyalty.save': 'Enregistrer les points',
+  'pk.clienten.loyalty.saved': 'Les points ont été modifiés.',
 };

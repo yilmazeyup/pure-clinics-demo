@@ -1024,3 +1024,23 @@
   width: 15ch;
   height: 32px;
 }
+
+/* Meldingen: the switch, the extra address and how often, then what happens; the supplier's automatic ordering. */
+.pk-st-alerts {
+  margin: 4px 0 8px;
+}
+
+.pk-st-alert-facts > li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pk-st-alert-facts svg {
+  flex: none;
+}
+
+.pk-st-auto {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}

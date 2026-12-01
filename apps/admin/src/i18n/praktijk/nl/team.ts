@@ -30,8 +30,6 @@ export const team = {
   'pk.team.field.code': 'Code (drie letters)',
   'pk.team.field.role': 'Rol',
   'pk.team.field.location': 'Locatie',
-  'pk.team.field.agb': 'AGB-code',
-  'pk.team.field.agbHint': 'Alleen nodig voor wie declareert.',
   'pk.team.field.email': 'E-mailadres om mee in te loggen',
   'pk.team.field.profile': 'Autorisatieprofiel',
   'pk.team.addAction': 'Toevoegen en uitnodigen',

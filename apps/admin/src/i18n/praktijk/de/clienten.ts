@@ -161,4 +161,18 @@ export const clienten: Record<keyof typeof source, string> = {
   'pk.clienten.dup.done': 'Zu einer Karte zusammengeführt: {name}.',
   'pk.clienten.dup.online': 'online gebucht am {date}',
   'pk.clienten.dup.blank': '(leer)',
+
+  'pk.clienten.loyalty.points': '{points} Punkte · noch {left} bis {pct} % Rabatt',
+  'pk.clienten.loyalty.has': 'Stammkundin · {pct} % Rabatt seit {date}',
+  'pk.clienten.loyalty.hasShort': 'Stammkundin · {pct} % Rabatt',
+  'pk.clienten.loyalty.hasPoints': '{points} Punkte gesammelt',
+  'pk.clienten.loyalty.how': 'Jeder € 1, den sie selbst zahlt = {n} Punkte. Ab {threshold} Punkten bekommt sie für immer {pct} % Rabatt auf Behandlungen und Produkte.',
+  'pk.clienten.loyalty.correct': 'Anfangssaldo / Korrektur',
+  'pk.clienten.loyalty.correctTitle': 'Punkte korrigieren',
+  'pk.clienten.loyalty.correctHelp': 'Zum Beispiel die Punkte aus SkinAdmin, von vor Huidly. Eine Zahl mit Minus davor nimmt Punkte weg.',
+  'pk.clienten.loyalty.pointsField': 'Punkte',
+  'pk.clienten.loyalty.reason': 'Grund',
+  'pk.clienten.loyalty.reasonHint': 'Z. B. Saldo aus SkinAdmin',
+  'pk.clienten.loyalty.save': 'Punkte speichern',
+  'pk.clienten.loyalty.saved': 'Die Punkte sind angepasst.',
 };

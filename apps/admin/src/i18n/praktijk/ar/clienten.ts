@@ -159,4 +159,18 @@ export const clienten: Record<keyof typeof source, string> = {
   'pk.clienten.dup.done': 'دُمجت في بطاقة واحدة: {name}.',
   'pk.clienten.dup.online': 'حُجز عبر الإنترنت في {date}',
   'pk.clienten.dup.blank': '(فارغ)',
+
+  'pk.clienten.loyalty.points': '{points} نقطة · بقي {left} للحصول على خصم {pct}%',
+  'pk.clienten.loyalty.has': 'عميلة دائمة · خصم {pct}% منذ {date}',
+  'pk.clienten.loyalty.hasShort': 'عميلة دائمة · خصم {pct}%',
+  'pk.clienten.loyalty.hasPoints': '{points} نقطة مجمّعة',
+  'pk.clienten.loyalty.how': 'كل 1 € تدفعه بنفسها = {n} نقاط. من {threshold} نقطة تحصل على خصم {pct}% دائم على العلاجات والمنتجات.',
+  'pk.clienten.loyalty.correct': 'رصيد البداية / تصحيح',
+  'pk.clienten.loyalty.correctTitle': 'تصحيح النقاط',
+  'pk.clienten.loyalty.correctHelp': 'مثلاً النقاط من SkinAdmin قبل Huidly. الرقم مع علامة ناقص قبله يحذف نقاطاً.',
+  'pk.clienten.loyalty.pointsField': 'النقاط',
+  'pk.clienten.loyalty.reason': 'السبب',
+  'pk.clienten.loyalty.reasonHint': 'مثلاً رصيد من SkinAdmin',
+  'pk.clienten.loyalty.save': 'حفظ النقاط',
+  'pk.clienten.loyalty.saved': 'تم تعديل النقاط.',
 };

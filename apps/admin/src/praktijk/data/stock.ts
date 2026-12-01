@@ -14,7 +14,10 @@ import { seedStock, type StockLevels } from './shared';
 /** The four seeded suppliers have a word as id; one added in the demo gets its own. */
 export type SupplierId = string;
 
-/** A supplier. Request e-mails go only when someone clicks Versturen: nothing sends them by itself. */
+/**
+ * A supplier. Request e-mails go when someone clicks Versturen, or by themselves when an admin switched on automatic
+ * ordering for this supplier (settings.stockAlerts.auto, api/src/functions/stockwatch.js).
+ */
 export type Supplier = {
   id: SupplierId;
   name: string;
@@ -193,6 +196,8 @@ export type StockOrder = {
   receivedAt: Date | null;
   /** Sent as a request e-mail from the request list. */
   mail?: { to: string; subject: string };
+  /** Mailed by Huidly itself, because the supplier's automatic ordering is on. */
+  auto?: boolean;
 };
 
 /** Working days after a date: Sunday and Saturday do not count for a delivery. */
@@ -425,4 +430,97 @@ export function requestMail(supplier: Supplier, lines: { product: ProductId; loc
  */
 export function stockAt(_now: Date): StockLevels {
   return seedStock();
+}
+
+/* ---------- Running low: the mail, the bell and automatic orders ---------- */
+
+/**
+ * What the business chose (the piece "settings.stockAlerts", admins only): whether its admins hear about stock that runs
+ * low (a mail and a note in the bell), one more address for the mail, how often Huidly looks, and the suppliers Huidly
+ * orders from by itself.
+ */
+export type StockAlertSettings = { on: boolean; extra: string; every: 'hour' | 'day'; auto: SupplierId[] };
+
+/** Off until an admin switches it on: the stock is only real once the clinic has counted it. */
+export const ALERT_DEFAULTS: StockAlertSettings = { on: false, extra: '', every: 'hour', auto: [] };
+
+/** The stored choices, with the defaults for what is not stored. */
+export function alertSettingsOf(raw: Partial<StockAlertSettings> | null | undefined): StockAlertSettings {
+  const v = raw ?? {};
+  return {
+    on: v.on === true,
+    extra: typeof v.extra === 'string' ? v.extra : '',
+    every: v.every === 'day' ? 'day' : 'hour',
+    auto: Array.isArray(v.auto) ? v.auto.filter((x) => typeof x === 'string') : [],
+  };
+}
+
+/** What Huidly reported (the piece "stock.alerts", written by Huidly only): per product and clinic, until it is back up. */
+export type StockAlertState = {
+  checkedAt?: number;
+  items?: Record<string, { at: number; level: number; mailed?: number; order?: string }>;
+  last?: { at: number; mailed: number; to: number; orders: string[] };
+};
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+const EXAMPLE = /@([a-z0-9-]+\.)*(example|test|invalid|localhost)(\.[a-z]+)?$/i;
+
+/** An address Huidly mails: well-formed and not at an example or test domain (the built-in suppliers have those). */
+export const isRealAddress = (email: string) => EMAIL.test(email.trim()) && !EXAMPLE.test(email.trim());
+
+export type LowItem = {
+  /** "<product>@<clinic>". */
+  key: string;
+  product: ProductId;
+  locationId: LocationId;
+  level: number;
+  min: number;
+  onWay: number;
+  /** How many to order (orderAdvice). */
+  qty: number;
+  supplier: SupplierId;
+};
+
+/**
+ * Every product at every clinic that runs low: what is on the shelf plus what is on its way is below the point to order
+ * at (orderAdvice: the minimum, or more for what goes out fast). What went out is counted from the moves booked here and
+ * sold in the webshop, never from the example history. The server reckons the same (api/src/functions/stockwatch.js),
+ * so the mail, the bell and the request list agree.
+ */
+export function lowStock(input: {
+  stock: StockLevels;
+  info: Record<ProductId, ProductInfo>;
+  suppliers: Supplier[];
+  orders: StockOrder[];
+  moves: Move[];
+  now: Date;
+}): LowItem[] {
+  const { stock, info, suppliers, orders, moves, now } = input;
+  const from = now.getTime() - USE_DAYS * 86400000;
+  const used = new Map<string, number>();
+  for (const m of moves) {
+    if (m.qty >= 0 || (m.reason !== 'sale' && m.reason !== 'treatment') || !(new Date(m.at).getTime() >= from)) continue;
+    const k = `${m.product}@${m.locationId}`;
+    used.set(k, (used.get(k) ?? 0) - m.qty);
+  }
+  const onWay = new Map<string, number>();
+  for (const o of orders) {
+    if (o.receivedAt) continue;
+    for (const l of o.lines) onWay.set(`${l.product}@${l.locationId}`, (onWay.get(`${l.product}@${l.locationId}`) ?? 0) + l.qty);
+  }
+  const out: LowItem[] = [];
+  for (const p of PRODUCTS) {
+    const d = info[p.id];
+    if (p.soldOut || !d || d.deleted) continue;
+    const leadDays = suppliers.find((s) => s.id === d.supplier)?.leadDays ?? 3;
+    for (const l of LOCATIONS) {
+      const key = `${p.id}@${l.id}`;
+      const level = Math.max(0, stock[l.id]?.[p.id] ?? 0);
+      const min = Math.max(0, d.min[l.id] ?? 0);
+      const coming = onWay.get(key) ?? 0;
+      const advice = orderAdvice({ level, onWay: coming, min, perDay: (used.get(key) ?? 0) / USE_DAYS, leadDays });
+      if (level + coming < advice.reorderAt) out.push({ key, product: p.id, locationId: l.id, level, min, onWay: coming, qty: advice.qty, supplier: d.supplier });
+    }
+  }
+  return out;
 }

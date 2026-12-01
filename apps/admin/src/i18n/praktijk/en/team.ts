@@ -31,8 +31,6 @@ export const team: Record<keyof typeof source, string> = {
   'pk.team.field.code': 'Code (three letters)',
   'pk.team.field.role': 'Role',
   'pk.team.field.location': 'Location',
-  'pk.team.field.agb': 'AGB code',
-  'pk.team.field.agbHint': 'Only needed for staff who submit claims.',
   'pk.team.field.email': 'Email address to sign in with',
   'pk.team.field.profile': 'Authorisation profile',
   'pk.team.addAction': 'Add and invite',

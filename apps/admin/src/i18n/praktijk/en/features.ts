@@ -101,7 +101,7 @@ export const features: Record<keyof typeof source, string> = {
 
   'pk.f.f.intake': 'Intake form at the clinic, on the tablet or computer, per episode',
   'pk.f.f.verify': 'The client confirms their date of birth, three questions are required and the answers go to the medical history',
-  'pk.f.f.health': 'Health declaration',
+  'pk.f.f.health': 'Health check before every treatment: on the tablet, with the team or on paper, with points to mind per treatment',
   'pk.f.f.mrsa': 'MRSA questionnaire',
   'pk.f.f.consent': 'Informed consent with a digital signature',
   'pk.f.f.dth': 'DTH forms: direct access, without a referral',

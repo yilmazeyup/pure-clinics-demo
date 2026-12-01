@@ -31,8 +31,6 @@ export const team: Record<keyof typeof source, string> = {
   'pk.team.field.code': 'الرمز (ثلاثة أحرف)',
   'pk.team.field.role': 'الدور',
   'pk.team.field.location': 'الفرع',
-  'pk.team.field.agb': 'رمز AGB',
-  'pk.team.field.agbHint': 'مطلوب فقط لمن يقدّم المطالبات.',
   'pk.team.field.email': 'البريد الإلكتروني لتسجيل الدخول',
   'pk.team.field.profile': 'ملف الصلاحيات',
   'pk.team.addAction': 'إضافة وإرسال دعوة',

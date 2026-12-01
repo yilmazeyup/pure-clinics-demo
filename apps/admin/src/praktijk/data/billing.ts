@@ -24,6 +24,7 @@ import {
   type StaffId,
 } from './core';
 import type { BusinessDetails } from './business';
+import { claimCodeNow, realDiagnosis, uuid4, uuidOk } from './codes';
 import { seedGiftCards, type GiftCard } from './shared';
 
 // Invoices, payments, insurer claims and the cash drawer of Pure Praktijk. Facturen & kassa and Declaraties share them
@@ -44,8 +45,45 @@ export type LineRef =
   | { type: 'giftcard'; code: string }
   | { type: 'strip'; id: TreatmentId; strips: number };
 
-/** `appt` links a treatment line to the agenda appointment it bills, so the agenda knows it is invoiced. */
-export type InvoiceLine = { key: string; ref: LineRef; qty: number; unit: number; vat: 0 | 21; appt?: string };
+/**
+ * The insurer's coding of one line, fixed when the invoice is made final (Vektis GDS801 restitutienota, block 5b): the
+ * day of the session, prestatiecodelijst and -code with the official description, the aanspraakcode, who gave it (her
+ * AGB code and her name as on invoices) and the prestatiekoppelnummer, which is never used twice.
+ */
+export type LineCare = { date: Date; list: string; code: string; text: string; aanspraak: string; agb: string; by: string; koppel: string };
+
+/**
+ * `appt` links a treatment line to the agenda appointment it bills, so the agenda knows it is invoiced; `by` is who gave
+ * that session (the appointment's practitioner) and `date` the day; `care` its coding once the invoice is final.
+ */
+export type InvoiceLine = {
+  key: string;
+  ref: LineRef;
+  qty: number;
+  unit: number;
+  vat: 0 | 21;
+  appt?: string;
+  by?: StaffId;
+  date?: Date;
+  care?: LineCare;
+  /** With the loyalty discount (data/loyalty.ts): the regular price; `unit` is then what is charged. */
+  regular?: number;
+};
+
+/**
+ * The insurer's data of a final zorgnota, fixed when it was made final (Vektis GDS801 blocks 1a, 4 and 5a): the practice
+ * AGB code, the patient, her insurer with UZOVI number, the care trajectory with its start and diagnosis, and the
+ * register numbers of the therapists (optional data, not read by insurers).
+ */
+export type InvoiceCare = {
+  practiceAgb: string;
+  patient: { name: string; birth: Date; bsn: string; policy: string; street: string; postcode: string; city: string };
+  insurer: { uzovi: string; name: string };
+  zt: string;
+  start: Date | null;
+  diagnosis: { list: string; code: string; text: string } | null;
+  kp: { name: string; number: string }[];
+};
 
 export type InvoiceKind = 'invoice' | 'restitutie' | 'credit' | 'restnota' | 'products';
 /** Who pays: the client, the client with a restitutienota for her insurer, or the insurer directly through Vecozo. */
@@ -78,6 +116,12 @@ export type Invoice = {
   reminded?: Date;
   /** Left open on purpose: paid later by bank transfer. */
   onAccount?: boolean;
+  /** On a final invoice for insured care (restitutienota or a claim): the insurer's data as it was then. */
+  care?: InvoiceCare;
+  /** A diagnosis code typed at the desk for this invoice, over the episode's own. */
+  diagnosis?: string;
+  /** The loyalty discount (data/loyalty.ts): its percentage, or why the desk took it off this invoice. */
+  loyalty?: { pct: number; off?: string; by?: string };
 };
 
 /**
@@ -267,12 +311,20 @@ export type Claim = {
   bsn: string;
   insurer: InsurerId;
   locationId: LocationId;
-  practitioner: StaffId;
+  /** Who gave the treatment; null only on a claim whose invoice named nobody. */
+  practitioner: StaffId | null;
   /** The day the treatment was given. */
   date: Date;
   treatment: TreatmentId;
+  /** Prestatiecodelijst (075 or 073) and the official description of the prestatiecode; absent on claims made before. */
+  list?: string;
+  text?: string;
   prestatie: string;
   aanspraak: string;
+  /** The AGB codes as they were when the invoice was made final: the therapist's and the practice's. */
+  agb?: string;
+  practiceAgb?: string;
+  koppel?: string;
   diagnosis: string;
   zt: string;
   /** Start of the care trajectory; must lie on or before the service date. */
@@ -384,27 +436,37 @@ export const DEFAULT_LAYOUT: InvoiceLayout = { logo: 'start', accent: ACCENTS[1]
 export function episodeFor(client: PracticeClient, treatment: TreatmentId): EpisodeRef {
   const own = client.episodes.find((e) => e.treatment === treatment) ?? client.episodes.find((e) => conditionOf(treatment).id === e.condition);
   const condition = conditionOf(treatment);
-  if (own) return { condition: own.condition, zt: own.zt, start: own.start, diagnosis: condition.diagnosis };
+  if (own) {
+    const diagnosis = realDiagnosis((own as { diagnosis?: string }).diagnosis) || condition.diagnosis;
+    return { condition: own.condition, zt: zorgtraject(own.zt), start: own.start, diagnosis };
+  }
   const r = rng(`ep-${client.id}-${condition.id}`);
-  return {
-    condition: condition.id,
-    zt: `ZT-${client.since.getFullYear()}-${String(between(r, 1000, 99999)).padStart(5, '0')}`,
-    start: client.since,
-    diagnosis: condition.diagnosis,
-  };
+  return { condition: condition.id, zt: uuid4(r), start: client.since, diagnosis: condition.diagnosis };
 }
 
-/** Who pays for a treatment for this client: insured care goes to the insurer when Pure has a contract with it. */
+/** A care trajectory number as Vektis wants it (a UUID); an old "ZT-2026-12345" always becomes the same UUID. */
+export const zorgtraject = (zt: string) => (uuidOk(zt) ? zt : uuid4(rng(`zt-${zt}`)));
+
+/**
+ * Who pays for a treatment for this client: only a treatment with an insurer's code can be insured; it goes to the
+ * insurer when Pure has a contract with it, else the client gets a restitutienota.
+ */
 export function payerFor(client: PracticeClient, treatment: TreatmentId, roll: number): Payer {
-  if (!treatmentById(treatment).insurable || roll > 0.6) return 'client';
+  if (!claimCodeNow(treatment) || roll > 0.6) return 'client';
   return insurerById(client.insurer).contracted ? 'insurer' : 'restitutie';
 }
 
+/**
+ * The claim for a final insured invoice: its first treatment line, with the codes fixed on the invoice (or, for invoices
+ * from before, the codes as they stand now) and the practitioner who gave that session.
+ */
 export function claimFrom(inv: Invoice, client: PracticeClient, id: string): Claim {
   const treatmentLine = inv.lines.find((l) => l.ref.type === 'treatment');
   const treatment = treatmentLine?.ref.type === 'treatment' ? treatmentLine.ref.id : 'acne';
   const codes = codesOf(treatmentById(treatment));
   const episode = inv.episode ?? episodeFor(client, treatment);
+  const care = treatmentLine?.care;
+  const practitioner = treatmentLine?.by ?? inv.practitioner ?? client.episodes.find((e) => e.treatment === treatment)?.practitioner ?? null;
   return {
     id,
     side: 'debit',
@@ -416,14 +478,19 @@ export function claimFrom(inv: Invoice, client: PracticeClient, id: string): Cla
     bsn: client.bsn,
     insurer: client.insurer,
     locationId: inv.locationId,
-    practitioner: inv.practitioner ?? 'loubna',
-    date: inv.date,
+    practitioner,
+    date: care?.date ?? inv.date,
     treatment,
-    prestatie: codes.prestatie,
-    aanspraak: codes.aanspraak || '001',
-    diagnosis: episode.diagnosis,
-    zt: episode.zt,
-    start: episode.start,
+    list: care?.list ?? codes.list,
+    text: care?.text ?? codes.text,
+    prestatie: care?.code ?? codes.prestatie,
+    aanspraak: care?.aanspraak ?? codes.aanspraak,
+    agb: care?.agb,
+    practiceAgb: inv.care?.practiceAgb,
+    koppel: care?.koppel,
+    diagnosis: inv.care?.diagnosis?.code ?? realDiagnosis(episode.diagnosis),
+    zt: inv.care?.zt ?? zorgtraject(episode.zt),
+    start: inv.care?.start ?? episode.start,
     code008: false,
     entitlementStart: null,
     amount: totals(inv).total,
@@ -465,7 +532,7 @@ export function seedBilling(today: Date, now: Date): BillingSeed {
       const r = rng(`inv-${a.id}`);
       const client = clientFor(a.client, a.clinic, today);
       const payer = a.price === 0 ? 'client' : payerFor(client, a.treatment.id, r());
-      const lines: InvoiceLine[] = [{ ...lineFor({ type: 'treatment', id: a.treatment.id }), unit: a.price, appt: a.id }];
+      const lines: InvoiceLine[] = [{ ...lineFor({ type: 'treatment', id: a.treatment.id }), unit: a.price, appt: a.id, by: a.specialist.id, date: a.start }];
       // About one in eight takes the recommended aftercare home on the same invoice.
       if (payer === 'client' && a.price > 0 && r() < 0.13) lines.push(lineFor({ type: 'product', id: pick(r, ['zo-spf', 'zo-cleanser', 'laser-aftercare-set', 'wiqo-cream'] as const) }));
       // One in twenty-five goes on account; after ten days the transfer has come in.
@@ -543,7 +610,7 @@ export function seedBilling(today: Date, now: Date): BillingSeed {
   // A concept from yesterday that nobody made final, and two credit invoices.
   // Preferably insured care, so the concept shows the choice between client, restitutienota and insurer.
   const earlier = [...invoices].reverse().filter((i) => i.status === 'paid' && startOfDay(i.date) < today && i.lines[0].unit > 0);
-  const yesterday = earlier.find((i) => i.lines[0].ref.type === 'treatment' && treatmentById(i.lines[0].ref.id).insurable) ?? earlier[0];
+  const yesterday = earlier.find((i) => i.lines[0].ref.type === 'treatment' && claimCodeNow(i.lines[0].ref.id)) ?? earlier[0];
   if (yesterday) {
     yesterday.number = null;
     yesterday.status = 'concept';

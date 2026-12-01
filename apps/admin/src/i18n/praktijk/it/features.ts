@@ -101,7 +101,7 @@ export const features: Record<keyof typeof source, string> = {
 
   'pk.f.f.intake': 'Modulo di accoglienza in clinica, sul tablet o sul computer, per episodio',
   'pk.f.f.verify': 'Il cliente conferma la data di nascita, tre domande sono obbligatorie e le risposte vanno nell’anamnesi',
-  'pk.f.f.health': 'Dichiarazione sullo stato di salute',
+  'pk.f.f.health': 'Controllo salute prima di ogni trattamento: sul tablet, con il team o su carta, con punti di attenzione per trattamento',
   'pk.f.f.mrsa': 'Questionario MRSA',
   'pk.f.f.consent': 'Consenso informato con firma digitale',
   'pk.f.f.dth': 'Moduli DTH: accesso diretto, senza invio del medico',

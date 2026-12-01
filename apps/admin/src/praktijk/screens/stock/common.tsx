@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useMemo } from 'react';
 import { useI18n } from '../../../i18n';
 import { usePraktijk, useShared } from '../../context';
 import {
+  ALERT_DEFAULTS,
+  alertSettingsOf,
   forecastAll,
   SEED_SUPPLIERS,
   seedMoves,
@@ -14,6 +16,7 @@ import {
   type Move,
   type ProductInfo,
   type RunOut,
+  type StockAlertSettings,
   type StockOrder,
   type StockRequest,
   type Supplier,
@@ -36,6 +39,10 @@ export function useStock() {
   const [booked, setBooked] = useShared<Move[]>('stockMoves', () => []);
   const [seeded] = useShared<Move[]>('stockMovesSeed', () => seedMoves(today));
   const [requests, setRequests] = useShared<StockRequest[]>('stockRequests', () => []);
+  // Mail and bell when stock runs low, and the suppliers Huidly orders from by itself (admins only: "settings.").
+  const [alertsRaw, setAlertsRaw] = useShared<Partial<StockAlertSettings>>('settings.stockAlerts', () => ALERT_DEFAULTS);
+  const alerts = useMemo(() => alertSettingsOf(alertsRaw), [alertsRaw]);
+  const setAlerts = useCallback((change: Partial<StockAlertSettings>) => setAlertsRaw((was) => ({ ...alertSettingsOf(was), ...change })), [setAlertsRaw]);
   const moves = useMemo(() => [...booked, ...seeded], [booked, seeded]);
   const forecast = useMemo(() => forecastAll({ moves, today, stock, info, suppliers, orders }), [moves, today, stock, info, suppliers, orders]);
 
@@ -82,6 +89,8 @@ export function useStock() {
     setRequests,
     request,
     forecast,
+    alerts,
+    setAlerts,
   };
 }
 

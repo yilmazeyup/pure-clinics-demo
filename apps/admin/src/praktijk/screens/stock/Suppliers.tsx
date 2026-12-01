@@ -1,25 +1,34 @@
 import { LOCATIONS, type LocationId, type ProductId } from '@pure-clinics/shared';
 import { useState } from 'react';
 
+import { useAccount } from '../../../account/context';
 import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
-import type { Supplier } from '../../data/stock';
+import { isRealAddress, type Supplier } from '../../data/stock';
 import { PkIcon } from '../../icons';
-import { Card, Field, Kv, Modal, TableWrap, isolate, useMoney } from '../../kit';
+import { Card, Chip, Field, Kv, Modal, TableWrap, Toggle, isolate, useMoney } from '../../kit';
 import { useProductName, useStock } from './common';
 
 const BLANK: Supplier = { id: '', name: '', contact: '', email: '', phone: '', leadDays: 3 };
 
 /**
  * Suppliers with their products: purchase price and the minimum per location, edited in place. A new supplier can be
- * added. A request e-mail to a supplier goes only from the request list, after a look and a click.
+ * added. A request e-mail to a supplier goes from the request list after a look and a click, or, when an admin switched
+ * on automatic ordering for that supplier (settings.stockAlerts.auto), by itself once its products run low
+ * (api/src/functions/stockwatch.js): real mail, only to the supplier's own real address.
  */
 export function Suppliers() {
   const { t, pct } = useI18n();
   const { demo } = usePraktijk();
   const money = useMoney();
   const name = useProductName();
-  const { suppliers, setSuppliers, info, setInfo, products } = useStock();
+  const { suppliers, setSuppliers, info, setInfo, products, alerts, setAlerts } = useStock();
+  const { account } = useAccount();
+  const admin = account?.role === 'admin';
+  const setAuto = (s: Supplier, on: boolean) => {
+    setAlerts({ auto: on ? [...alerts.auto.filter((id) => id !== s.id), s.id] : alerts.auto.filter((id) => id !== s.id) });
+    demo(t(on ? 'pk.voorraad.auto.onToast' : 'pk.voorraad.auto.offToast', { name: s.name }));
+  };
   const [editing, setEditing] = useState<Supplier | null>(null);
 
   const setPurchase = (id: ProductId, value: number) => setInfo((i) => ({ ...i, [id]: { ...i[id], purchase: Math.max(0, value) } }));
@@ -42,10 +51,19 @@ export function Suppliers() {
       <div className="pk-st-suppliers">
         {suppliers.map((s) => {
           const own = products.filter((p) => info[p.id].supplier === s.id);
+          const real = isRealAddress(s.email);
+          const auto = real && alerts.auto.includes(s.id);
           return (
             <section key={s.id} className="pk-st-supplier">
               <div className="pk-row pk-row--between">
-                <h3 className="pk-subtitle pk-st-inline">{s.name}</h3>
+                <span className="pk-row">
+                  <h3 className="pk-subtitle pk-st-inline">{s.name}</h3>
+                  {auto ? (
+                    <Chip tone="brand" icon="truck">
+                      {t('pk.voorraad.auto.chip')}
+                    </Chip>
+                  ) : null}
+                </span>
                 <button className="btn btn-ghost btn-small" onClick={() => setEditing(s)}>
                   <PkIcon name="edit" size={14} />
                   {t('pk.common.edit')}
@@ -60,6 +78,18 @@ export function Suppliers() {
                     [t('pk.voorraad.suppliers.lead'), s.leadDays],
                   ]}
                 />
+                <div className="pk-st-auto">
+                  {real && admin ? (
+                    <Toggle
+                      checked={auto}
+                      onChange={(on) => setAuto(s, on)}
+                      label={t('pk.voorraad.auto.switch')}
+                      hint={t('pk.voorraad.auto.hint', { email: s.email.trim() })}
+                    />
+                  ) : (
+                    <p className="pk-small pk-muted">{t(real ? 'pk.voorraad.auto.adminOnly' : 'pk.voorraad.auto.noAddress')}</p>
+                  )}
+                </div>
               </div>
               {own.length ? null : <p className="pk-muted pk-small">{t('pk.voorraad.suppliers.noProducts')}</p>}
               {own.length ? (

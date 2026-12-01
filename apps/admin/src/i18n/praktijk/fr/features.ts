@@ -101,7 +101,7 @@ export const features: Record<keyof typeof source, string> = {
 
   'pk.f.f.intake': 'Formulaire d’accueil à la clinique, sur la tablette ou l’ordinateur, par épisode',
   'pk.f.f.verify': 'Le client confirme sa date de naissance, trois questions sont obligatoires et les réponses vont dans l’anamnèse',
-  'pk.f.f.health': 'Déclaration de santé',
+  'pk.f.f.health': 'Bilan santé avant chaque soin : sur la tablette, avec l’équipe ou sur papier, avec des points d’attention selon le soin',
   'pk.f.f.mrsa': 'Questionnaire MRSA',
   'pk.f.f.consent': 'Consentement éclairé avec signature électronique',
   'pk.f.f.dth': 'Formulaires DTH : accès direct, sans orientation',

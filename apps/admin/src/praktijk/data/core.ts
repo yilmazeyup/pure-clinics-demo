@@ -17,10 +17,12 @@ import type { MessageKey } from '../../i18n';
 import { clinicDay, ROOMS, type Appt } from '../../data/clinics';
 import { COURSE_PLAN } from '../../data/courses';
 import { between, CLIENT_FIRST, CLIENT_INITIALS, pick, rng, type Rng } from '../../data/random';
+import { claimCodeNow, uuid4 } from './codes';
 
 // The practice world of Pure Praktijk. Treatments, prices, locations, hours and the team come from @pure-clinics/shared;
 // everything about clients (names, birthdates, BSNs, policies, addresses) is invented. BSNs are 9999x test numbers that
-// pass the eleven-test, AGB codes start with 99 and phone numbers with 06 0000, so none of them can be real.
+// pass the eleven-test and phone numbers start with 06 0000, so none of them can be real. The AGB codes of the practice
+// and of Loubna are Pure's own, from the public Vektis AGB register; the clinic keeps them (and the others') in Huidly.
 
 /* ---------- Team ---------- */
 
@@ -34,8 +36,10 @@ export type Staff = {
   locationId: LocationId;
   /** Three letters, as on the agenda and in reports. */
   code: string;
-  /** A made-up AGB code (99…), so it can never be a real practitioner's. */
+  /** Her AGB code from the Vektis register (eight digits); empty until the clinic enters it in Team & rechten. */
   agb: string;
+  /** Her name as it goes on an insurer's invoice: initial and surname ("L. El Kandoussi"); empty when not known. */
+  invoiceName: string;
   email: string;
   /** Working days, as Date#getDay() values. */
   days: number[];
@@ -44,26 +48,27 @@ export type Staff = {
   photo: boolean;
 };
 
-const fromSpecialist = (s: Specialist, agb: string): Staff => ({
+const fromSpecialist = (s: Specialist, codes: { agb: string; invoiceName: string }): Staff => ({
   id: s.id,
   name: s.name,
   role: s.role,
   locationId: s.locationId,
   code: s.name.slice(0, 3).toUpperCase(),
-  agb,
+  ...codes,
   email: `${s.id}@pureclinics.nl`,
   days: s.days,
   categories: s.categories,
   photo: s.id !== 'loubna',
 });
 
-const AGB: Record<SpecialistId, string> = {
-  loubna: '99-104417',
-  margot: '99-104422',
-  maud: '99-104438',
-  hawin: '99-104445',
-  nadila: '99-104451',
-  sam: '99-104466',
+/** What the public AGB register shows of Pure's team; the others' codes still have to come from the clinic. */
+const AGB: Record<SpecialistId, { agb: string; invoiceName: string }> = {
+  loubna: { agb: '90119055', invoiceName: 'L. El Kandoussi' },
+  margot: { agb: '', invoiceName: '' },
+  maud: { agb: '', invoiceName: '' },
+  hawin: { agb: '', invoiceName: '' },
+  nadila: { agb: '', invoiceName: '' },
+  sam: { agb: '', invoiceName: '' },
 };
 
 /** Pure's own team, plus Husna at the front desk in Nijmegen. */
@@ -76,6 +81,7 @@ export const STAFF: Staff[] = [
     locationId: 'nijmegen',
     code: 'HUS',
     agb: '',
+    invoiceName: '',
     email: 'husna@pureclinics.nl',
     days: [1, 2, 3, 4, 5],
     categories: [],
@@ -93,15 +99,22 @@ export const portrait = (id: StaffId) => `${import.meta.env.BASE_URL}team/${id}.
 
 /* ---------- Locations and agendas ---------- */
 
+/**
+ * Pure's own name and practice AGB code (public Vektis register; on Pure's invoices); the KvK number and IBAN are
+ * placeholders to be replaced in Instellingen before the first real invoice.
+ */
 export const PRACTICE = {
   name: 'Pure Clinics',
-  agb: '99-012345',
+  agb: '90062464',
   kvk: '00000000',
   iban: 'NL00 TEST 0123 4567 89',
 };
 
-/** Every location has its own AGB code (made up); Blanche Beauty Studio is a room inside Nijmegen. */
-export const LOCATION_AGB: Record<LocationId, string> = { nijmegen: '99-012346', uden: '99-012347' };
+/**
+ * A location's own AGB code, when it has one: most practices declare under the practice code (Vektis). Pure's locations
+ * have none of their own in the register, so both are empty; Blanche Beauty Studio is a room inside Nijmegen.
+ */
+export const LOCATION_AGB: Record<LocationId, string> = { nijmegen: '', uden: '' };
 
 export type Agenda = { id: SpecialistId; locationId: LocationId; index: number; staff: Staff; beauty: boolean };
 
@@ -115,16 +128,20 @@ export const cityOf = (id: LocationId) => LOCATIONS.find((l) => l.id === id)?.ci
 /* ---------- Insurers ---------- */
 
 export type InsurerId = 'zk' | 'cz' | 'vgz' | 'menzis' | 'dsw' | 'onvz';
-export type Insurer = { id: InsurerId; name: string; uzovi: string; contracted: boolean };
+/** `legal` is the name in the Vektis UZOVI register, as it goes on a zorgnota after the UZOVI number. */
+export type Insurer = { id: InsurerId; name: string; uzovi: string; legal: string; contracted: boolean };
 
-/** Dutch health insurers with their UZOVI codes; "contracted" decides between a Vecozo claim and a restitutienota. */
+/**
+ * Dutch health insurers with their UZOVI numbers and names from the Vektis UZOVI register (downloaded 1 December 2026);
+ * ONVZ's 3343 ends on 1 January 2027. "contracted" decides between a Vecozo claim and a restitutienota.
+ */
 export const INSURERS: Insurer[] = [
-  { id: 'zk', name: 'Zilveren Kruis', uzovi: '3311', contracted: true },
-  { id: 'cz', name: 'CZ', uzovi: '9664', contracted: true },
-  { id: 'vgz', name: 'VGZ', uzovi: '7095', contracted: true },
-  { id: 'menzis', name: 'Menzis', uzovi: '3332', contracted: true },
-  { id: 'dsw', name: 'DSW', uzovi: '7119', contracted: false },
-  { id: 'onvz', name: 'ONVZ', uzovi: '3343', contracted: false },
+  { id: 'zk', name: 'Zilveren Kruis', uzovi: '3311', legal: 'Zilveren Kruis Zorgverzekeringen N.V.', contracted: true },
+  { id: 'cz', name: 'CZ', uzovi: '7119', legal: 'CZ Zorgverzekeringen N.V.', contracted: true },
+  { id: 'vgz', name: 'VGZ', uzovi: '7095', legal: 'VGZ Zorgverzekeraar N.V.', contracted: true },
+  { id: 'menzis', name: 'Menzis', uzovi: '3332', legal: 'Menzis Zorgverzekeraar N.V.', contracted: true },
+  { id: 'dsw', name: 'DSW', uzovi: '7029', legal: 'OWM DSW Zorgverzekeraar U.A.', contracted: false },
+  { id: 'onvz', name: 'ONVZ', uzovi: '3343', legal: 'ONVZ Ziektekostenverzekeraar', contracted: false },
 ];
 
 export const insurerById = (id: InsurerId) => INSURERS.find((i) => i.id === id) ?? INSURERS[0];
@@ -140,20 +157,23 @@ export type Condition = {
   treatments: TreatmentId[];
   /** Insured care under the supplementary policy: claimed through Vecozo or on a restitutienota, at 0% VAT. */
   insured: boolean;
-  /** A made-up diagnosis code for the demo. */
+  /**
+   * The usual DCSPH diagnosis (Vektis list 005): 1199 "aangezicht overige huidaandoeningen" for the face; empty where
+   * it depends on the place on the body. Each episode keeps its own.
+   */
   diagnosis: string;
 };
 
 export const CONDITIONS: Condition[] = [
-  { id: 'acne', label: 'pk.cond.acne', treatments: ['acne', 'deepclean', 'peel', 'ipl'], insured: true, diagnosis: '1101' },
-  { id: 'couperose', label: 'pk.cond.couperose', treatments: ['couperose', 'legveins', 'ipl'], insured: true, diagnosis: '1204' },
-  { id: 'hirsutism', label: 'pk.cond.hirsutism', treatments: ['laser', 'epilation'], insured: true, diagnosis: '1310' },
-  { id: 'pigment', label: 'pk.cond.pigment', treatments: ['pigment', 'ipl', 'tca'], insured: false, diagnosis: '1402' },
-  { id: 'scars', label: 'pk.cond.scars', treatments: ['skinpen', 'sylfirm', 'tixel', 'pdrn'], insured: false, diagnosis: '1505' },
-  { id: 'tattoo', label: 'pk.cond.tattoo', treatments: ['tattoo'], insured: false, diagnosis: '1607' },
-  { id: 'aging', label: 'pk.cond.aging', treatments: ['tixel', 'skinbooster', 'exosomes', 'prx', 'facial', 'eyes'], insured: false, diagnosis: '1703' },
-  { id: 'hairloss', label: 'pk.cond.hairloss', treatments: ['xlhair'], insured: false, diagnosis: '1808' },
-  { id: 'camouflage', label: 'pk.cond.camouflage', treatments: ['camouflage'], insured: true, diagnosis: '1906' },
+  { id: 'acne', label: 'pk.cond.acne', treatments: ['acne', 'deepclean', 'peel', 'ipl'], insured: true, diagnosis: '1199' },
+  { id: 'couperose', label: 'pk.cond.couperose', treatments: ['couperose', 'legveins', 'ipl'], insured: true, diagnosis: '1199' },
+  { id: 'hirsutism', label: 'pk.cond.hirsutism', treatments: ['laser', 'epilation'], insured: true, diagnosis: '1199' },
+  { id: 'pigment', label: 'pk.cond.pigment', treatments: ['pigment', 'ipl', 'tca'], insured: false, diagnosis: '' },
+  { id: 'scars', label: 'pk.cond.scars', treatments: ['skinpen', 'sylfirm', 'tixel', 'pdrn'], insured: false, diagnosis: '' },
+  { id: 'tattoo', label: 'pk.cond.tattoo', treatments: ['tattoo'], insured: false, diagnosis: '' },
+  { id: 'aging', label: 'pk.cond.aging', treatments: ['tixel', 'skinbooster', 'exosomes', 'prx', 'facial', 'eyes'], insured: false, diagnosis: '' },
+  { id: 'hairloss', label: 'pk.cond.hairloss', treatments: ['xlhair'], insured: false, diagnosis: '' },
+  { id: 'camouflage', label: 'pk.cond.camouflage', treatments: ['camouflage'], insured: true, diagnosis: '' },
   { id: 'beauty', label: 'pk.cond.beauty', treatments: ['brows', 'nails'], insured: false, diagnosis: '' },
 ];
 
@@ -164,8 +184,12 @@ export function conditionOf(treatment: TreatmentId): Condition {
   return CONDITIONS.find((c) => c.treatments[0] === treatment) ?? CONDITIONS.find((c) => c.treatments.includes(treatment)) ?? CONDITIONS[6];
 }
 
-/** Master data per treatment that the shared catalogue does not have: abbreviation, VAT, ledger account and insurer codes. */
-export type TreatmentCodes = { abbr: string; vat: 0 | 21; ledger: string; prestatie: string; aanspraak: string; intake: boolean };
+/**
+ * Master data per treatment that the shared catalogue does not have: abbreviation, VAT, ledger account, and the
+ * insurer's code as the clinic keeps it (Instellingen › Codes voor de verzekeraar, data/codes.ts): prestatiecodelijst,
+ * prestatiecode, its official description and the aanspraakcode; all empty when the treatment has no code.
+ */
+export type TreatmentCodes = { abbr: string; vat: 0 | 21; ledger: string; list: string; prestatie: string; text: string; aanspraak: string; intake: boolean };
 
 const ABBR: Record<TreatmentId, string> = {
   consult: 'INT',
@@ -196,15 +220,21 @@ const ABBR: Record<TreatmentId, string> = {
   nails: 'NAG',
 };
 
-/** Insured treatments carry a prestatiecode and aanspraakcode (demo values) and 0% VAT; the rest 21%. */
+/**
+ * Medical treatments (pureclinics.nl/tarieven marks them) and the intake are exempt from VAT; the rest 21%. The insurer's
+ * code is the one stored at Huidly ("settings.claimCodes"), or the unchecked suggestion; empty when there is none.
+ */
 export function codesOf(t: Treatment): TreatmentCodes {
   const insured = Boolean(t.insurable);
+  const code = claimCodeNow(t.id);
   return {
     abbr: ABBR[t.id],
     vat: insured || t.id === 'consult' ? 0 : 21,
     ledger: t.category === 'beauty' ? '8030' : insured ? '8010' : '8020',
-    prestatie: insured ? `${1000 + (ABBR[t.id].charCodeAt(0) % 9) * 10 + (ABBR[t.id].charCodeAt(1) % 10)}` : '',
-    aanspraak: insured ? '001' : '',
+    list: code?.list ?? '',
+    prestatie: code?.code ?? '',
+    text: code?.text ?? '',
+    aanspraak: code?.aanspraak ?? '',
     intake: t.id === 'consult',
   };
 }
@@ -282,6 +312,11 @@ export type PracticeClient = {
   /** Allergies the file warns about, as words in the language files (pk.dossier.allergy.<id>). */
   allergies: ('latex' | 'lidocaine' | 'plaster' | 'nuts')[];
   episodes: Episode[];
+  /**
+   * What her supplementary policy pays for huidtherapie per calendar year, as she tells it (sessions and/or euros);
+   * absent or null when unknown. Typed in on her card; Huidly has no link with the insurers to look it up.
+   */
+  cover?: { sessions: number | null; euros: number | null } | null;
 };
 
 /** Full surnames behind the initials the agenda shows ("Emma B." is Emma Bakker or Emma Brouwer). */
@@ -449,13 +484,15 @@ export function clientFor(short: string, locationId: LocationId = 'nijmegen', to
     const done = closed ? total : between(r, 0, Math.max(0, total - 1));
     const start = addDays(since, i * between(r, 30, 200));
     const insured = condition.insured && r() < 0.7;
+    // The roll that once made a "ZT-…" number still happens, so everything drawn after it stays the same.
+    const ztSeed = between(r, 1000, 99999);
     episodes.push({
       id: `${short}-${condition.id}`,
       condition: condition.id,
       treatment,
       practitioner: usual.categories.includes(treatmentById(treatment).category) ? usual.id : (SPECIALISTS.find((s) => s.locationId === locationId && s.categories.includes(treatmentById(treatment).category))?.id ?? usual.id),
       billing: insured ? 'insurer' : 'client',
-      zt: `ZT-${start.getFullYear()}-${String(between(r, 1000, 99999)).padStart(5, '0')}`,
+      zt: uuid4(rng(`zt-${short}-${condition.id}-${ztSeed}`)),
       start,
       price: r() < 0.15 ? treatmentById(treatment).priceFrom - 5 : null,
       minutes: r() < 0.15 ? treatmentById(treatment).minutes + 15 : null,

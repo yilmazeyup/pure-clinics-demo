@@ -101,7 +101,7 @@ export const features: Record<keyof typeof source, string> = {
 
   'pk.f.f.intake': 'Cuestionario previo en la clínica, en la tableta o el ordenador, por episodio',
   'pk.f.f.verify': 'El cliente confirma su fecha de nacimiento, tres preguntas son obligatorias y las respuestas pasan a la anamnesis',
-  'pk.f.f.health': 'Declaración de salud',
+  'pk.f.f.health': 'Control de salud antes de cada tratamiento: en la tableta, con el equipo o en papel, con puntos de atención según el tratamiento',
   'pk.f.f.mrsa': 'Cuestionario MRSA',
   'pk.f.f.consent': 'Consentimiento informado con firma digital',
   'pk.f.f.dth': 'Formularios DTH: acceso directo, sin derivación',

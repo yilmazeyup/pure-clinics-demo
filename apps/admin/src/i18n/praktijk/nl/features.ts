@@ -101,7 +101,7 @@ export const features = {
 
   'pk.f.f.intake': 'Intakeformulier in de kliniek, op de tablet of computer, per episode',
   'pk.f.f.verify': 'De cliënt bevestigt de geboortedatum, drie vragen zijn verplicht en de antwoorden gaan naar de anamnese',
-  'pk.f.f.health': 'Gezondheidsverklaring',
+  'pk.f.f.health': 'Gezondheidscheck vóór elke behandeling: op de tablet, met het team of op papier, met aandachtspunten per behandeling',
   'pk.f.f.mrsa': 'MRSA-vragenlijst',
   'pk.f.f.consent': 'Informed consent met digitale handtekening',
   'pk.f.f.dth': 'DTH-formulieren: direct toegankelijk, zonder verwijzing',

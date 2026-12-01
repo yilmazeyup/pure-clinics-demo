@@ -161,4 +161,18 @@ export const clienten = {
   'pk.clienten.dup.done': 'Samengevoegd tot één kaart: {name}.',
   'pk.clienten.dup.online': 'online geboekt op {date}',
   'pk.clienten.dup.blank': '(leeg)',
+
+  'pk.clienten.loyalty.points': '{points} punten · nog {left} tot {pct}% korting',
+  'pk.clienten.loyalty.has': 'Vaste klant · {pct}% korting sinds {date}',
+  'pk.clienten.loyalty.hasShort': 'Vaste klant · {pct}% korting',
+  'pk.clienten.loyalty.hasPoints': '{points} punten gespaard',
+  'pk.clienten.loyalty.how': 'Elke € 1 die ze zelf betaalt = {n} punten. Vanaf {threshold} punten krijgt ze voor altijd {pct}% korting op behandelingen en producten.',
+  'pk.clienten.loyalty.correct': 'Beginsaldo / correctie',
+  'pk.clienten.loyalty.correctTitle': 'Punten corrigeren',
+  'pk.clienten.loyalty.correctHelp': 'Bijvoorbeeld de punten uit SkinAdmin, van voor Huidly. Een getal met een min ervoor haalt punten weg.',
+  'pk.clienten.loyalty.pointsField': 'Punten',
+  'pk.clienten.loyalty.reason': 'Reden',
+  'pk.clienten.loyalty.reasonHint': 'Bijv. saldo uit SkinAdmin',
+  'pk.clienten.loyalty.save': 'Punten opslaan',
+  'pk.clienten.loyalty.saved': 'De punten zijn aangepast.',
 };

@@ -7,6 +7,7 @@ import { usePraktijk } from '../../context';
 import { addWorkdays, nextOrderNumber, orderAdvice, requestMail, type OrderAdvice, type StockOrder, type Supplier, type SupplierId } from '../../data/stock';
 import { PkIcon } from '../../icons';
 import { Card, Chip, Empty, Field, Modal, TableWrap } from '../../kit';
+import { Alerts } from './Alerts';
 import { SidePanel } from './Panel';
 import { cityOf, useProductName, useStock } from './common';
 
@@ -17,7 +18,8 @@ const lineKey = (l: { product: ProductId; locationId: LocationId }) => `${l.prod
 /**
  * The request list: what drops below its minimum comes on by itself, and anything can be put on it by hand. Per
  * supplier a request e-mail is drafted from it, which Huidly mails once someone looked at it and clicked Versturen
- * (functions/purchase.js); nothing goes by itself. Then the orders on their way, and receiving a delivery.
+ * (functions/purchase.js), or by itself for a supplier whose automatic ordering an admin switched on (Leveranciers;
+ * functions/stockwatch.js). Then the alerts when stock runs low, the orders on their way, and receiving a delivery.
  */
 export function Orders() {
   const { t, dayMonth, num } = useI18n();
@@ -197,6 +199,8 @@ export function Orders() {
         ))}
       </Card>
 
+      <Alerts />
+
       <Card eyebrow={t('pk.voorraad.onway.eyebrow')} title={t('pk.voorraad.onway.title')}>
         {open.length ? (
           <TableWrap label={t('pk.voorraad.onway.title')}>
@@ -220,7 +224,7 @@ export function Orders() {
                         <span className="pk-mono">{o.number}</span>
                         {o.mail ? (
                           <small className="pk-muted pk-st-block">
-                            <PkIcon name="mail" size={12} /> {t('pk.voorraad.mail.byMail')}
+                            <PkIcon name="mail" size={12} /> {t(o.auto ? 'pk.voorraad.mail.auto' : 'pk.voorraad.mail.byMail')}
                           </small>
                         ) : null}
                       </td>

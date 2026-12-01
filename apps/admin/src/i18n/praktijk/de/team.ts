@@ -31,8 +31,6 @@ export const team: Record<keyof typeof source, string> = {
   'pk.team.field.code': 'Kürzel (drei Buchstaben)',
   'pk.team.field.role': 'Rolle',
   'pk.team.field.location': 'Standort',
-  'pk.team.field.agb': 'AGB-Code',
-  'pk.team.field.agbHint': 'Nur nötig für alle, die abrechnen.',
   'pk.team.field.email': 'E-Mail-Adresse für die Anmeldung',
   'pk.team.field.profile': 'Berechtigungsprofil',
   'pk.team.addAction': 'Hinzufügen und einladen',

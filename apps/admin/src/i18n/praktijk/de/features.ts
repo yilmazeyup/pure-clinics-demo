@@ -101,7 +101,7 @@ export const features: Record<keyof typeof source, string> = {
 
   'pk.f.f.intake': 'Aufnahmeformular in der Praxis, auf Tablet oder Computer, pro Episode',
   'pk.f.f.verify': 'Die Kund:in bestätigt das Geburtsdatum, drei Fragen sind Pflicht und die Antworten landen in der Anamnese',
-  'pk.f.f.health': 'Gesundheitserklärung',
+  'pk.f.f.health': 'Gesundheitscheck vor jeder Behandlung: am Tablet, mit dem Team oder auf Papier, mit Hinweisen je Behandlung',
   'pk.f.f.mrsa': 'MRSA-Fragebogen',
   'pk.f.f.consent': 'Einwilligung nach Aufklärung mit digitaler Unterschrift',
   'pk.f.f.dth': 'DTH-Formulare: Direktzugang, ohne Überweisung',

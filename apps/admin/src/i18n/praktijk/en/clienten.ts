@@ -161,4 +161,18 @@ export const clienten: Record<keyof typeof source, string> = {
   'pk.clienten.dup.done': 'Merged into one card: {name}.',
   'pk.clienten.dup.online': 'booked online on {date}',
   'pk.clienten.dup.blank': '(empty)',
+
+  'pk.clienten.loyalty.points': '{points} points · {left} to go to {pct}% off',
+  'pk.clienten.loyalty.has': 'Loyal client · {pct}% off since {date}',
+  'pk.clienten.loyalty.hasShort': 'Loyal client · {pct}% off',
+  'pk.clienten.loyalty.hasPoints': '{points} points saved',
+  'pk.clienten.loyalty.how': 'Every € 1 she pays herself = {n} points. From {threshold} points she gets {pct}% off treatments and products, for good.',
+  'pk.clienten.loyalty.correct': 'Starting balance / correction',
+  'pk.clienten.loyalty.correctTitle': 'Correct points',
+  'pk.clienten.loyalty.correctHelp': 'For example the points from SkinAdmin, from before Huidly. A number with a minus in front takes points away.',
+  'pk.clienten.loyalty.pointsField': 'Points',
+  'pk.clienten.loyalty.reason': 'Reason',
+  'pk.clienten.loyalty.reasonHint': 'E.g. balance from SkinAdmin',
+  'pk.clienten.loyalty.save': 'Save points',
+  'pk.clienten.loyalty.saved': 'The points have been changed.',
 };

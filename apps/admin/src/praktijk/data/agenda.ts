@@ -12,6 +12,7 @@ import {
 import type { Appt } from '../../data/clinics';
 import { between, pick, rng } from '../../data/random';
 import type { MessageKey } from '../../i18n';
+import { claimCodeNow } from './codes';
 import {
   AGENDAS,
   agendaDay,
@@ -224,9 +225,9 @@ export function blocksOn(day: Date, rules: BlockRule[]): BlockItem[] {
 
 export type ApptStatus = 'unconfirmed' | 'client' | 'insurer' | 'invoiced' | 'future';
 
-/** Whether the client's episode for this treatment is billed to the insurer. */
+/** Whether the client's episode for this treatment is billed to the insurer: only a treatment with an insurer's code can be. */
 export function insurerPays(a: AgAppt, today: Date): boolean {
-  if (!a.treatment.insurable) return false;
+  if (!claimCodeNow(a.treatment.id)) return false;
   const client = clientFor(a.client, a.clinic, today);
   const episode =
     client.episodes.find((e) => e.treatment === a.treatment.id) ?? client.episodes.find((e) => conditionById(e.condition).treatments.includes(a.treatment.id));

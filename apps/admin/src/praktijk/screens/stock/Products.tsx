@@ -6,11 +6,16 @@ import { usePraktijk } from '../../context';
 import type { ProductInfo } from '../../data/stock';
 import { PkIcon } from '../../icons';
 import { Card, TableWrap, useMoney } from '../../kit';
+import { CommitInput } from '../dossier/util';
 import { useProductName, useStock } from './common';
+import { Select } from '../../pickers';
 
 const VATS: ProductInfo['vat'][] = [0, 9, 21];
 
-/** The product list: prices and VAT, edited in bulk; a product only goes once nothing of it is left in stock. */
+/**
+ * The product list: prices and VAT, edited in bulk; the barcode the till scans, per product (the maker's EAN from the
+ * box can go here, typed or with a hand scanner); a product only goes once nothing of it is left in stock.
+ */
 export function Products() {
   const { t } = useI18n();
   const { demo } = usePraktijk();
@@ -20,8 +25,26 @@ export function Products() {
   const [picked, setPicked] = useState<ProductId[]>([]);
   const [vat, setVat] = useState<ProductInfo['vat']>(21);
   const [change, setChange] = useState(3);
+  // A refused barcode puts the old one back in its field.
+  const [refused, setRefused] = useState(0);
 
   const total = (id: ProductId) => LOCATIONS.reduce((s, l) => s + stock[l.id][id], 0);
+  /** A barcode is 8 to 14 digits; anything else keeps the code it had. Two products never share one. */
+  const setBarcode = (id: ProductId, value: string) => {
+    const code = value.replace(/\D/g, '');
+    if (code.length < 8 || code.length > 14) {
+      setRefused((n) => n + 1);
+      demo(t('pk.voorraad.products.barcodeBad'));
+      return;
+    }
+    const other = products.find((p) => p.id !== id && info[p.id].barcode === code);
+    if (other) {
+      setRefused((n) => n + 1);
+      demo(t('pk.voorraad.products.barcodeTaken', { product: name(other.id) }));
+      return;
+    }
+    setInfo((i) => ({ ...i, [id]: { ...i[id], barcode: code } }));
+  };
   const all = products.length > 0 && picked.length === products.length;
   const toggle = (id: ProductId) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
@@ -43,13 +66,13 @@ export function Products() {
       <div className="pk-st-bulk">
         <strong className="pk-small">{t('pk.voorraad.products.selected', { n: picked.length })}</strong>
         <span className="pk-st-bulk-group">
-          <select className="pk-input" aria-label={t('pk.voorraad.products.setVat')} value={vat} onChange={(e) => setVat(Number(e.target.value) as ProductInfo['vat'])}>
+          <Select className="pk-input" aria-label={t('pk.voorraad.products.setVat')} value={vat} onChange={(e) => setVat(Number(e.target.value) as ProductInfo['vat'])}>
             {VATS.map((v) => (
               <option key={v} value={v}>
                 {t('pk.common.vat')} {v}%
               </option>
             ))}
-          </select>
+          </Select>
           <button className="btn btn-ghost btn-small" onClick={() => apply((d) => ({ ...d, vat }))}>
             {t('pk.voorraad.products.setVat')}
           </button>
@@ -108,7 +131,16 @@ export function Products() {
                   </td>
                   <td className="pk-cell-main">{name(p.id)}</td>
                   <td className="nowrap pk-cell-inline">{t(`pk.voorraad.cat.${p.category}`)}</td>
-                  <td className="pk-mono pk-cell-inline">{d.barcode}</td>
+                  <td className="pk-cell-inline">
+                    <CommitInput
+                      key={refused}
+                      className="pk-input pk-mono pk-st-barcode"
+                      inputMode="numeric"
+                      aria-label={`${t('pk.voorraad.products.barcode')} · ${name(p.id)}`}
+                      value={d.barcode}
+                      onCommit={(value) => setBarcode(p.id, value)}
+                    />
+                  </td>
                   <td className="end nowrap pk-cell-side">{money(d.price)}</td>
                   <td className="end pk-num pk-cell-half" data-label={t('pk.common.vat')}>
                     {d.vat}%

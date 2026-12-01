@@ -1,7 +1,6 @@
 import type { planner as source } from '../nl/planner';
 
 export const planner: Record<keyof typeof source, string> = {
-  'pk.planner.title': 'Planner & resources',
   'pk.planner.tabs': 'Parts of the planner',
   'pk.planner.tab.plan': 'Planner',
   'pk.planner.tab.equipment': 'Equipment',
@@ -53,7 +52,6 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.strict.title': 'Only book when *everything is free*',
   'pk.planner.strict.help':
     'With a strict diary the planner only offers moments when both the practitioner and the device are free. Without strict mode you also see moments when the device is already in use, with a warning.',
-  'pk.planner.strict.on': 'Strict',
   'pk.planner.strict.changed': '{room} is now {state}.',
   'pk.planner.strict.stateOn': 'strict',
   'pk.planner.strict.stateOff': 'not strict',
@@ -124,4 +122,10 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.occ.notScheduled': 'not scheduled',
   'pk.planner.occ.closed': 'location closed',
   'pk.planner.occ.total': 'Whole team: {pct}',
+  'pk.planner.av.part': 'Whole days or hours',
+  'pk.planner.av.part.days': 'Whole days',
+  'pk.planner.av.part.hours': 'A number of hours',
+  'pk.planner.av.start': 'From',
+  'pk.planner.av.end': 'Until',
+  'pk.planner.av.endHint': 'The end has to come after the start.',
 };

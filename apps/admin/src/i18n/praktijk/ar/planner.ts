@@ -1,7 +1,6 @@
 import type { planner as source } from '../nl/planner';
 
 export const planner: Record<keyof typeof source, string> = {
-  'pk.planner.title': 'المخطِّط والموارد',
   'pk.planner.tabs': 'أقسام المخطِّط',
   'pk.planner.tab.plan': 'المخطِّط',
   'pk.planner.tab.equipment': 'الأجهزة',
@@ -53,7 +52,6 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.strict.title': 'احجز فقط حين *يكون كل شيء متاحًا*',
   'pk.planner.strict.help':
     'في الجدول الصارم لا يعرض المخطِّط إلا الأوقات التي تكون فيها الأخصائية المعالِجة والجهاز كلاهما متاحين. ومن دون الوضع الصارم ترى أيضًا أوقاتًا يكون فيها الجهاز مشغولًا، مع تحذير.',
-  'pk.planner.strict.on': 'صارم',
   'pk.planner.strict.changed': '{room} الآن {state}.',
   'pk.planner.strict.stateOn': 'صارم',
   'pk.planner.strict.stateOff': 'غير صارم',
@@ -124,4 +122,10 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.occ.notScheduled': 'غير مُجدول',
   'pk.planner.occ.closed': 'الفرع مغلق',
   'pk.planner.occ.total': 'الفريق كله: {pct}',
+  'pk.planner.av.part': 'أيام كاملة أم ساعات',
+  'pk.planner.av.part.days': 'أيام كاملة',
+  'pk.planner.av.part.hours': 'بضع ساعات',
+  'pk.planner.av.start': 'من',
+  'pk.planner.av.end': 'إلى',
+  'pk.planner.av.endHint': 'يجب أن تكون النهاية بعد البداية.',
 };

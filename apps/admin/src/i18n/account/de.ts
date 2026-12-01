@@ -55,6 +55,10 @@ export const de: Record<keyof typeof nl, string> = {
   'acc.follow.help.own': 'Deine eigenen Kundinnen in einer Reihe, wer zu spät ist, steht oben.',
   'acc.follow.help.desk': 'Kundinnen in {city}, die eine nächste Sitzung planen müssen. Ruf sie an oder schick eine Erinnerung.',
   'acc.follow.empty': 'Gerade braucht niemand einen neuen Termin.',
+  'acc.follow.noFile': 'Diese Kundin steht nicht mehr im Kundenregister.',
+  'acc.follow.noConsent': 'Diese Kundin möchte keine Erinnerungen per E-Mail.',
+  'acc.follow.noAddress': 'Auf der Karte dieser Kundin steht keine echte E-Mail-Adresse.',
+  'acc.follow.sending': 'Wird gesendet…',
   'acc.limits': 'Du siehst nur, was zu deiner Rolle gehört. Umsatz, Webshop, Klinik und Kampagnen sind für die Verwaltung.',
 
   'acc.me.next.eyebrow': 'Dein nächster Termin',

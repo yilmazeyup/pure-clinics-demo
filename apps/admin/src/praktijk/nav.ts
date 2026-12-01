@@ -14,6 +14,7 @@ export const SCREENS = [
   { id: 'berichten', icon: 'mail' },
   { id: 'rapportages', icon: 'chart' },
   { id: 'team', icon: 'user' },
+  { id: 'klok', icon: 'clock' },
   { id: 'instellingen', icon: 'cog' },
   { id: 'functies', icon: 'check' },
 ] as const satisfies readonly { id: string; icon: PkIconName }[];

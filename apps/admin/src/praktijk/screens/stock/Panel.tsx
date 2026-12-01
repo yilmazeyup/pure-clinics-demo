@@ -2,15 +2,16 @@ import { LOCATIONS, productById, type LocationId, type ProductId } from '@pure-c
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useI18n, type MessageKey } from '../../../i18n';
+import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
 import { soldIn } from '../../data/stock';
 import { PkIcon, type PkIconName } from '../../icons';
 import { Chip, Seg, useMoney } from '../../kit';
-import { cityOf, LevelChip, levelOf, RunOutChip, Stars, useDaysLeft, useProductName, useStock, useStockUi } from './common';
+import { cityOf, LevelChip, levelOf, RunOutChip, useDaysLeft, useProductName, useStock, useStockUi } from './common';
+import { Select } from '../../pickers';
 
 // The screen's own side panel, in the look of the module's detail panel (details.css): a product with its stock per
-// clinic, what it sold, when it runs out, its supplier and its reviews; and, from the request list, the request e-mail.
+// clinic, what it sold, when it runs out and its supplier; and, from the request list, the request e-mail.
 
 /** The sliding panel itself: backdrop, close button, Escape, focus in and back out. */
 export function SidePanel({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
@@ -95,7 +96,7 @@ export function ProductView({ id }: { id: ProductId }) {
   const name = useProductName();
   const daysLeft = useDaysLeft();
   const { ask } = useStockUi();
-  const { stock, info, setInfo, suppliers, forecast, moves, reviews, requests } = useStock();
+  const { stock, info, setInfo, suppliers, forecast, moves, requests } = useStock();
   const product = productById(id);
   const [where, setWhere] = useState<LocationId>(() => forecast.find((f) => f.product === id)?.locationId ?? 'nijmegen');
   const week = useMemo(() => soldIn(moves, today, 7, 'all')[id], [moves, today, id]);
@@ -103,8 +104,6 @@ export function ProductView({ id }: { id: ProductId }) {
   if (!product) return null;
   const d = info[id];
   const supplier = suppliers.find((s) => s.id === d.supplier);
-  const own = reviews.filter((r) => r.product === id);
-  const average = own.length ? own.reduce((s, r) => s + r.rating, 0) / own.length : 0;
   const rows = forecast.filter((f) => f.product === id);
   const asked = requests.some((r) => r.product === id && r.locationId === where);
 
@@ -117,14 +116,11 @@ export function ProductView({ id }: { id: ProductId }) {
           <p className="pk-dt-sub">
             {money(d.price)} · {t(`pk.voorraad.cat.${product.category}`)}
           </p>
-          <div className="pk-dt-chips">
-            {product.soldOut ? <Chip tone="outline">{t('pk.voorraad.status.unavailable')}</Chip> : null}
-            {own.length ? (
-              <Chip tone="neutral">
-                <Stars rating={average} label={t('pk.voorraad.rev.average', { n: average.toFixed(1) })} /> {own.length}
-              </Chip>
-            ) : null}
-          </div>
+          {product.soldOut ? (
+            <div className="pk-dt-chips">
+              <Chip tone="outline">{t('pk.voorraad.status.unavailable')}</Chip>
+            </div>
+          ) : null}
         </header>
 
         <Section title={t('pk.voorraad.panel.stock')}>
@@ -174,7 +170,7 @@ export function ProductView({ id }: { id: ProductId }) {
         <Section title={t('pk.voorraad.panel.supplier')}>
           <label className="pk-field">
             <span className="pk-field-label">{t('pk.voorraad.onway.supplier')}</span>
-            <select
+            <Select
               className="pk-input"
               value={d.supplier}
               onChange={(e) => setInfo((all) => ({ ...all, [id]: { ...all[id], supplier: e.target.value } }))}
@@ -184,37 +180,16 @@ export function ProductView({ id }: { id: ProductId }) {
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           {supplier ? (
             <Lines
               rows={[
                 { icon: 'truck', label: t('pk.voorraad.suppliers.lead'), value: supplier.leadDays },
                 { icon: 'mail', label: t('pk.voorraad.suppliers.email'), value: <span className="pk-mono">{supplier.email}</span> },
-                { icon: 'send', label: t('pk.voorraad.mode.label'), value: supplier.auto ? t('pk.voorraad.mode.auto') : t('pk.voorraad.mode.manual') },
               ]}
             />
           ) : null}
-        </Section>
-
-        <Section title={t('pk.voorraad.rev.title')} count={own.length}>
-          {own.length ? (
-            <ul className="pk-st-reviews pk-st-reviews--panel">
-              {own.slice(0, 3).map((r) => (
-                <li key={r.id}>
-                  <span className="pk-st-review-head">
-                    <Stars rating={r.rating} label={t('pk.voorraad.rev.stars', { n: r.rating })} />
-                    <strong>{r.name}</strong>
-                    <small className="pk-muted">{dayMonth(r.at, now)}</small>
-                  </span>
-                  <p>{t(`pk.voorraad.rev.t.${product.category}.${r.text}` as MessageKey)}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="pk-muted pk-small">{t('pk.voorraad.rev.none')}</p>
-          )}
-          <p className="pk-muted pk-small">{t('pk.voorraad.rev.demo')}</p>
         </Section>
       </div>
       {product.soldOut ? null : (

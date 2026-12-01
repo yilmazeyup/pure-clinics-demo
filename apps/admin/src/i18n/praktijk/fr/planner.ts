@@ -1,7 +1,6 @@
 import type { planner as source } from '../nl/planner';
 
 export const planner: Record<keyof typeof source, string> = {
-  'pk.planner.title': 'Planificateur & ressources',
   'pk.planner.tabs': 'Rubriques du planificateur',
   'pk.planner.tab.plan': 'Planificateur',
   'pk.planner.tab.equipment': 'Équipements',
@@ -53,7 +52,6 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.strict.title': 'Réserver seulement si *tout est libre*',
   'pk.planner.strict.help':
     'Avec un agenda strict, le planificateur ne propose que des créneaux où le praticien et l’appareil sont tous deux libres. Sans mode strict, tu vois aussi les créneaux où l’appareil est déjà occupé, avec un avertissement.',
-  'pk.planner.strict.on': 'Strict',
   'pk.planner.strict.changed': '{room} est maintenant {state}.',
   'pk.planner.strict.stateOn': 'strict',
   'pk.planner.strict.stateOff': 'non strict',
@@ -124,4 +122,10 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.occ.notScheduled': 'pas au planning',
   'pk.planner.occ.closed': 'site fermé',
   'pk.planner.occ.total': 'Toute l’équipe : {pct}',
+  'pk.planner.av.part': 'Journées ou heures',
+  'pk.planner.av.part.days': 'Journées entières',
+  'pk.planner.av.part.hours': 'Quelques heures',
+  'pk.planner.av.start': 'De',
+  'pk.planner.av.end': 'À',
+  'pk.planner.av.endHint': 'La fin doit venir après le début.',
 };

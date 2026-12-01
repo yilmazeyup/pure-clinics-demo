@@ -55,6 +55,10 @@ export const en: Record<keyof typeof nl, string> = {
   'acc.follow.help.own': 'Your own clients in a series, the ones who are late first.',
   'acc.follow.help.desk': 'Clients in {city} who need to book a next session. Call them or send a reminder.',
   'acc.follow.empty': 'Nobody needs a new appointment right now.',
+  'acc.follow.noFile': 'This client is no longer in the client register.',
+  'acc.follow.noConsent': 'This client does not want reminders by email.',
+  'acc.follow.noAddress': 'There is no real email address on this client’s profile.',
+  'acc.follow.sending': 'Sending…',
   'acc.limits': 'You see only what belongs to your role. Revenue, webshop, clinic and campaigns are for the admin.',
 
   'acc.me.next.eyebrow': 'Your next appointment',

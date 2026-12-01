@@ -3,10 +3,10 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react';
 
 import { useCourseStatus } from '../components/CoursesCard';
 import { Icon } from '../components/Icon';
-import { useToast } from '../components/ui';
 import { byUrgency, COURSE_PLAN, courseState, type Course, type CourseState } from '../data/courses';
 import { NO_CHANGES } from '../data/live';
-import { sendReminders, todayLive, useCourses } from '../data/reminders';
+import { todayLive, useCourses } from '../data/reminders';
+import { useRemind } from '../huidly/remind';
 import { useHuidlyDay } from '../huidly/day';
 import { Accent, useI18n } from '../i18n';
 
@@ -28,7 +28,6 @@ const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').t
 
 export function CoursesPage({ now, onBack }: { now: Date; onBack: () => void }) {
   const { t, text, dateShort, clock, num } = useI18n();
-  const toast = useToast();
   const status = useCourseStatus(now);
   // The series are Pure's own; the day comes from Huidly when the connection is there, so the page and the overview share it.
   const huidly = useHuidlyDay();
@@ -77,10 +76,9 @@ export function CoursesPage({ now, onBack }: { now: Date; onBack: () => void }) 
     [treatments, courses, stateOf],
   );
 
-  const remind = (ids: string[]) => {
-    const picked = sendReminders(courses, ids, now);
-    if (picked.length) toast(t('courses.toast', { n: picked.length }));
-  };
+  // Mailed through Huidly once connected, counted as sent only once it went (huidly/remind.ts).
+  const { remind: mailReminders, busy } = useRemind(courses, now);
+  const remind = (ids: string[]) => void mailReminders(ids);
 
   const reset = () => {
     setTreatment('');
@@ -188,7 +186,7 @@ export function CoursesPage({ now, onBack }: { now: Date; onBack: () => void }) 
 
         <div className="tp-bar">
           <span>{t('courses.count', { n: shown.length, total: courses.length })}</span>
-          <button className="btn btn-primary" disabled={!waiting.length} onClick={() => remind(waiting.map((c) => c.id))}>
+          <button className="btn btn-primary" disabled={!waiting.length || busy.length > 0} onClick={() => remind(waiting.map((c) => c.id))}>
             <Icon name="mail" size={16} />
             {waiting.length ? t('courses.remindAll', { n: waiting.length }) : t('courses.noneWaiting')}
           </button>
@@ -249,8 +247,8 @@ export function CoursesPage({ now, onBack }: { now: Date; onBack: () => void }) 
                             <Icon name="check" size={14} /> {t('courses.sent')}
                           </span>
                         ) : (
-                          <button className="btn btn-ghost btn-small" onClick={() => remind([c.id])}>
-                            {t('courses.remind')}
+                          <button className="btn btn-ghost btn-small" disabled={busy.length > 0} onClick={() => remind([c.id])}>
+                            {busy.includes(c.id) ? t('acc.follow.sending') : t('courses.remind')}
                           </button>
                         )
                       ) : null}

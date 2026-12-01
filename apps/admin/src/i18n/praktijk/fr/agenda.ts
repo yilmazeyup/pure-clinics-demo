@@ -1,7 +1,6 @@
 import type { agenda as source } from '../nl/agenda';
 
 export const agenda: Record<keyof typeof source, string> = {
-  'pk.agenda.title': 'Agenda',
   'pk.agenda.viewLabel': 'Affichage',
   'pk.agenda.view.day': 'Jour',
   'pk.agenda.view.workweek': 'Semaine de travail',
@@ -38,20 +37,17 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.busy': 'Occupé',
   'pk.agenda.closed': 'Fermé',
   'pk.agenda.off': 'Repos',
-  'pk.agenda.now': 'Maintenant',
-  'pk.agenda.closedDay': 'Fermé le {day}',
   'pk.agenda.dragHint': 'Fais glisser un rendez-vous pour le déplacer · clique sur un quart d’heure libre pour un nouveau rendez-vous',
   'pk.agenda.dragHandle': 'Déplacer {client}',
   'pk.agenda.moved': '{client} déplacé à {time}, {where}.',
   'pk.agenda.moveBlocked': 'Le rendez-vous ne tient pas à cet endroit : hors des horaires d’ouverture ou sur un autre site.',
-  'pk.agenda.emptySlot': 'Nouveau rendez-vous à {time}',
 
   'pk.agenda.legend.eyebrow': 'Légende',
   'pk.agenda.legend.title': 'Ce que disent les *icônes*',
   'pk.agenda.legend.help': 'Chaque rendez-vous porte quelques icônes fixes, pour que l’équipe voie tout de suite ce qu’il reste à faire.',
   'pk.agenda.st.unconfirmed': 'Non confirmé : à confirmer à partir d’une heure avant',
   'pk.agenda.st.client': 'Confirmé, le client paie : clique pour facturer',
-  'pk.agenda.st.insurer': 'Confirmé, l’assureur paie : déclaration via Vecozo',
+  'pk.agenda.st.insurer': 'Confirmé, l’assureur paie : la déclaration est prête dans Déclarations',
   'pk.agenda.st.invoiced': 'Facturé et clôturé',
   'pk.agenda.st.future': 'Encore dans plus d’une heure ; la confirmation est possible à partir d’une heure avant',
   'pk.agenda.st.reportEmpty': 'Compte rendu encore vide, dans la couleur du soin',
@@ -71,7 +67,6 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.reportOff': 'Le compte rendu de {client} est de nouveau marqué comme vide.',
   'pk.agenda.toggleReport': 'Compte rendu rempli ou vide',
   'pk.agenda.openFile': 'Dossier de {client}',
-  'pk.agenda.toInvoice': 'Facturer {client}',
 
   'pk.agenda.confirmTitle': 'Confirmer le rendez-vous',
   'pk.agenda.confirmHelp': 'Tout est correct ? Une fois confirmé, le rendez-vous peut être facturé, au client ou à l’assureur.',
@@ -91,20 +86,13 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.book.noteHint': 'Visible seulement sur ce rendez-vous, pas dans le dossier.',
   'pk.agenda.book.saveMail': 'Enregistrer et envoyer par e-mail',
   'pk.agenda.book.saved': 'Rendez-vous pris pour {client} le {day} à {time}.',
-  'pk.agenda.book.mailed': 'Rendez-vous pris ; la confirmation part à {email}.',
   'pk.agenda.book.pickClient': 'Choisis d’abord un client.',
   'pk.agenda.book.noFree': 'À cette heure-là, personne n’est disponible pour ce soin.',
-  'pk.agenda.book.chosen': 'Choisi',
 
-  'pk.agenda.detail.title': 'Rendez-vous',
   'pk.agenda.detail.when': 'Quand',
-  'pk.agenda.detail.where': 'Où',
-  'pk.agenda.detail.how': 'Réservé',
   'pk.agenda.detail.online': 'En ligne, par le client',
-  'pk.agenda.detail.inClinic': 'À la clinique',
   'pk.agenda.detail.invoice': 'Facturer',
   'pk.agenda.detail.mail': 'Envoyer la confirmation',
-  'pk.agenda.detail.mailed': 'Confirmation envoyée à {email}.',
   'pk.agenda.detail.deleted': 'Rendez-vous de {client} supprimé.',
   'pk.agenda.detail.noteSaved': 'Note enregistrée.',
 

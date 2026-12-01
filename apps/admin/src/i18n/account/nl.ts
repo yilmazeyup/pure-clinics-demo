@@ -54,6 +54,10 @@ export const nl = {
   'acc.follow.help.own': 'Je eigen cliënten in een reeks, wie te laat is bovenaan.',
   'acc.follow.help.desk': 'Cliënten in {city} die een volgende sessie moeten plannen. Bel ze of stuur een herinnering.',
   'acc.follow.empty': 'Niemand hoeft nu een nieuwe afspraak.',
+  'acc.follow.noFile': 'Deze cliënt staat niet meer in het cliëntenregister.',
+  'acc.follow.noConsent': 'Deze cliënt wil geen herinneringen per e-mail.',
+  'acc.follow.noAddress': 'Op de kaart van deze cliënt staat geen echt e-mailadres.',
+  'acc.follow.sending': 'Versturen…',
   'acc.limits': 'Je ziet alleen wat bij je rol hoort. Omzet, webshop, kliniek en campagnes zijn voor de beheerder.',
 
   'acc.me.next.eyebrow': 'Je volgende afspraak',

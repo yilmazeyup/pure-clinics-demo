@@ -5,14 +5,14 @@ import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
 import type { Supplier } from '../../data/stock';
 import { PkIcon } from '../../icons';
-import { Card, Chip, Field, Kv, Modal, TableWrap, Toggle, isolate, useMoney } from '../../kit';
+import { Card, Field, Kv, Modal, TableWrap, isolate, useMoney } from '../../kit';
 import { useProductName, useStock } from './common';
 
-const BLANK: Supplier = { id: '', name: '', contact: '', email: '', phone: '', leadDays: 3, auto: false };
+const BLANK: Supplier = { id: '', name: '', contact: '', email: '', phone: '', leadDays: 3 };
 
 /**
  * Suppliers with their products: purchase price and the minimum per location, edited in place. A new supplier can be
- * added; per supplier the request e-mail goes by itself or waits for a look and a click.
+ * added. A request e-mail to a supplier goes only from the request list, after a look and a click.
  */
 export function Suppliers() {
   const { t, pct } = useI18n();
@@ -21,7 +21,6 @@ export function Suppliers() {
   const name = useProductName();
   const { suppliers, setSuppliers, info, setInfo, products } = useStock();
   const [editing, setEditing] = useState<Supplier | null>(null);
-  const setAuto = (id: string, auto: boolean) => setSuppliers((list) => list.map((s) => (s.id === id ? { ...s, auto } : s)));
 
   const setPurchase = (id: ProductId, value: number) => setInfo((i) => ({ ...i, [id]: { ...i[id], purchase: Math.max(0, value) } }));
   const setMin = (id: ProductId, l: LocationId, value: number) =>
@@ -46,16 +45,7 @@ export function Suppliers() {
           return (
             <section key={s.id} className="pk-st-supplier">
               <div className="pk-row pk-row--between">
-                <span className="pk-row">
-                  <h3 className="pk-subtitle pk-st-inline">{s.name}</h3>
-                  {s.auto ? (
-                    <Chip tone="good" icon="send">
-                      {t('pk.voorraad.mode.auto')}
-                    </Chip>
-                  ) : (
-                    <Chip tone="neutral">{t('pk.voorraad.mode.manual')}</Chip>
-                  )}
-                </span>
+                <h3 className="pk-subtitle pk-st-inline">{s.name}</h3>
                 <button className="btn btn-ghost btn-small" onClick={() => setEditing(s)}>
                   <PkIcon name="edit" size={14} />
                   {t('pk.common.edit')}
@@ -70,9 +60,6 @@ export function Suppliers() {
                     [t('pk.voorraad.suppliers.lead'), s.leadDays],
                   ]}
                 />
-                <div className="pk-st-mode">
-                  <Toggle checked={s.auto} onChange={(on) => setAuto(s.id, on)} label={t('pk.voorraad.mode.toggle')} hint={t('pk.voorraad.mode.toggleHint')} />
-                </div>
               </div>
               {own.length ? null : <p className="pk-muted pk-small">{t('pk.voorraad.suppliers.noProducts')}</p>}
               {own.length ? (
@@ -149,7 +136,7 @@ export function Suppliers() {
               demo(t('pk.voorraad.suppliers.added', { name: next.name }));
             }
             setEditing(null);
-            if (next.id) demo(t('pk.common.demoSaved'));
+            if (next.id) demo(t('pk.common.saved'));
           }}
         />
       ) : null}
@@ -197,7 +184,6 @@ function EditSupplier({ supplier, onClose, onSave }: { supplier: Supplier; onClo
           />
         </Field>
       </div>
-      <Toggle checked={form.auto} onChange={(auto) => setForm({ ...form, auto })} label={t('pk.voorraad.mode.toggle')} hint={t('pk.voorraad.mode.toggleHint')} />
       {supplier.id ? null : <p className="pk-muted pk-small">{t('pk.voorraad.suppliers.addHint')}</p>}
     </Modal>
   );

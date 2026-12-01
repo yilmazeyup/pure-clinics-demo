@@ -10,11 +10,12 @@ import { CoursesCard } from '../components/CoursesCard';
 import { Insights, LiveFeed, type Insight } from '../components/panels';
 import { SalesView } from '../components/SalesView';
 import { ShopView } from '../components/ShopView';
-import { KpiTile, MiniBars, Sparkline, Squares, useToast, type FeedItem } from '../components/ui';
+import { KpiTile, MiniBars, Sparkline, Squares, type FeedItem } from '../components/ui';
 import { isOpen, occupancy, phaseOf, revenueOf, ROOMS, works, type Appt } from '../data/clinics';
 import { courseState, type Course } from '../data/courses';
 import { diaryAt, diaryOn, happenedBy, NO_CHANGES, ordersOn, paidBy, revenueAt, weekFrame, weekSales, type DayChanges, type LiveEvent } from '../data/live';
-import { sendReminders, todayLive, useCourses, useReminderBatches, type ReminderBatch } from '../data/reminders';
+import { todayLive, useCourses, useReminderBatches, type ReminderBatch } from '../data/reminders';
+import { useRemind } from '../huidly/remind';
 import { orderTotal, ordersUntil, type Order } from '../data/shop';
 import { useI18n, type Line } from '../i18n';
 
@@ -153,7 +154,6 @@ export function Overview(props: Props) {
 /** The one overview of Pure Clinics: both clinics, the treatment series, the webshop and the week, all following the clock. */
 function OverviewDay({ now, playing, onCourses, onAgenda, changes, stock }: Props & { changes: DayChanges; stock: LiveStock[] }) {
   const { t, eur, num, pct, locale, weekdayLong } = useI18n();
-  const toast = useToast();
   const dayKey = dateKey(now);
   // The day's stream is fixed; the clock decides how much of it has happened. It is worked out once a day and shared
   // with the full page of treatment plans, like the reminders sent from either page.
@@ -181,11 +181,9 @@ function OverviewDay({ now, playing, onCourses, onAgenda, changes, stock }: Prop
     [happened, actions, now],
   );
 
-  /** Reminders for clients who are due for their next session; in the demo nothing is really sent. */
-  const remind = (ids: string[]) => {
-    const picked = sendReminders(courses, ids, now);
-    if (picked.length) toast(t('courses.toast', { n: picked.length }));
-  };
+  /** Reminders for clients who are due for their next session: mailed through Huidly once connected (huidly/remind.ts). */
+  const { remind: mailReminders } = useRemind(courses, now);
+  const remind = (ids: string[]) => void mailReminders(ids);
 
   // Revenue so far: treatments paid at the desk and webshop orders, against the same weekday at this time of day.
   const paid = isClinicDay ? revenueOf(paidBy(appts, now)) : 0;

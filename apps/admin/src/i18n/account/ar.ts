@@ -55,6 +55,10 @@ export const ar: Record<keyof typeof nl, string> = {
   'acc.follow.help.own': 'عميلاتك في برنامج علاج، والمتأخرات أولًا.',
   'acc.follow.help.desk': 'عميلات في {city} يحتجن إلى حجز الجلسة التالية. اتصلي بهن أو أرسلي تذكيرًا.',
   'acc.follow.empty': 'لا أحد يحتاج إلى موعد جديد الآن.',
+  'acc.follow.noFile': 'لم تعد هذه العميلة في سجل العملاء.',
+  'acc.follow.noConsent': 'لا ترغب هذه العميلة في تذكيرات بالبريد الإلكتروني.',
+  'acc.follow.noAddress': 'لا يوجد بريد إلكتروني حقيقي في بطاقة هذه العميلة.',
+  'acc.follow.sending': 'جارٍ الإرسال…',
   'acc.limits': 'ترى فقط ما يخص دورك. الإيرادات والمتجر والعيادة والحملات للإدارة.',
 
   'acc.me.next.eyebrow': 'موعدك القادم',

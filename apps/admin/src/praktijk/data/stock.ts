@@ -1,18 +1,20 @@
 import { addDays, LOCATIONS, PRODUCTS, productById, startOfDay, type LocationId, type ProductId } from '@pure-clinics/shared';
 
-import { between, personName, pick, rng } from '../../data/random';
+import { between, pick, rng } from '../../data/random';
+import { PRODUCT_EAN } from './billing';
 import type { StaffId } from './core';
 import { seedStock, type StockLevels } from './shared';
 
 // Stock of the products Pure sells at the desk and in the webshop. There is one stock per clinic: a webshop order goes
 // out of the stock of the clinic nearest to the customer, so webshop sales are counted in. The levels themselves are
 // shared state (useShared('stock', seedStock)); this file adds what only the stock screen needs: suppliers, purchase
-// prices and minimums, the movements that led to today's levels, orders, what is sold, when a product will run out, and
-// customer reviews. Supplier names, contacts and reviews are invented.
+// prices and minimums, the movements that led to today's levels, orders, what is sold and when a product will run out.
+// Supplier names and contacts are invented.
 
 /** The four seeded suppliers have a word as id; one added in the demo gets its own. */
 export type SupplierId = string;
 
+/** A supplier. Request e-mails go only when someone clicks Versturen: nothing sends them by itself. */
 export type Supplier = {
   id: SupplierId;
   name: string;
@@ -21,15 +23,13 @@ export type Supplier = {
   phone: string;
   /** Working days between ordering and delivery. */
   leadDays: number;
-  /** Sends the request e-mail by itself once something drops below its minimum; otherwise it waits for approval. */
-  auto: boolean;
 };
 
 export const SEED_SUPPLIERS: Supplier[] = [
-  { id: 'huidhuis', name: 'Huidhuis Distributie', contact: 'Ingrid Vermeer', email: 'bestellen@huidhuis.example', phone: '088 000 1201', leadDays: 2, auto: true },
-  { id: 'atelier', name: 'Atelier Cosmetica Oost', contact: 'Bram Lindeman', email: 'orders@atelier-oost.example', phone: '088 000 1202', leadDays: 3, auto: false },
-  { id: 'haarlijn', name: 'Haarlijn Groothandel', contact: 'Sanne Kortekaas', email: 'info@haarlijn.example', phone: '088 000 1203', leadDays: 4, auto: false },
-  { id: 'verpakking', name: 'Verpakkingshuis Gelderland', contact: 'Joost Ravensberg', email: 'sets@verpakkingshuis.example', phone: '088 000 1204', leadDays: 5, auto: false },
+  { id: 'huidhuis', name: 'Huidhuis Distributie', contact: 'Ingrid Vermeer', email: 'bestellen@huidhuis.example', phone: '088 000 1201', leadDays: 2 },
+  { id: 'atelier', name: 'Atelier Cosmetica Oost', contact: 'Bram Lindeman', email: 'orders@atelier-oost.example', phone: '088 000 1202', leadDays: 3 },
+  { id: 'haarlijn', name: 'Haarlijn Groothandel', contact: 'Sanne Kortekaas', email: 'info@haarlijn.example', phone: '088 000 1203', leadDays: 4 },
+  { id: 'verpakking', name: 'Verpakkingshuis Gelderland', contact: 'Joost Ravensberg', email: 'sets@verpakkingshuis.example', phone: '088 000 1204', leadDays: 5 },
 ];
 
 export type ProductInfo = {
@@ -40,7 +40,10 @@ export type ProductInfo = {
   /** Below this the product goes on the order list. */
   min: Record<LocationId, number>;
   supplier: SupplierId;
-  /** An in-store EAN-13 (prefix 20), so the barcode scanner has something to read. */
+  /**
+   * The code the till scans: at first the till's own in-store EAN-13 (prefix 20, printed on the till's tiles); the
+   * maker's EAN from the box can be entered instead in the product list.
+   */
   barcode: string;
   deleted: boolean;
 };
@@ -58,23 +61,21 @@ const SUPPLIER_OF: Record<ProductId, SupplierId> = {
   'laser-aftercare-set': 'verpakking',
 };
 
-/** EAN-13 with its check digit. */
-function ean(base12: string): string {
-  const sum = base12.split('').reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0);
-  return base12 + ((10 - (sum % 10)) % 10);
-}
-
 export function seedProductInfo(): Record<ProductId, ProductInfo> {
   const r = rng('pk-stock-info');
   const out = {} as Record<ProductId, ProductInfo>;
-  PRODUCTS.forEach((p, i) => {
+  PRODUCTS.forEach((p) => {
+    const purchase = Math.round(p.price * (0.46 + r() * 0.1) * 100) / 100;
+    const min = { nijmegen: between(r, 4, 8), uden: between(r, 2, 5) };
+    // This draw once made a random barcode; it stays, so the seeded prices and minimums stay as they were.
+    between(r, 100000, 999999);
     out[p.id] = {
       price: p.price,
-      purchase: Math.round(p.price * (0.46 + r() * 0.1) * 100) / 100,
+      purchase,
       vat: 21,
-      min: { nijmegen: between(r, 4, 8), uden: between(r, 2, 5) },
+      min,
       supplier: SUPPLIER_OF[p.id],
-      barcode: ean(`20${String(4100 + i * 37).padStart(4, '0')}${String(between(r, 100000, 999999))}`),
+      barcode: PRODUCT_EAN[p.id],
       deleted: false,
     };
   });
@@ -190,8 +191,8 @@ export type StockOrder = {
   placed: Date;
   expected: Date;
   receivedAt: Date | null;
-  /** Sent as a request e-mail from the request list; `auto` when it went by itself. */
-  mail?: { to: string; subject: string; auto: boolean };
+  /** Sent as a request e-mail from the request list. */
+  mail?: { to: string; subject: string };
 };
 
 /** Working days after a date: Sunday and Saturday do not count for a delivery. */
@@ -415,45 +416,6 @@ export function requestMail(supplier: Supplier, lines: { product: ProductId; loc
     'Team Pure Clinics',
   ].join('\n');
   return { to: supplier.email, subject: `Bestelling Pure Clinics · ${lines.reduce((n, l) => n + l.qty, 0)} stuks`, body };
-}
-
-/* ---------- Reviews ---------- */
-
-export type Review = {
-  id: string;
-  product: ProductId;
-  /** "Emma B.": first name and initial only. */
-  name: string;
-  rating: 3 | 4 | 5;
-  /** The text: `pk.voorraad.rev.t.<category>.<n>`; n 1–4 for four and five stars, 5 for three. */
-  text: number;
-  at: Date;
-  /** Bought in the webshop or at the desk. */
-  channel: SaleChannel;
-};
-
-/** Three to seven fictional reviews per product from the last few months, the same on every load. */
-export function seedReviews(today: Date): Review[] {
-  const r = rng('pk-reviews');
-  const out: Review[] = [];
-  for (const p of PRODUCTS) {
-    const n = p.soldOut ? 3 : between(r, 3, 7);
-    for (let i = 0; i < n; i++) {
-      const roll = r();
-      const rating: Review['rating'] = roll < 0.62 ? 5 : roll < 0.9 ? 4 : 3;
-      out.push({
-        id: `rev-${p.id}-${i}`,
-        product: p.id,
-        name: personName(r),
-        rating,
-        // The hairspray only gets the lines that fit a spray (fuller hair, together with the treatment).
-        text: rating === 3 ? 5 : p.id === 'xlhair-spray' ? pick(r, [2, 4]) : between(r, 1, 4),
-        at: addDays(startOfDay(today), -between(r, 1, 120)),
-        channel: r() < 0.7 ? 'webshop' : 'desk',
-      });
-    }
-  }
-  return out.sort((a, b) => b.at.getTime() - a.at.getTime());
 }
 
 /**

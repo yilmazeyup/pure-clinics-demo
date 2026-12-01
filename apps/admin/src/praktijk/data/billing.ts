@@ -23,6 +23,7 @@ import {
   type PracticeClient,
   type StaffId,
 } from './core';
+import type { BusinessDetails } from './business';
 import { seedGiftCards, type GiftCard } from './shared';
 
 // Invoices, payments, insurer claims and the cash drawer of Pure Praktijk. Facturen & kassa and Declaraties share them
@@ -79,6 +80,13 @@ export type Invoice = {
   onAccount?: boolean;
 };
 
+/**
+ * A till sale to someone who is not a client of the register: no client file, no address, paid at once. It carries
+ * this name (in Dutch, like the invoice itself) and an empty `short` and `clientId`.
+ */
+export const WALK_IN = 'Losse verkoop';
+export const isWalkIn = (inv: Pick<Invoice, 'short'>) => !inv.short;
+
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Subtotal, discount, total, VAT per rate (prices include VAT), paid and still open. */
@@ -94,6 +102,31 @@ export function totals(inv: Invoice) {
   const paid = round2(inv.payments.reduce((s, p) => s + p.amount, 0));
   const open = inv.status === 'open' ? round2(total - paid) : 0;
   return { gross, discount, total, vat21: round2(vat[21]), net: round2(total - vat[21]), paid, open };
+}
+
+/**
+ * The payment reminder for an open invoice, as it goes to the client: in Dutch (clients have no language of their own
+ * yet), with the amount still open, where to pay and the business's name. Huidly sends it (functions/clientmail.js).
+ */
+export function paymentReminder(inv: Invoice, first: string, business: Pick<BusinessDetails, 'name' | 'iban'>): { subject: string; body: string } {
+  const euro = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n);
+  const day = (d: Date) => `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+  const name = (business.name ?? '').trim();
+  const iban = (business.iban ?? '').replace(/\s+/g, '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ');
+  const body = [
+    `Beste ${first},`,
+    '',
+    `Volgens onze administratie staat factuur ${inv.number ?? ''} van ${day(inv.date)} nog open: ${euro(totals(inv).open)}.`,
+    iban
+      ? `Wil je dit bedrag overmaken naar ${iban}${name ? ` ten name van ${name}` : ''}, onder vermelding van het factuurnummer?`
+      : 'Wil je dit bedrag betalen onder vermelding van het factuurnummer?',
+    '',
+    'Heb je al betaald? Dan mag je deze mail vergeten.',
+    '',
+    'Met vriendelijke groet,',
+    ...(name ? [name] : []),
+  ].join('\n');
+  return { subject: `Herinnering: factuur ${inv.number ?? ''}${name ? ` van ${name}` : ''}`, body };
 }
 
 export type VatReturn = {
@@ -201,9 +234,15 @@ export function lineFor(ref: LineRef, qty = 1): InvoiceLine {
   }
 }
 
-/** Finds a product or package by its barcode. */
-export function byBarcode(code: string): LineRef | null {
+/**
+ * What a scanned or typed code is: a product by the barcode in the product list (Voorraad › Productlijst, where the
+ * maker's EAN can be entered), a product or laser package by the till's own in-store code, or nothing.
+ */
+export function byBarcode(code: string, catalog?: Partial<Record<ProductId, { barcode: string; deleted?: boolean }>>): LineRef | null {
   const clean = code.replace(/\D/g, '');
+  if (!clean) return null;
+  const listed = catalog ? (Object.keys(catalog) as ProductId[]).find((id) => !catalog[id]?.deleted && catalog[id]?.barcode.replace(/\D/g, '') === clean) : undefined;
+  if (listed) return { type: 'product', id: listed };
   const product = (Object.keys(PRODUCT_EAN) as ProductId[]).find((id) => PRODUCT_EAN[id] === clean);
   if (product) return { type: 'product', id: product };
   const zone = Object.keys(PACKAGE_EAN).find((z) => PACKAGE_EAN[z] === clean);
@@ -214,9 +253,8 @@ export function byBarcode(code: string): LineRef | null {
 
 export type ClaimStatus = 'ready' | 'sent' | 'approved' | 'partial' | 'rejected' | 'credited' | 'resubmitted';
 
-/** Return codes as they come back from the insurer (demo codes in the style of Vecozo's retour information). */
+/** The return codes of the built-in example claims (demo codes in the style of Vecozo's retour information). */
 export type ReasonCode = '8016' | '8264' | '8462' | '8091' | '8521' | '8530';
-export const REASONS: ReasonCode[] = ['8016', '8264', '8462', '8091', '8521', '8530'];
 
 export type Claim = {
   id: string;
@@ -245,9 +283,15 @@ export type Claim = {
   amount: number;
   approved: number | null;
   status: ClaimStatus;
+  /** Only on the built-in example claims; a real answer carries the insurer's own words in `note`. */
   reason: ReasonCode | null;
+  /** The insurer's reason for a part paid or a rejection, as the clinic typed it from the answer. */
+  note?: string;
   batch: string | null;
+  /** The day the clinic handed the claim in (Huidly has no Vecozo link yet, so the clinic does it itself). */
   sentAt: Date | null;
+  /** The day the clinic entered the insurer's answer. */
+  answeredAt?: Date | null;
   creditOf: string | null;
   resubmitOf: string | null;
   /** What happened to the part an insurer did not pay: billed to the client as a restnota, or written off. */
@@ -255,7 +299,10 @@ export type Claim = {
   restCredited: boolean;
 };
 
-/** The insurer's answer: start date after the service date is always rejected; otherwise mostly approved. */
+/**
+ * An answer for the built-in example claims only (the demo accounts): a start date after the service date is always
+ * rejected, otherwise mostly approved. Real answers are entered by the clinic from what the insurer sent.
+ */
 export function outcome(c: Claim): Pick<Claim, 'status' | 'approved' | 'reason'> {
   if (c.side === 'credit') return { status: 'approved', approved: c.amount, reason: null };
   if (c.start.getTime() > startOfDay(c.date).getTime() + 86_399_000) return { status: 'rejected', approved: 0, reason: '8016' };

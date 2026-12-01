@@ -762,15 +762,14 @@ select.pk-input {
   color: var(--good);
 }
 
-/* ---------- Dialog ---------- */
+/* ---------- Dialog: every dialog is a panel that slides in from the right (from the left in Arabic) ---------- */
 
 .pk-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 18px;
+  z-index: 80;
+  display: flex;
+  justify-content: flex-end;
   background: rgba(63, 49, 40, 0.32);
   backdrop-filter: blur(3px);
   animation: fade-in 0.2s;
@@ -779,19 +778,106 @@ select.pk-input {
 .pk-modal {
   display: flex;
   flex-direction: column;
-  width: min(560px, 100%);
-  max-height: calc(100vh - 36px);
-  max-height: calc(100dvh - 36px);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--line);
+  width: min(560px, 100vw);
+  height: 100vh;
+  height: 100dvh;
+  border-inline-start: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: 0 30px 80px rgba(63, 49, 40, 0.28);
+  box-shadow: -24px 0 60px rgba(63, 49, 40, 0.18);
   outline: none;
-  animation: rise 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: slide-in-end 0.32s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 .pk-modal--wide {
-  width: min(880px, 100%);
+  width: min(880px, 100vw);
+}
+
+@keyframes slide-in-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+[dir='rtl'] .pk-modal {
+  animation-name: slide-in-start;
+}
+
+@keyframes slide-in-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---------- The client's file: a large panel from the right, over the screen it was opened from ---------- */
+
+.pk-file-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+}
+
+.pk-file-layer.is-open {
+  pointer-events: auto;
+}
+
+.pk-file-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(63, 49, 40, 0.32);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.pk-file-layer.is-open .pk-file-backdrop {
+  opacity: 1;
+}
+
+.pk-file {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 80vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-inline-start: 1px solid var(--line);
+  box-shadow: -24px 0 60px rgba(63, 49, 40, 0.18);
+  transform: translateX(104%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.75, 0.2, 1);
+  outline: none;
+}
+
+[dir='rtl'] .pk-file {
+  transform: translateX(-104%);
+}
+
+.pk-file-layer.is-open .pk-file {
+  transform: none;
+}
+
+.pk-file-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pk-file-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+}
+
+@media (max-width: 900px) {
+  .pk-file {
+    width: 100vw;
+  }
 }
 
 .pk-modal-head {
@@ -900,9 +986,8 @@ select.pk-input {
     padding: 16px;
   }
 
-  .pk-modal-backdrop {
-    padding: 10px;
-    align-items: end;
+  .pk-modal {
+    width: 100vw;
   }
 }
 
@@ -916,4 +1001,168 @@ select.pk-input {
 .pk-bad svg,
 .pk-good svg {
   vertical-align: -2px;
+}
+
+/* The search panel: one box, results grouped by kind. */
+.pk-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.pk-search-box .pk-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.pk-search .pk-modal-head {
+  align-items: center;
+}
+.pk-search .pk-list li {
+  padding: 0;
+}
+.pk-search-group {
+  margin-bottom: 18px;
+}
+.pk-search-hit {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pk-search-hit:hover,
+.pk-search-hit:focus-visible {
+  background: var(--surface-2, rgba(0, 0, 0, 0.04));
+}
+
+/* ---------- Pickers: a choice, a date or a time opens a panel from the right (praktijk/pickers.tsx) ---------- */
+
+.pk-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  text-align: start;
+  cursor: pointer;
+}
+.pk-pick-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-pick-search {
+  margin-bottom: 12px;
+}
+.pk-pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.pk-pick-group {
+  display: block;
+  margin: 12px 6px 4px;
+}
+.pk-pick-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+label.pk-pick-option {
+  justify-content: flex-start;
+}
+.pk-pick-option:hover,
+.pk-pick-option:focus-visible {
+  background: rgba(0, 0, 0, 0.04);
+}
+.pk-pick-option.is-on {
+  background: var(--good-bg);
+  font-weight: 600;
+}
+.pk-cal {
+  display: grid;
+  gap: 10px;
+}
+.pk-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.pk-cal-dow {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pk-cal-day {
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pk-cal-day:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.pk-cal-day.is-out {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.pk-cal-day.is-today {
+  border-color: var(--line);
+}
+.pk-cal-day.is-on {
+  background: var(--accent, #2e4b3c);
+  color: #fff;
+}
+.pk-cal-day:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.pk-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.pk-time {
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pk-time.is-on {
+  background: var(--accent, #2e4b3c);
+  color: #fff;
 }

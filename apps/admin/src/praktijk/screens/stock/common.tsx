@@ -9,12 +9,10 @@ import {
   seedMoves,
   seedOrders,
   seedProductInfo,
-  seedReviews,
   stockAt,
   type Forecast,
   type Move,
   type ProductInfo,
-  type Review,
   type RunOut,
   type StockOrder,
   type StockRequest,
@@ -38,7 +36,6 @@ export function useStock() {
   const [booked, setBooked] = useShared<Move[]>('stockMoves', () => []);
   const [seeded] = useShared<Move[]>('stockMovesSeed', () => seedMoves(today));
   const [requests, setRequests] = useShared<StockRequest[]>('stockRequests', () => []);
-  const [reviews] = useShared<Review[]>('stockReviews', () => seedReviews(today));
   const moves = useMemo(() => [...booked, ...seeded], [booked, seeded]);
   const forecast = useMemo(() => forecastAll({ moves, today, stock, info, suppliers, orders }), [moves, today, stock, info, suppliers, orders]);
 
@@ -84,7 +81,6 @@ export function useStock() {
     requests,
     setRequests,
     request,
-    reviews,
     forecast,
   };
 }
@@ -108,19 +104,6 @@ export function RunOutChip({ bucket }: { bucket: RunOut }) {
 export function useDaysLeft() {
   const { t } = useI18n();
   return useCallback((f: Forecast) => (f.daysLeft === null ? '–' : f.daysLeft < 1 ? t('pk.voorraad.run.today') : t('pk.voorraad.run.days', { n: Math.floor(f.daysLeft) })), [t]);
-}
-
-/** Five stars as text, the given number filled. */
-export function Stars({ rating, label }: { rating: number; label?: string }) {
-  const full = Math.round(rating);
-  return (
-    <span className="pk-st-stars" role="img" aria-label={label ?? String(rating)}>
-      <span aria-hidden="true">{'★'.repeat(full)}</span>
-      <span aria-hidden="true" className="pk-st-stars-off">
-        {'★'.repeat(5 - full)}
-      </span>
-    </span>
-  );
 }
 
 /** "ZO Skin Health Gentle Cleanser", or a set's own name in the reader's language. */

@@ -22,18 +22,18 @@ import { Levels } from "./stock/Levels";
 import { Orders } from "./stock/Orders";
 import { ProductView, SidePanel } from "./stock/Panel";
 import { Products } from "./stock/Products";
-import { Reviews } from "./stock/Reviews";
 import { Shelf } from "./stock/Shelf";
 import { Suppliers } from "./stock/Suppliers";
+// Pure only: the webshop part above the stock (the real orders of Pure's own site and app, through Huidly).
 import { Webshop } from "./stock/Webshop";
 import "./responsive.css";
 import "./Stock.css";
 import { useTabInView } from "./useTabInView";
 
 type Tab =
-  "stock" | "forecast" | "order" | "suppliers" | "reviews" | "products";
+  "stock" | "forecast" | "order" | "suppliers" | "products";
 
-/** The screen has two parts: the webshop (orders, online sales, what the site and app show) and the stock behind it. */
+/** Pure only: the screen has two parts, the webshop (its real orders and what the site and app show) and the stock. */
 type Part = "webshop" | "stock";
 
 /** Where each feature of this screen lives, so a jump from the feature overview opens the right tab. */
@@ -45,15 +45,17 @@ const TAB_OF: Record<string, Tab> = {
   "n.suppliers": "suppliers",
   "more.forecast": "forecast",
   "more.sales": "forecast",
-  "more.reviews": "reviews",
   "m.list": "products",
 };
 
 /**
- * Webshop & voorraad. First the webshop on Pure's own site and app as Huidly has it: its real orders and the stock it
- * sells from. Then Voorraad & inkoop: one stock per clinic, the very same as in Kliniek (kept at Huidly, see
- * data/sharedStore.ts). On top the shelf in 3D; below it the stock, what sold and when it runs out, the request list with
- * its e-mails, the suppliers, the reviews and the product list.
+ * Pure's admin shows this screen as Webshop & voorraad: first the webshop of Pure's own site and app as Huidly has it
+ * (stock/Webshop.tsx), then Huidly's Voorraad as it is in Kliniek, the very same stock (kept at Huidly, see
+ * data/sharedStore.ts). The part switch and the webshop are the only differences from Huidly's file.
+ *
+ * Voorraad: one stock per clinic, with what the clinic's own webshop sold counted in (an order goes out of the nearest
+ * clinic's stock; the webshop itself is run from the clinic's own site, not from Huidly). On top the shelf in 3D; below
+ * it the stock, what sold and when it runs out, the request list with its e-mails, the suppliers and the product list.
  */
 export function StockScreen() {
   const { t } = useI18n();
@@ -62,8 +64,8 @@ export function StockScreen() {
   const name = useProductName();
   const { stock, info, orders, products, forecast, request, requests } =
     useStock();
-  const [part, setPart] = useState<Part>("webshop");
   const [tab, setTab] = useState<Tab>("stock");
+  const [part, setPart] = useState<Part>("webshop");
   const [product, setProduct] = useState<ProductId | null>(null);
   useTabInView(tab);
 
@@ -110,16 +112,8 @@ export function StockScreen() {
             value={part}
             onChange={setPart}
             options={[
-              {
-                value: "webshop",
-                label: t("pk.voorraad.part.web"),
-                icon: "inbox",
-              },
-              {
-                value: "stock",
-                label: t("pk.voorraad.part.stock"),
-                icon: "box",
-              },
+              { value: "webshop", label: t("pk.voorraad.part.web"), icon: "inbox" },
+              { value: "stock", label: t("pk.voorraad.part.stock"), icon: "box" },
             ]}
           />
         </div>
@@ -127,7 +121,7 @@ export function StockScreen() {
         {part === "webshop" ? <Webshop /> : null}
 
         {part === "stock" ? (
-          <>
+        <>
             <div className="pk-st-access" data-feature="n.access">
               <PkIcon name="lock" size={17} />
               <p>{t("pk.voorraad.access")}</p>
@@ -201,11 +195,6 @@ export function StockScreen() {
                   icon: "building",
                 },
                 {
-                  value: "reviews",
-                  label: t("pk.voorraad.tab.reviews"),
-                  icon: "thumb",
-                },
-                {
                   value: "products",
                   label: t("pk.voorraad.tab.products"),
                   icon: "barcode",
@@ -221,12 +210,10 @@ export function StockScreen() {
               <Orders />
             ) : tab === "suppliers" ? (
               <Suppliers />
-            ) : tab === "reviews" ? (
-              <Reviews />
             ) : (
               <Products />
             )}
-          </>
+        </>
         ) : null}
 
         <SidePanel

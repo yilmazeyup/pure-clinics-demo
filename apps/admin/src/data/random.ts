@@ -39,6 +39,10 @@ const FIRST = [
 ];
 const LAST = ['B.', 'K.', 'M.', 'P.', 'E.', 'A.', 'V.', 'J.', 'D.', 'S.', 'H.', 'W.', 'O.', 'Y.', 'T.', 'R.', 'de V.', 'van D.', 'de J.', 'van L.'];
 
+/** The first names and surname initials clients are made of (the client register counts on them to give each its own numbers). */
+export const CLIENT_FIRST: readonly string[] = FIRST;
+export const CLIENT_INITIALS: readonly string[] = LAST;
+
 /** "Emma B." — first name and initial only, as staff screens show them. */
 export function personName(r: Rng): string {
   return `${pick(r, FIRST)} ${pick(r, LAST)}`;

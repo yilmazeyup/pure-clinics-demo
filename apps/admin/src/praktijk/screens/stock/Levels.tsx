@@ -8,6 +8,7 @@ import { staffById } from '../../data/core';
 import { PkIcon } from '../../icons';
 import { Card, Chip, Field, Modal, Seg, TableWrap, isolate, useMoney } from '../../kit';
 import { cityOf, fromIsoDay, isoDay, LevelChip, levelOf, useProductName, useStock, useStockUi } from './common';
+import { DateInput, Select } from '../../pickers';
 
 type Where = 'all' | LocationId;
 type Adjusting = { product: ProductId; locationId: LocationId; direction: 'in' | 'out' };
@@ -64,7 +65,7 @@ export function Levels() {
           </label>
           <div className="pk-st-past" data-feature="n.past">
             <Field label={t('pk.voorraad.past.label')}>
-              <input
+              <DateInput
                 type="date"
                 className="pk-input"
                 value={day}
@@ -310,13 +311,13 @@ function AdjustModal({
           />
         </div>
         <Field label={t('pk.common.location')}>
-          <select className="pk-input" value={f.locationId} onChange={(e) => set({ locationId: e.target.value as LocationId })}>
+          <Select className="pk-input" value={f.locationId} onChange={(e) => set({ locationId: e.target.value as LocationId })}>
             {LOCATIONS.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.city}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field
           label={t('pk.voorraad.adjust.qty')}
@@ -332,13 +333,13 @@ function AdjustModal({
           />
         </Field>
         <Field label={t('pk.voorraad.adjust.reason')}>
-          <select className="pk-input" value={f.reason} onChange={(e) => set({ reason: e.target.value as MoveReason })}>
+          <Select className="pk-input" value={f.reason} onChange={(e) => set({ reason: e.target.value as MoveReason })}>
             {REASONS[f.direction].map((r) => (
               <option key={r} value={r}>
                 {t(`pk.voorraad.reason.${r}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       <p className="pk-muted pk-small pk-st-note">

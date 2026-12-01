@@ -1,7 +1,6 @@
 import type { planner as source } from '../nl/planner';
 
 export const planner: Record<keyof typeof source, string> = {
-  'pk.planner.title': 'Planer & Ressourcen',
   'pk.planner.tabs': 'Bereiche des Planers',
   'pk.planner.tab.plan': 'Planer',
   'pk.planner.tab.equipment': 'Geräte',
@@ -53,7 +52,6 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.strict.title': 'Nur buchen, wenn *alles frei ist*',
   'pk.planner.strict.help':
     'Bei einem strengen Kalender zeigt der Planer nur Zeiten, in denen Behandler:in und Gerät frei sind. Ohne „streng“ siehst du auch Zeiten, in denen das Gerät schon belegt ist, mit einem Warnhinweis.',
-  'pk.planner.strict.on': 'Streng',
   'pk.planner.strict.changed': '{room} ist jetzt {state}.',
   'pk.planner.strict.stateOn': 'streng',
   'pk.planner.strict.stateOff': 'nicht streng',
@@ -124,4 +122,10 @@ export const planner: Record<keyof typeof source, string> = {
   'pk.planner.occ.notScheduled': 'nicht eingeplant',
   'pk.planner.occ.closed': 'Standort geschlossen',
   'pk.planner.occ.total': 'Ganzes Team: {pct}',
+  'pk.planner.av.part': 'Ganze Tage oder Stunden',
+  'pk.planner.av.part.days': 'Ganze Tage',
+  'pk.planner.av.part.hours': 'Einige Stunden',
+  'pk.planner.av.start': 'Von',
+  'pk.planner.av.end': 'Bis',
+  'pk.planner.av.endHint': 'Das Ende muss nach dem Beginn liegen.',
 };

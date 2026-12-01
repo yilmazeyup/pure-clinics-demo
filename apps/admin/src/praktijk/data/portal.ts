@@ -1,92 +1,81 @@
-import { addDays, SPECIALISTS, type LocationId, type SpecialistId, type TreatmentId } from '@pure-clinics/shared';
+import { SPECIALISTS, TREATMENTS, type LocationId, type SpecialistId, type TreatmentId } from '@pure-clinics/shared';
 
-import type { ConditionId } from './core';
+// Online boeken: how clients ask for an appointment on the business's own website and in its app. Those use Huidly's
+// customer API (docs/customer-api.md), which reads this very piece (api/src/lib/customer.js bookingOf): what is closed
+// here gets no free days there, and a request for it is refused.
 
-// The client portal of Pure Praktijk: what clients may book online and under which rules. Demo values; the portal
-// itself is the same booking flow as the member app, on the demo domain.
+/** The piece at Huidly that holds these settings; every team member sees the same. */
+export const PORTAL_KEY = 'portal.settings';
 
-/** The demo domain where the booking portal lives; never a real booking address. */
-export const PORTAL_URL = 'https://pureclinics.savastana.com/boeken/';
-
-export type PriceMode = 'free' | 'from' | 'text';
-
-export type IntakeOption = {
-  id: string;
-  /** A title the clinic typed itself; without one the portal shows the treatment (and condition, for an intake). */
-  title: string | null;
-  condition: ConditionId;
-  treatment: TreatmentId;
-  practitioner: SpecialistId | 'any';
-  price: PriceMode;
-  /** Own price text, e.g. "€ 35 per zone", when `price` is 'text'. */
-  priceText: string;
-  featured: boolean;
-  visible: boolean;
-};
-
-export const SEED_OPTIONS: IntakeOption[] = [
-  { id: 'intake-acne', title: null, condition: 'acne', treatment: 'consult', practitioner: 'any', price: 'free', priceText: '', featured: true, visible: true },
-  { id: 'laser', title: null, condition: 'hirsutism', treatment: 'laser', practitioner: 'any', price: 'from', priceText: '', featured: true, visible: true },
-  { id: 'intake-hirsutism', title: null, condition: 'hirsutism', treatment: 'consult', practitioner: 'any', price: 'free', priceText: '', featured: false, visible: true },
-  { id: 'couperose', title: null, condition: 'couperose', treatment: 'couperose', practitioner: 'margot', price: 'from', priceText: '', featured: false, visible: true },
-  { id: 'pigment', title: null, condition: 'pigment', treatment: 'pigment', practitioner: 'any', price: 'from', priceText: '', featured: false, visible: true },
-  { id: 'intake-scars', title: null, condition: 'scars', treatment: 'consult', practitioner: 'any', price: 'free', priceText: '', featured: false, visible: true },
-  { id: 'brows', title: null, condition: 'beauty', treatment: 'brows', practitioner: 'hawin', price: 'from', priceText: '', featured: false, visible: true },
-  { id: 'tattoo', title: null, condition: 'tattoo', treatment: 'tattoo', practitioner: 'any', price: 'from', priceText: '', featured: false, visible: false },
-];
-
-export type PortalRules = {
+export type PortalSettings = {
+  /** Online booking is on; off, the site and app offer no days at all. */
+  open: boolean;
+  /** Treatments, locations and specialists that are not offered online. */
+  closedTreatments: TreatmentId[];
+  closedLocations: LocationId[];
+  closedSpecialists: SpecialistId[];
   /** Booking window: at least this many hours ahead, at most this many weeks ahead. */
   minHours: number;
   maxWeeks: number;
-  /** Self-service deadlines before the appointment, in hours. */
-  rescheduleHours: number;
-  cancelHours: number;
-  allowReschedule: boolean;
+  /** Whether a client may cancel a confirmed appointment herself, and until how many hours before it. */
   allowCancel: boolean;
+  cancelHours: number;
+  /** The booking page on the business's own website; the links and the invitations use it ('' while unknown). */
+  bookingUrl: string;
 };
 
-export const SEED_RULES: PortalRules = { minHours: 12, maxWeeks: 12, rescheduleHours: 24, cancelHours: 24, allowReschedule: true, allowCancel: true };
+/** What holds while nobody changed anything: the same values as BOOKING_DEFAULTS in api/src/lib/customer.js. */
+export const seedPortal = (): PortalSettings => ({
+  open: true,
+  closedTreatments: [],
+  closedLocations: [],
+  closedSpecialists: [],
+  minHours: 0,
+  maxWeeks: 16,
+  allowCancel: true,
+  cancelHours: 24,
+  bookingUrl: '',
+});
 
-export type StaffSetting = { excluded: boolean; hidden: boolean };
-export type StaffOrder = 'fixed' | 'random';
+/** The stored settings with the defaults for anything missing. */
+export const portalOf = (stored: Partial<PortalSettings> | null | undefined): PortalSettings => ({ ...seedPortal(), ...(stored ?? {}) });
 
-export const SEED_STAFF: Record<SpecialistId, StaffSetting> = Object.fromEntries(
-  SPECIALISTS.map((s) => [s.id, { excluded: false, hidden: false }]),
-) as Record<SpecialistId, StaffSetting>;
+/** What the site and app offer: the customer API's catalogue leaves the beauty studio out (app/scripts/catalog-entry.ts). */
+export const ONLINE_TREATMENTS = TREATMENTS.filter((t) => t.category !== 'beauty');
+export const ONLINE_SPECIALISTS = SPECIALISTS.filter((s) => s.categories.some((c) => c !== 'beauty'));
 
-export type Brand = { primary: string; accent: string; logo: string | null; addresses: 'all' | 'selected' };
-export const SEED_BRAND: Brand = { primary: '#3F3128', accent: '#D6C2A8', logo: null, addresses: 'all' };
-
-export type Deposit = { on: boolean; mode: 'amount' | 'percent'; value: number };
-/** Pure asks no deposit (every Treatment.deposit is 0); the switch shows what Mollie makes possible. */
-export const SEED_DEPOSIT: Deposit = { on: false, mode: 'amount', value: 25 };
-
-export type PortalEmail = 'confirmNew' | 'confirmExisting' | 'cancel' | 'password';
-export const PORTAL_EMAILS: PortalEmail[] = ['confirmNew', 'confirmExisting', 'cancel', 'password'];
-
-/** A booking the sample client in the preview already has; she can move or cancel it within the rules. */
-export type PreviewBooking = { id: string; treatment: TreatmentId; specialist: SpecialistId; location: LocationId; start: Date; title?: string };
-
-/** The day at a time such as "10:30". */
-export function atTime(day: Date, time: string): Date {
-  const [h, m] = time.split(':').map(Number);
-  const d = new Date(day);
-  d.setHours(h, m, 0, 0);
-  return d;
+/** A web address someone typed, made whole ("pureclinics.nl/afspraak" → "https://pureclinics.nl/afspraak"); '' if it is none. */
+export function webAddress(value: string): string {
+  const text = value.trim();
+  if (!text) return '';
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : '';
+  } catch {
+    return '';
+  }
 }
 
-/** Two coming visits for the preview: one tomorrow morning (inside the 24-hour rule) and one next week. */
-export function seedBookings(today: Date): PreviewBooking[] {
-  let later = addDays(today, 4);
-  while (![2, 3, 5].includes(later.getDay())) later = addDays(later, 1);
-  let soon = addDays(today, 1);
-  while (soon.getDay() === 0) soon = addDays(soon, 1);
-  return [
-    { id: 'b-soon', treatment: 'laser', specialist: 'maud', location: 'nijmegen', start: atTime(soon, '10:00') },
-    { id: 'b-later', treatment: 'acne', specialist: 'loubna', location: 'nijmegen', start: atTime(later, '14:30') },
-  ];
+/** A link to the booking page with a choice made already: the sites Huidly builds read ?behandeling= and ?locatie=. */
+export function bookingLink(page: string, params: { behandeling?: string; locatie?: string } = {}): string {
+  const url = new URL(page);
+  for (const [k, v] of Object.entries(params)) if (v) url.searchParams.set(k, v);
+  return url.href;
 }
 
-/** Pure's listing in the HuidzorgZoeker.nl directory; rating and review count are demo values. */
-export const DIRECTORY = { rating: 4.8, reviews: 126, url: 'https://www.huidzorgzoeker.nl/praktijk/pure-clinics' };
+/** The invitation to book online, in Dutch (the business writes to its clients in Dutch). */
+export function inviteMail(first: string, business: string, page: string): { subject: string; body: string } {
+  return {
+    subject: `Je afspraak bij ${business} nu ook online`,
+    body: [
+      `Beste ${first || 'cliënt'},`,
+      '',
+      `Je kunt voortaan zelf online een afspraak aanvragen bij ${business}. Kies de behandeling, de locatie en een dag en dagdeel die je goed uitkomen. Wij bevestigen de precieze tijd per e-mail.`,
+      '',
+      page,
+      '',
+      'Hartelijke groet,',
+      business,
+    ].join('\n'),
+  };
+}

@@ -1,7 +1,6 @@
 import type { agenda as source } from '../nl/agenda';
 
 export const agenda: Record<keyof typeof source, string> = {
-  'pk.agenda.title': 'المواعيد',
   'pk.agenda.viewLabel': 'العرض',
   'pk.agenda.view.day': 'يوم',
   'pk.agenda.view.workweek': 'أسبوع العمل',
@@ -38,20 +37,17 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.busy': 'مشغول',
   'pk.agenda.closed': 'مغلق',
   'pk.agenda.off': 'إجازة',
-  'pk.agenda.now': 'الآن',
-  'pk.agenda.closedDay': 'مغلق يوم {day}',
   'pk.agenda.dragHint': 'اسحب موعدًا لنقله · انقر على ربع ساعة فارغ لإضافة موعد جديد',
   'pk.agenda.dragHandle': 'اسحب موعد {client}',
   'pk.agenda.moved': 'نُقل موعد {client} إلى {time}، {where}.',
   'pk.agenda.moveBlocked': 'لا يتسع الموعد هناك: خارج أوقات العمل أو في فرع آخر.',
-  'pk.agenda.emptySlot': 'موعد جديد الساعة {time}',
 
   'pk.agenda.legend.eyebrow': 'دليل الرموز',
   'pk.agenda.legend.title': 'ماذا تعني *الأيقونات*',
   'pk.agenda.legend.help': 'على كل موعد أيقونات ثابتة، ليرى الفريق فورًا ما بقي من عمل.',
   'pk.agenda.st.unconfirmed': 'غير مؤكد: يمكن تأكيده قبل الموعد بساعة',
   'pk.agenda.st.client': 'مؤكد، والعميل يدفع: انقر لإصدار الفاتورة',
-  'pk.agenda.st.insurer': 'مؤكد، وشركة التأمين تدفع: مطالبة عبر Vecozo',
+  'pk.agenda.st.insurer': 'مؤكَّد، شركة التأمين تدفع: المطالبة جاهزة في المطالبات',
   'pk.agenda.st.invoiced': 'صدرت فاتورته وأُغلق',
   'pk.agenda.st.future': 'ما زال بعد أكثر من ساعة؛ يمكن التأكيد قبل الموعد بساعة',
   'pk.agenda.st.reportEmpty': 'تقرير الجلسة فارغ بعد، بلون العلاج',
@@ -71,7 +67,6 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.reportOff': 'تقرير جلسة {client} صار فارغًا من جديد.',
   'pk.agenda.toggleReport': 'تقرير الجلسة مكتمل أو فارغ',
   'pk.agenda.openFile': 'ملف {client}',
-  'pk.agenda.toInvoice': 'أصدر فاتورة {client}',
 
   'pk.agenda.confirmTitle': 'تأكيد الموعد',
   'pk.agenda.confirmHelp': 'هل كل شيء صحيح؟ بعد التأكيد يمكن إصدار فاتورة الموعد للعميل أو لشركة التأمين.',
@@ -91,20 +86,13 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.book.noteHint': 'تظهر في هذا الموعد فقط، لا في الملف.',
   'pk.agenda.book.saveMail': 'حفظ وإرسال بالبريد',
   'pk.agenda.book.saved': 'حُجز موعد لـ {client} يوم {day} الساعة {time}.',
-  'pk.agenda.book.mailed': 'حُجز الموعد؛ ويُرسَل التأكيد إلى {email}.',
   'pk.agenda.book.pickClient': 'اختر عميلًا أولًا.',
   'pk.agenda.book.noFree': 'لا أحد ممن يقدّمون هذا العلاج متاح في هذا الوقت.',
-  'pk.agenda.book.chosen': 'تم الاختيار',
 
-  'pk.agenda.detail.title': 'الموعد',
   'pk.agenda.detail.when': 'متى',
-  'pk.agenda.detail.where': 'أين',
-  'pk.agenda.detail.how': 'طريقة الحجز',
   'pk.agenda.detail.online': 'عبر الإنترنت، من العميل',
-  'pk.agenda.detail.inClinic': 'في العيادة',
   'pk.agenda.detail.invoice': 'إصدار الفاتورة',
   'pk.agenda.detail.mail': 'إرسال التأكيد بالبريد',
-  'pk.agenda.detail.mailed': 'أُرسل التأكيد إلى {email}.',
   'pk.agenda.detail.deleted': 'حُذف موعد {client}.',
   'pk.agenda.detail.noteSaved': 'حُفظت الملاحظة.',
 

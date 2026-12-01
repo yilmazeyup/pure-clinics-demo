@@ -1,7 +1,6 @@
 import type { agenda as source } from '../nl/agenda';
 
 export const agenda: Record<keyof typeof source, string> = {
-  'pk.agenda.title': 'Diary',
   'pk.agenda.viewLabel': 'View',
   'pk.agenda.view.day': 'Day',
   'pk.agenda.view.workweek': 'Working week',
@@ -38,20 +37,17 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.busy': 'Busy',
   'pk.agenda.closed': 'Closed',
   'pk.agenda.off': 'Off',
-  'pk.agenda.now': 'Now',
-  'pk.agenda.closedDay': 'Closed on {day}',
   'pk.agenda.dragHint': 'Drag an appointment to move it · click an empty quarter-hour for a new appointment',
   'pk.agenda.dragHandle': 'Drag {client}',
   'pk.agenda.moved': '{client} moved to {time}, {where}.',
   'pk.agenda.moveBlocked': 'The appointment does not fit there: outside opening hours or at another location.',
-  'pk.agenda.emptySlot': 'New appointment at {time}',
 
   'pk.agenda.legend.eyebrow': 'Key',
   'pk.agenda.legend.title': 'What the *icons* mean',
   'pk.agenda.legend.help': 'Every appointment carries a few fixed icons, so the team sees at a glance what still needs doing.',
   'pk.agenda.st.unconfirmed': 'Unconfirmed: can be confirmed from one hour before',
   'pk.agenda.st.client': 'Confirmed, the client pays: click to invoice',
-  'pk.agenda.st.insurer': 'Confirmed, the insurer pays: claim via Vecozo',
+  'pk.agenda.st.insurer': 'Confirmed, the insurer pays: the claim is put ready under Claims',
   'pk.agenda.st.invoiced': 'Invoiced and settled',
   'pk.agenda.st.future': 'Still more than an hour ahead; it can be confirmed from one hour before',
   'pk.agenda.st.reportEmpty': 'Report still empty, in the colour of the treatment',
@@ -71,7 +67,6 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.reportOff': '{client}’s report is marked as empty again.',
   'pk.agenda.toggleReport': 'Report written or empty',
   'pk.agenda.openFile': '{client}’s record',
-  'pk.agenda.toInvoice': 'Invoice {client}',
 
   'pk.agenda.confirmTitle': 'Confirm appointment',
   'pk.agenda.confirmHelp': 'Is everything correct? Once confirmed, the appointment can be invoiced, to the client or to the insurer.',
@@ -91,20 +86,13 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.book.noteHint': 'Only visible on this appointment, not in the record.',
   'pk.agenda.book.saveMail': 'Save and email',
   'pk.agenda.book.saved': 'Appointment made for {client} on {day} at {time}.',
-  'pk.agenda.book.mailed': 'Appointment made; the confirmation goes to {email}.',
   'pk.agenda.book.pickClient': 'Choose a client first.',
   'pk.agenda.book.noFree': 'Nobody who gives this treatment is free at this time.',
-  'pk.agenda.book.chosen': 'Selected',
 
-  'pk.agenda.detail.title': 'Appointment',
   'pk.agenda.detail.when': 'When',
-  'pk.agenda.detail.where': 'Where',
-  'pk.agenda.detail.how': 'Booked',
   'pk.agenda.detail.online': 'Online, by the client',
-  'pk.agenda.detail.inClinic': 'At the clinic',
   'pk.agenda.detail.invoice': 'Invoice',
   'pk.agenda.detail.mail': 'Email confirmation',
-  'pk.agenda.detail.mailed': 'Confirmation emailed to {email}.',
   'pk.agenda.detail.deleted': '{client}’s appointment deleted.',
   'pk.agenda.detail.noteSaved': 'Note saved.',
 

@@ -1,46 +1,20 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useI18n } from '../i18n';
 // The module's base styles load before every screen's own, so a screen can refine a kit class.
 import './praktijk.css';
 import { PraktijkProvider, usePraktijk } from './context';
-import { DetailPanel } from './details/Details';
 import { type ScreenId } from './nav';
-import { OverviewScreen } from './overview/Overview';
-import { AgendaScreen } from './screens/Agenda';
-import { ClientsScreen } from './screens/Clients';
-import { ClaimsScreen } from './screens/Claims';
-import { DossierScreen } from './screens/Dossier';
-import { FeaturesScreen } from './screens/Features';
-import { BillingScreen } from './screens/Billing';
-import { MessagesScreen } from './screens/Messages';
-import { PlannerScreen } from './screens/Planner';
-import { PortalScreen } from './screens/Portal';
-import { ReportsScreen } from './screens/Reports';
-import { SettingsScreen } from './screens/Settings';
 import { StockScreen } from './screens/Stock';
-import { TeamScreen } from './screens/Team';
 
-const VIEWS: Record<ScreenId, ComponentType> = {
-  overzicht: OverviewScreen,
-  agenda: AgendaScreen,
-  planner: PlannerScreen,
-  portaal: PortalScreen,
-  clienten: ClientsScreen,
-  dossier: DossierScreen,
-  facturen: BillingScreen,
-  declaraties: ClaimsScreen,
-  voorraad: StockScreen,
-  berichten: MessagesScreen,
-  rapportages: ReportsScreen,
-  team: TeamScreen,
-  instellingen: SettingsScreen,
-  functies: FeaturesScreen,
-};
+// Pure only. Kliniek is Huidly's program now (huidly.com/app): of its screens only Voorraad stays in Pure's admin, as
+// Webshop & voorraad (App.tsx sends a link to any other screen to Huidly, and `go` in context.tsx does the same). So
+// this is Huidly's Praktijk.tsx (huidly app/src/praktijk/Praktijk.tsx) with that one screen: no other screens, no
+// client file, no search and no side panel, since nothing on the stock screen opens them.
 
 type Props = { now: Date; screen: ScreenId; feature?: string; onScreen: (screen: ScreenId) => void };
 
-/** Kliniek (built as Pure Praktijk): the practice-management part of the panel, for admins only for now. */
+/** Webshop & voorraad: Kliniek's stock screen with the webshop of Pure's own site and app on top, for admins only. */
 export function Praktijk({ now, screen, feature, onScreen }: Props) {
   return (
     <PraktijkProvider now={now} screen={screen} initialFeature={feature} onScreen={onScreen}>
@@ -51,15 +25,8 @@ export function Praktijk({ now, screen, feature, onScreen }: Props) {
 
 function Module() {
   const { t } = useI18n();
-  const { screen, target } = usePraktijk();
-  // A screen stays mounted once it has been opened, so its state survives a visit elsewhere.
-  const [opened, setOpened] = useState<ScreenId[]>([screen]);
+  const { target } = usePraktijk();
   const body = useRef<HTMLDivElement>(null);
-
-  // The screens are chosen in the menu, under Praktijk (components/Shell.tsx); the module has no row of tabs of its own.
-  useEffect(() => {
-    setOpened((list) => (list.includes(screen) ? list : [...list, screen]));
-  }, [screen]);
 
   // A jump to a feature: wait for its element on the screen, bring it into view and let it glow for a moment.
   useEffect(() => {
@@ -68,9 +35,7 @@ function Module() {
     let tries = 0;
     let timer = 0;
     const find = () => {
-      // The route follows the hash a moment after the jump, so look in whichever screen is visible at each try.
-      const root = body.current?.querySelector('.pk-screen:not([hidden])');
-      const el = root?.querySelector<HTMLElement>(`[data-feature~="${CSS.escape(id)}"]`);
+      const el = body.current?.querySelector<HTMLElement>(`[data-feature~="${CSS.escape(id)}"]`);
       if (el && el.offsetParent !== null) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         el.classList.remove('pk-flash');
@@ -88,23 +53,14 @@ function Module() {
   return (
     <div className="pk">
       <div ref={body} className="pk-body">
-        {opened.map((id) => {
-          const View = VIEWS[id];
-          return (
-            <div key={id} data-screen={id} className="pk-screen" hidden={id !== screen}>
-              {/* The overview carries its own title in its hero. */}
-              {id === 'overzicht' ? null : (
-                <header className="pk-screen-head">
-                  <h2 className="pk-screen-title">{t(`pk.screen.${id}`)}</h2>
-                  <p className="help">{t(`pk.help.${id}`)}</p>
-                </header>
-              )}
-              <View />
-            </div>
-          );
-        })}
+        <div data-screen="voorraad" className="pk-screen">
+          <header className="pk-screen-head">
+            <h2 className="pk-screen-title">{t('pk.screen.voorraad')}</h2>
+            <p className="help">{t('pk.help.voorraad')}</p>
+          </header>
+          <StockScreen />
+        </div>
       </div>
-      <DetailPanel />
     </div>
   );
 }

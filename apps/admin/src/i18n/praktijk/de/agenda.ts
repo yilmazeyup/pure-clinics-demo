@@ -1,7 +1,6 @@
 import type { agenda as source } from '../nl/agenda';
 
 export const agenda: Record<keyof typeof source, string> = {
-  'pk.agenda.title': 'Kalender',
   'pk.agenda.viewLabel': 'Ansicht',
   'pk.agenda.view.day': 'Tag',
   'pk.agenda.view.workweek': 'Arbeitswoche',
@@ -38,20 +37,17 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.busy': 'Belegt',
   'pk.agenda.closed': 'Geschlossen',
   'pk.agenda.off': 'Frei',
-  'pk.agenda.now': 'Jetzt',
-  'pk.agenda.closedDay': 'Geschlossen am {day}',
   'pk.agenda.dragHint': 'Zieh einen Termin, um ihn zu verschieben · klick auf eine leere Viertelstunde für einen neuen Termin',
   'pk.agenda.dragHandle': '{client} verschieben',
   'pk.agenda.moved': '{client} verschoben auf {time}, {where}.',
   'pk.agenda.moveBlocked': 'Dort passt der Termin nicht: außerhalb der Öffnungszeiten oder an einem anderen Standort.',
-  'pk.agenda.emptySlot': 'Neuer Termin um {time}',
 
   'pk.agenda.legend.eyebrow': 'Legende',
   'pk.agenda.legend.title': 'Was die *Symbole* bedeuten',
   'pk.agenda.legend.help': 'Jeder Termin trägt ein paar feste Symbole, damit das Team sofort sieht, was noch zu tun ist.',
   'pk.agenda.st.unconfirmed': 'Unbestätigt: ab einer Stunde vorher bestätigbar',
   'pk.agenda.st.client': 'Bestätigt, die Kund:in zahlt: klicken zum Abrechnen',
-  'pk.agenda.st.insurer': 'Bestätigt, der Versicherer zahlt: Abrechnung über Vecozo',
+  'pk.agenda.st.insurer': 'Bestätigt, der Versicherer zahlt: die Abrechnung liegt unter Abrechnung bereit',
   'pk.agenda.st.invoiced': 'Abgerechnet und erledigt',
   'pk.agenda.st.future': 'Noch mehr als eine Stunde hin; bestätigen geht ab einer Stunde vorher',
   'pk.agenda.st.reportEmpty': 'Bericht noch leer, in der Farbe der Behandlung',
@@ -71,7 +67,6 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.reportOff': 'Bericht von {client} steht wieder auf leer.',
   'pk.agenda.toggleReport': 'Bericht ausgefüllt oder leer',
   'pk.agenda.openFile': 'Akte von {client}',
-  'pk.agenda.toInvoice': '{client} abrechnen',
 
   'pk.agenda.confirmTitle': 'Termin bestätigen',
   'pk.agenda.confirmHelp': 'Stimmt alles? Nach dem Bestätigen kann der Termin abgerechnet werden, an die Kund:in oder an den Versicherer.',
@@ -91,20 +86,13 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.book.noteHint': 'Nur bei diesem Termin sichtbar, nicht in der Akte.',
   'pk.agenda.book.saveMail': 'Speichern und mailen',
   'pk.agenda.book.saved': 'Termin für {client} am {day} um {time} angelegt.',
-  'pk.agenda.book.mailed': 'Termin angelegt; die Bestätigung geht an {email}.',
   'pk.agenda.book.pickClient': 'Wähl zuerst eine Kund:in.',
   'pk.agenda.book.noFree': 'Zu dieser Zeit ist niemand frei, der diese Behandlung anbietet.',
-  'pk.agenda.book.chosen': 'Ausgewählt',
 
-  'pk.agenda.detail.title': 'Termin',
   'pk.agenda.detail.when': 'Wann',
-  'pk.agenda.detail.where': 'Wo',
-  'pk.agenda.detail.how': 'Angelegt',
   'pk.agenda.detail.online': 'Online, von der Kund:in',
-  'pk.agenda.detail.inClinic': 'In der Klinik',
   'pk.agenda.detail.invoice': 'Abrechnen',
   'pk.agenda.detail.mail': 'Bestätigung mailen',
-  'pk.agenda.detail.mailed': 'Bestätigung an {email} gemailt.',
   'pk.agenda.detail.deleted': 'Termin von {client} gelöscht.',
   'pk.agenda.detail.noteSaved': 'Notiz gespeichert.',
 

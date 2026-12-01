@@ -16,7 +16,7 @@ import {
 import type { MessageKey } from '../../i18n';
 import { clinicDay, ROOMS, type Appt } from '../../data/clinics';
 import { COURSE_PLAN } from '../../data/courses';
-import { between, pick, rng, type Rng } from '../../data/random';
+import { between, CLIENT_FIRST, CLIENT_INITIALS, pick, rng, type Rng } from '../../data/random';
 
 // The practice world of Pure Praktijk. Treatments, prices, locations, hours and the team come from @pure-clinics/shared;
 // everything about clients (names, birthdates, BSNs, policies, addresses) is invented. BSNs are 9999x test numbers that
@@ -308,6 +308,33 @@ const SURNAMES: Record<string, string[]> = {
   'van L.': ['van Leeuwen', 'van Loon'],
 };
 
+/**
+ * More surnames for each initial, so a register of hundreds of clients does not have twenty-seven Aerts in it. The
+ * first ones (SURNAMES) stay first: a file's id keeps the surname it had before these were added.
+ */
+const MORE_SURNAMES: Record<string, string[]> = {
+  'B.': ['Bos', 'Blom', 'Beekman', 'Bulut', 'Bennani', 'Biemans', 'Bloemen', 'Bertens', 'Bekkers', 'Baran', 'Boumans'],
+  'K.': ['Kramer', 'Klein', 'Kaya', 'Kroes', 'Kersten', 'Koolen', 'Karimi', 'Kemper', 'Klaassen', 'Kolkman', 'Kılıç'],
+  'M.': ['Martens', 'Mol', 'Molenaar', 'Messaoudi', 'Manders', 'Meulenbroek', 'Menting', 'Moonen', 'Mertens', 'Mutlu', 'Megens'],
+  'P.': ['Pauwels', 'Pijnenburg', 'Peeters', 'Polat', 'Poels', 'Plantinga', 'Ploegmakers', 'Pennings', 'Pinas', 'Pool', 'Pater'],
+  'E.': ['Engelen', 'Elzinga', 'El Amrani', 'Erdem', 'Ebbers', 'Egberts', 'Elshout', 'Eskes', 'Eijkelenboom', 'Eggen', 'Esser'],
+  'A.': ['Ahmadi', 'Akkermans', 'Albers', 'Arslan', 'Ammerlaan', 'Adriaans', 'Abbink', 'Arends', 'Aydın', 'Ait Taleb', 'Appeldoorn'],
+  'V.': ['Verbeek', 'Vermeulen', 'Verheijen', 'Verschuren', 'Vink', 'Vrolijk', 'Valk', 'Verbruggen', 'Voskuilen', 'Vonk', 'Vugts'],
+  'J.': ['Jonker', 'Joosten', 'Jaspers', 'Jilani', 'Jeurissen', 'Jorritsma', 'Jongerius', 'Janssens', 'Jellema', 'Jurriëns', 'Jabri'],
+  'D.': ['Driessen', 'Dirks', 'Doğan', 'Damen', 'Derks', 'Douma', 'Drost', 'Daems', 'Dibbets', 'Duinkerken', 'Dankers'],
+  'S.': ['Simons', 'Sanders', 'Schipper', 'Sluiter', 'Stam', 'Schreurs', 'Sedney', 'Steenbergen', 'Stevens', 'Sterk', 'Swinkels'],
+  'H.': ['Huisman', 'Hofman', 'Haddou', 'Hoogland', 'Heijnen', 'Huijbers', 'Hamers', 'Hakvoort', 'Harmsen', 'Heesbeen', 'Hulshof'],
+  'W.': ['Wijnen', 'Wolters', 'Westra', 'Wessels', 'Wagemakers', 'Wijers', 'Wilbers', 'Wauters', 'Weerts', 'Wiegman', 'Wennekes'],
+  'O.': ['Oomen', 'Oosterveld', 'Otten', 'Overbeek', 'Öztürk', 'Olthof', 'Oudshoorn', 'Ouwehand', 'Onstenk', 'Oerlemans', 'Oude Groen'],
+  'Y.': ['Yıldız', 'Yavuz', 'Yücel', 'Yousfi', 'Yazıcı', 'Yüksel', 'Yaşar', 'Ypma', 'Yntema', 'Yiğit', 'Yeşil'],
+  'T.': ['Teunissen', 'Timmermans', 'Tromp', 'Thijssen', 'Tuinstra', 'Tielen', 'Toonen', 'Taş', 'Tilburgs', 'Teeuwen', 'Tjon'],
+  'R.': ['Ramaker', 'Roos', 'Reijnders', 'Rietveld', 'Rasenberg', 'Rachidi', 'Romijn', 'Raats', 'Rombouts', 'Rovers', 'Rensen'],
+  'de V.': ['de Vaan', 'de Veer', 'de Vet', 'de Vink', 'de Voogd', 'de Vlieger', 'de Valk', 'de Vogel', 'de Vreede', 'de Vroome', 'de Visscher'],
+  'van D.': ['van Dongen', 'van Doorn', 'van Dalen', 'van Deursen', 'van Drunen', 'van Duin', 'van Delft', 'van Driel', 'van Dinther', 'van Dommelen', 'van Dooren'],
+  'de J.': ['de Jonge', 'de Jongh', 'de Jonghe', 'de Joode', 'de Jode', 'de Jeu', 'de Jongste', 'de Jonckheere', 'de Jaeger'],
+  'van L.': ['van Lent', 'van Lier', 'van Laar', 'van Lith', 'van Langen', 'van Lieshout', 'van Loenen', 'van Leest', 'van Lankveld', 'van Lamoen', 'van Lunteren'],
+};
+
 const STREETS = ['Lindenlaan', 'Kerkstraat', 'Molenweg', 'Berkenhof', 'Esdoornstraat', 'Wilhelminasingel', 'Parklaan', 'Rozenstraat', 'Beukenlaan', 'Kastanjehof'];
 const CITIES: Record<LocationId, { city: string; postcode: number }[]> = {
   nijmegen: [
@@ -350,6 +377,37 @@ export function elevenTest(bsn: string): boolean {
   return (d.slice(0, 8).reduce((s, n, i) => s + n * (9 - i), 0) - d[8]) % 11 === 0;
 }
 
+/** Where a name the agenda shows ("Emma B.") stands among all of them, so its phone number and BSN are its own. */
+function slotOf(short: string): number | null {
+  const [first, ...rest] = short.split(' ');
+  const i = CLIENT_FIRST.indexOf(first);
+  const j = CLIENT_INITIALS.indexOf(rest.join(' '));
+  return i < 0 || j < 0 ? null : i * CLIENT_INITIALS.length + j;
+}
+
+/** A made-up mobile number (06 0000 …, never issued) that no other client has; `random` for names outside the list. */
+function uniquePhone(short: string, random: number): string {
+  const slot = slotOf(short);
+  return `06 0000 ${slot === null ? random : 1000 + ((slot * 7919 + 4321) % 9000)}`;
+}
+
+/** Every test BSN of the form 9999xxxxc that passes the eleven-test, in order. */
+let TEST_BSNS: string[] | null = null;
+/** A test BSN that no other client has; `random` for names outside the list. */
+function uniqueBsn(short: string, random: string): string {
+  const slot = slotOf(short);
+  if (slot === null) return random;
+  if (!TEST_BSNS) {
+    TEST_BSNS = [];
+    for (let n = 0; n < 10000; n++) {
+      const digits = [9, 9, 9, 9, ...String(n).padStart(4, '0').split('').map(Number)];
+      const check = digits.reduce((s, d, i) => s + d * (9 - i), 0) % 11;
+      if (check <= 9) TEST_BSNS.push([...digits, check].join(''));
+    }
+  }
+  return TEST_BSNS[(slot * 7919 + 1234) % TEST_BSNS.length];
+}
+
 const cache = new Map<string, PracticeClient>();
 
 /** A client file from the name the agenda shows: the same file for the same name, on every load. */
@@ -359,7 +417,12 @@ export function clientFor(short: string, locationId: LocationId = 'nijmegen', to
   const r = rng(`pk-client-${short}`);
   const [first, ...rest] = short.split(' ');
   const initial = rest.join(' ');
-  const last = pick(r, SURNAMES[initial] ?? [initial.replace('.', '')]);
+  // One roll picks the surname from the whole list, and the surname the file's id was made with from the first ones.
+  const roll = r();
+  const was = SURNAMES[initial] ?? [initial.replace('.', '')];
+  const names = [...was, ...(MORE_SURNAMES[initial] ?? [])];
+  const last = names[Math.floor(roll * names.length)];
+  const idLast = was[Math.floor(roll * was.length)];
   const place = pick(r, CITIES[locationId]);
   const age = between(r, 19, 61);
   const birth = new Date(today.getFullYear() - age, between(r, 0, 11), between(r, 1, 28));
@@ -403,14 +466,14 @@ export function clientFor(short: string, locationId: LocationId = 'nijmegen', to
   }
 
   const client: PracticeClient = {
-    id: ascii(`${first}-${last}`) + '-' + seedSuffix(short),
+    id: ascii(`${first}-${idLast}`) + '-' + seedSuffix(short),
     short,
     first,
     last,
     birth,
     email: `${ascii(first)}.${ascii(last)}@example.com`,
-    phone: `06 0000 ${String(between(r, 1000, 9999))}`,
-    bsn: testBsn(r),
+    phone: uniquePhone(short, between(r, 1000, 9999)),
+    bsn: uniqueBsn(short, testBsn(r)),
     insurer,
     policy: `T${between(r, 10000000, 99999999)}`,
     street: `${pick(r, STREETS)} ${between(r, 1, 140)}`,

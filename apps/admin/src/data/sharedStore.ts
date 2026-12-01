@@ -134,6 +134,11 @@ export function connectShared(id: string, next: Transport | null, conflict?: (ke
   }
 }
 
+/** Looks at Huidly now instead of at the next half minute (after a change the server made itself). */
+export const refreshShared = () => {
+  if (owner) void refresh(owner);
+};
+
 export const retryShared = () => {
   if (!transport || status !== 'error') return;
   status = 'loading';

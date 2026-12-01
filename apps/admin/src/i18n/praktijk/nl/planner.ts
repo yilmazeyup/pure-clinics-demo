@@ -1,6 +1,5 @@
 // Pure Praktijk · planner & middelen: Dutch is the source; the other languages give exactly these keys.
 export const planner = {
-  'pk.planner.title': 'Planner & middelen',
   'pk.planner.tabs': 'Onderdelen van de planner',
   'pk.planner.tab.plan': 'Planner',
   'pk.planner.tab.equipment': 'Apparatuur',
@@ -52,7 +51,6 @@ export const planner = {
   'pk.planner.strict.title': 'Alleen boeken als *alles vrij is*',
   'pk.planner.strict.help':
     'Bij een strikte agenda geeft de planner alleen momenten waarop de behandelaar én het apparaat vrij zijn. Zonder strikt zie je ook momenten waarop het apparaat al bezet is, met een waarschuwing.',
-  'pk.planner.strict.on': 'Strikt',
   'pk.planner.strict.changed': '{room} is nu {state}.',
   'pk.planner.strict.stateOn': 'strikt',
   'pk.planner.strict.stateOff': 'niet strikt',
@@ -123,4 +121,10 @@ export const planner = {
   'pk.planner.occ.notScheduled': 'niet ingeroosterd',
   'pk.planner.occ.closed': 'locatie dicht',
   'pk.planner.occ.total': 'Hele team: {pct}',
+  'pk.planner.av.part': 'Hele dagen of uren',
+  'pk.planner.av.part.days': 'Hele dagen',
+  'pk.planner.av.part.hours': 'Een aantal uren',
+  'pk.planner.av.start': 'Van',
+  'pk.planner.av.end': 'Tot',
+  'pk.planner.av.endHint': 'Het einde moet na het begin liggen.',
 };

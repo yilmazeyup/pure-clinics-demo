@@ -9,13 +9,15 @@ import { dossier } from './dossier';
 import { facturen } from './facturen';
 import { features } from './features';
 import { instellingen } from './instellingen';
-import { live } from './live';
 import { planner } from './planner';
 import { portaal } from './portaal';
 import { rapportages } from './rapportages';
 import { shell } from './shell';
 import { team } from './team';
 import { voorraad } from './voorraad';
+import { live } from './live';
+// Pure only: the webshop part of Webshop & voorraad (webshop.ts); every other file here is Huidly's.
+import { webshop, webshopShell } from './webshop';
 
 /** Every text of Pure Praktijk in English, the same keys as the Dutch source. */
 export const en: Record<keyof typeof nl, string> = {
@@ -31,9 +33,11 @@ export const en: Record<keyof typeof nl, string> = {
   ...facturen,
   ...declaraties,
   ...voorraad,
-  ...live,
   ...berichten,
   ...rapportages,
   ...team,
   ...instellingen,
+  ...live,
+  ...webshopShell,
+  ...webshop,
 };

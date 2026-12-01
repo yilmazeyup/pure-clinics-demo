@@ -2,12 +2,13 @@ import { sameDay } from '@pure-clinics/shared';
 import { type CSSProperties } from 'react';
 
 import { Icon } from '../components/Icon';
-import { CardHead, useToast } from '../components/ui';
+import { CardHead } from '../components/ui';
 import { phaseOf, type Appt, type ApptPhase } from '../data/clinics';
 import { byUrgency, courseState, type Course } from '../data/courses';
 import { diaryAt, NO_CHANGES } from '../data/live';
-import { sendReminders, todayLive, useCourses } from '../data/reminders';
+import { todayLive, useCourses } from '../data/reminders';
 import { useHuidlyDay } from '../huidly/day';
+import { useRemind } from '../huidly/remind';
 import { Accent, useI18n } from '../i18n';
 import { cityOf, type Account } from './accounts';
 
@@ -17,7 +18,6 @@ import { cityOf, type Account } from './accounts';
  */
 export function StaffHome({ now, account }: { now: Date; account: Account }) {
   const { t, text, clock, dayLong } = useI18n();
-  const toast = useToast();
   // The same day and the same reminders as the admin's overview: a reminder sent here shows as sent there too.
   // The day as Huidly has it (huidly/day.ts), the same as the agenda in Kliniek; until this admin is connected, the
   // diary Kliniek starts from.
@@ -48,10 +48,8 @@ export function StaffHome({ now, account }: { now: Date; account: Account }) {
     return t('courses.due', { n: c.done + 1 });
   };
 
-  const remind = (c: Course) => {
-    const sent = sendReminders(all, [c.id], now);
-    if (sent.length) toast(t('courses.toast', { n: sent.length }));
-  };
+  // Herinner mails the client through Huidly and counts as sent only once it went (huidly/remind.ts), as in Huidly.
+  const { remind, busy } = useRemind(all, now);
 
   return (
     <div className="acc-page">
@@ -145,8 +143,8 @@ export function StaffHome({ now, account }: { now: Date; account: Account }) {
                       <Icon name="check" size={14} /> {t('courses.sent')}
                     </span>
                   ) : (
-                    <button className="btn btn-ghost btn-small" onClick={() => remind(c)}>
-                      {t('courses.remind')}
+                    <button className="btn btn-ghost btn-small" disabled={busy.length > 0} onClick={() => void remind([c.id])}>
+                      {busy.includes(c.id) ? t('acc.follow.sending') : t('courses.remind')}
                     </button>
                   )}
                 </li>

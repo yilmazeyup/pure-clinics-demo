@@ -6,7 +6,7 @@ import { useI18n } from '../../../i18n';
 import { usePraktijk } from '../../context';
 import { addWorkdays, nextOrderNumber, orderAdvice, requestMail, type OrderAdvice, type StockOrder, type Supplier, type SupplierId } from '../../data/stock';
 import { PkIcon } from '../../icons';
-import { Card, Chip, Empty, Field, Modal, TableWrap, Toggle } from '../../kit';
+import { Card, Chip, Empty, Field, Modal, TableWrap } from '../../kit';
 import { SidePanel } from './Panel';
 import { cityOf, useProductName, useStock } from './common';
 
@@ -14,28 +14,16 @@ type Line = { product: ProductId; locationId: LocationId; level: number; min: nu
 
 const lineKey = (l: { product: ProductId; locationId: LocationId }) => `${l.product}@${l.locationId}`;
 
-/** When an automatic request goes out: today at five, or the next working morning once five has passed. */
-function autoMoment(now: Date): Date {
-  const at = new Date(now);
-  if (now.getHours() < 17 && now.getDay() !== 0 && now.getDay() !== 6) {
-    at.setHours(17, 0, 0, 0);
-    return at;
-  }
-  const next = addWorkdays(now, 1);
-  next.setHours(9, 0, 0, 0);
-  return next;
-}
-
 /**
  * The request list: what drops below its minimum comes on by itself, and anything can be put on it by hand. Per
- * supplier a request e-mail is drafted from it; a supplier set to automatic gets it by itself, the others wait for a
- * look and a click. Then the orders on their way, and receiving a delivery.
+ * supplier a request e-mail is drafted from it, which Huidly mails once someone looked at it and clicked Versturen
+ * (functions/purchase.js); nothing goes by itself. Then the orders on their way, and receiving a delivery.
  */
 export function Orders() {
   const { t, dayMonth, num } = useI18n();
   const { now, today, demo } = usePraktijk();
   const name = useProductName();
-  const { stock, info, suppliers, setSuppliers, orders, setOrders, book, products, requests, setRequests, forecast } = useStock();
+  const { stock, info, suppliers, orders, setOrders, book, products, requests, setRequests, forecast } = useStock();
   // How fast each product goes at each clinic (the last four weeks of sales and use), for the advice below.
   const pace = useMemo(() => new Map(forecast.map((f) => [`${f.product}@${f.locationId}`, f])), [forecast]);
   const adviceFor = (p: ProductId, l: LocationId, level: number, coming: number, min: number) => {
@@ -106,7 +94,7 @@ export function Orders() {
       placed: new Date(now),
       expected: addWorkdays(now, supplier.leadDays),
       receivedAt: null,
-      mail: { ...mail, auto: false },
+      mail: { to: mail.to, subject: mail.subject },
     };
     setOrders((o) => [order, ...o]);
     // What was ordered leaves the request list.
@@ -116,7 +104,6 @@ export function Orders() {
   };
 
   const mailing = bySupplier.find((g) => g.supplier.id === mailFor) ?? null;
-  const when = autoMoment(now);
   const supplierName = (id: SupplierId) => suppliers.find((s) => s.id === id)?.name ?? id;
   const received = orders.filter((o) => o.receivedAt).slice(0, 6);
 
@@ -133,26 +120,12 @@ export function Orders() {
                     <Chip tone="outline" icon="truck">
                       {t('pk.voorraad.order.lead', { n: supplier.leadDays })}
                     </Chip>
-                    {supplier.auto ? (
-                      <Chip tone="good" icon="send">
-                        {t('pk.voorraad.mode.auto')}
-                      </Chip>
-                    ) : (
-                      <Chip tone="neutral" icon="clock">
-                        {t('pk.voorraad.mode.waiting')}
-                      </Chip>
-                    )}
                   </span>
                   <button className="btn btn-primary btn-small" onClick={() => setMailFor(supplier.id)}>
                     <PkIcon name="mail" size={14} />
-                    {supplier.auto ? t('pk.voorraad.mail.now') : t('pk.voorraad.mail.open')}
+                    {t('pk.voorraad.mail.open')}
                   </button>
                 </div>
-                {supplier.auto ? (
-                  <p className="pk-muted pk-small pk-st-note">
-                    <PkIcon name="info" size={14} /> {t('pk.voorraad.mode.autoNote', { day: { date: when }, time: when, email: supplier.email })}
-                  </p>
-                ) : null}
                 <TableWrap label={supplier.name}>
                   <table className="pk-table pk-cards">
                     <thead>
@@ -247,7 +220,7 @@ export function Orders() {
                         <span className="pk-mono">{o.number}</span>
                         {o.mail ? (
                           <small className="pk-muted pk-st-block">
-                            <PkIcon name="mail" size={12} /> {o.mail.auto ? t('pk.voorraad.mail.byItself') : t('pk.voorraad.mail.byMail')}
+                            <PkIcon name="mail" size={12} /> {t('pk.voorraad.mail.byMail')}
                           </small>
                         ) : null}
                       </td>
@@ -311,7 +284,6 @@ export function Orders() {
             key={`${mailing.supplier.id}-${mailing.lines.map((l) => `${lineKey(l)}:${qtyOf(l)}`).join(',')}`}
             supplier={mailing.supplier}
             lines={mailing.lines.map((l) => ({ product: l.product, locationId: l.locationId, qty: qtyOf(l) })).filter((l) => l.qty > 0)}
-            onAuto={(auto) => setSuppliers((list) => list.map((x) => (x.id === mailing.supplier.id ? { ...x, auto } : x)))}
             onSend={(mail) => void place(mailing.supplier, mailing.lines, mail)}
           />
         ) : null}
@@ -347,12 +319,10 @@ export function Orders() {
 function MailView({
   supplier,
   lines,
-  onAuto,
   onSend,
 }: {
   supplier: Supplier;
   lines: { product: ProductId; locationId: LocationId; qty: number }[];
-  onAuto: (auto: boolean) => void;
   onSend: (mail: { to: string; subject: string; body: string }) => void;
 }) {
   const { t } = useI18n();
@@ -378,9 +348,6 @@ function MailView({
             <textarea className="pk-input pk-st-mail-body" rows={14} value={mail.body} dir="ltr" lang="nl" onChange={(e) => setMail({ ...mail, body: e.target.value })} />
           </Field>
         </div>
-        <section className="pk-dt-section">
-          <Toggle checked={supplier.auto} onChange={onAuto} label={t('pk.voorraad.mode.toggle')} hint={t('pk.voorraad.mode.toggleHint')} />
-        </section>
         {local ? <p className="pk-muted pk-small">{t('pk.voorraad.mail.demo')}</p> : null}
       </div>
       <div className="pk-dt-foot">

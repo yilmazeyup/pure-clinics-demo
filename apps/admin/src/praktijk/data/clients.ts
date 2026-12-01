@@ -1,38 +1,10 @@
-import { addDays, type LocationId } from '@pure-clinics/shared';
+import { addDays } from '@pure-clinics/shared';
 
-import { between, personName, pick, rng } from '../../data/random';
-import { clientFor, elevenTest, INSURERS, testBsn, type InsurerId, type PracticeClient } from './core';
+import { between, pick, rng } from '../../data/random';
+import type { InsurerId, PracticeClient } from './core';
 
-// The client register of Pure Praktijk: the message log on a client card, the duplicates the register spots, and the
-// simulated COV check through Vecozo. Every person here is made up; BSNs are 9999… test numbers.
-
-/* ---------- Sent messages ---------- */
-
-export type Channel = 'email' | 'sms' | 'whatsapp';
-export type Subject = 'confirm' | 'reminder' | 'intake' | 'aftercare' | 'newsletter' | 'invoice' | 'review';
-export type Delivery = 'delivered' | 'opened' | 'failed';
-export type SentMessage = { id: string; at: Date; channel: Channel; subject: Subject; status: Delivery };
-
-/** What the practice sent this client lately, newest first; follows her reminder and newsletter choices. */
-export function messageLog(client: PracticeClient, today: Date): SentMessage[] {
-  const r = rng(`pk-log-${client.id}`);
-  const out: SentMessage[] = [];
-  let day = addDays(today, -between(r, 0, 3));
-  const count = between(r, 5, 9);
-  for (let i = 0; i < count; i++) {
-    const options: Subject[] = ['confirm', 'reminder', 'aftercare', 'invoice', 'review', 'intake'];
-    if (client.flags.newsletter) options.push('newsletter', 'newsletter');
-    const subject = pick(r, options);
-    const channel: Channel =
-      subject === 'reminder' ? (client.flags.sms ? pick(r, ['sms', 'whatsapp'] as const) : 'email') : subject === 'review' && r() < 0.4 ? 'whatsapp' : 'email';
-    const at = new Date(day);
-    at.setHours(subject === 'reminder' ? 3 : between(r, 9, 18), subject === 'reminder' ? 0 : pick(r, [0, 12, 24, 41, 55]), 0, 0);
-    const status: Delivery = r() < 0.06 ? 'failed' : channel === 'email' && r() < 0.6 ? 'opened' : 'delivered';
-    out.push({ id: `${client.id}-m${i}`, at, channel, subject, status });
-    day = addDays(day, -between(r, 2, 21));
-  }
-  return out;
-}
+// The client register of Pure Praktijk: membership, the duplicates the register spots, and a new client typed in by
+// hand with the check whether she is already there.
 
 /* ---------- Membership ---------- */
 
@@ -96,11 +68,10 @@ export function seedDuplicates(base: PracticeClient[], today: Date): { clients: 
   return { clients, pairs };
 }
 
-/* ---------- COV check through Vecozo (simulated) ---------- */
+/* ---------- A new client, typed in by hand ---------- */
 
-export type CovMethod = 'bsn' | 'policy' | 'postcode';
-export type CovQuery = { birth: Date; method: CovMethod; bsn: string; policy: string; postcode: string; house: string };
-export type CovPerson = {
+/** What the front desk types in for a new client, as the client gives it. */
+export type ClientDetails = {
   first: string;
   last: string;
   street: string;
@@ -110,71 +81,64 @@ export type CovPerson = {
   policy: string;
   bsn: string;
 };
-export type CovResult = { ok: true; person: CovPerson; duplicate: PracticeClient | null } | { ok: false; reason: 'bsn' | 'empty' };
 
-const normal = (text: string) => text.replace(/\s+/g, '').toUpperCase();
+export type DuplicateReason = DuplicatePair['reasons'][number] | 'bsn';
+export type DuplicateHit = { client: PracticeClient; reasons: DuplicateReason[] };
+
+/** Lower case, without accents, spaces or dashes: "Bakker-de Wit" and "bakker de wit" are the same. */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z]+/g, '');
+
+/** Two names that are the same or one is the start of the other ("Anna" and "Annaa", "Bakker" and "Bakker-de Wit"). */
+const alike = (a: string, b: string) => {
+  const x = plain(a);
+  const y = plain(b);
+  return x.length > 0 && y.length > 0 && (x === y || (Math.min(x.length, y.length) >= 3 && (x.startsWith(y) || y.startsWith(x))));
+};
 
 /**
- * What Vecozo would answer: the insured person behind a BSN, policy number or postcode. A number that is already in
- * the register returns that person, so the duplicate warning shows; anything else returns a made-up person.
+ * Who in the register is probably the person being typed in: the same birth date with a name that looks the same, the
+ * same e-mail address, or the same BSN. Checked against what is typed only; nothing is asked anywhere else.
  */
-export function covCheck(query: CovQuery, known: PracticeClient[], locationId: LocationId, today: Date): CovResult {
-  const value = query.method === 'bsn' ? query.bsn.trim() : query.method === 'policy' ? query.policy.trim() : `${normal(query.postcode)}${query.house.trim()}`;
-  if (!value) return { ok: false, reason: 'empty' };
-  if (query.method === 'bsn' && !elevenTest(value)) return { ok: false, reason: 'bsn' };
-
-  const existing =
-    query.method === 'bsn'
-      ? known.find((c) => c.bsn === value)
-      : query.method === 'policy'
-        ? known.find((c) => normal(c.policy) === normal(value))
-        : undefined;
-  if (existing) {
-    const person: CovPerson = { ...existing, insurer: existing.insurer };
-    return { ok: true, person, duplicate: existing };
+export function findDuplicate(
+  typed: { first: string; last: string; birth: Date | null; email: string; bsn: string },
+  known: PracticeClient[],
+): DuplicateHit | null {
+  const email = typed.email.trim().toLowerCase();
+  const bsn = typed.bsn.trim();
+  let best: DuplicateHit | null = null;
+  for (const c of known) {
+    const reasons: DuplicateReason[] = [];
+    if (typed.birth && c.birth.getTime() === typed.birth.getTime() && alike(c.first, typed.first) && alike(c.last, typed.last)) reasons.push('birth', 'name');
+    if (email && c.email.trim().toLowerCase() === email) reasons.push('email');
+    if (bsn.length === 9 && c.bsn === bsn) reasons.push('bsn');
+    if (reasons.length && (!best || reasons.length > best.reasons.length)) best = { client: c, reasons };
   }
-
-  const r = rng(`pk-cov-${query.method}-${value}`);
-  const names = new Set(known.map((c) => c.short));
-  let short = personName(r);
-  for (let i = 0; names.has(short) && i < 30; i++) short = personName(r);
-  const template = clientFor(short, locationId, today);
-  const person: CovPerson = {
-    first: template.first,
-    last: template.last,
-    street: query.method === 'postcode' ? `${template.street.replace(/\s\d+$/, '')} ${query.house.trim()}` : template.street,
-    postcode: query.method === 'postcode' ? formatPostcode(query.postcode) : template.postcode,
-    city: template.city,
-    insurer: pick(r, INSURERS).id,
-    policy: query.method === 'policy' ? value : `T${between(r, 10000000, 99999999)}`,
-    bsn: query.method === 'bsn' ? value : testBsn(r),
-  };
-  const duplicate = known.find((c) => c.first === person.first && c.last === person.last && c.birth.getTime() === query.birth.getTime()) ?? null;
-  return { ok: true, person, duplicate };
+  return best;
 }
 
-/** "6521ab" → "6521 AB". */
-export function formatPostcode(text: string): string {
-  const v = normal(text);
-  return /^\d{4}[A-Z]{2}$/.test(v) ? `${v.slice(0, 4)} ${v.slice(4)}` : text.trim();
-}
-
-/** A new, empty client file from a COV answer. */
-export function newClient(person: CovPerson, birth: Date, extra: Pick<PracticeClient, 'locationId' | 'cameVia' | 'flags' | 'email' | 'phone'>, today: Date): PracticeClient {
+/** A new, empty client file from what was typed in. */
+export function newClient(person: ClientDetails, birth: Date, extra: Pick<PracticeClient, 'locationId' | 'cameVia' | 'flags' | 'email' | 'phone'>, today: Date): PracticeClient {
+  const first = person.first.trim();
+  const last = person.last.trim();
   return {
-    id: `new-${person.bsn || Date.now().toString(36)}`,
-    short: `${person.first} ${person.last[0]}.`,
-    first: person.first,
-    last: person.last,
+    id: `new-${Date.now().toString(36)}`,
+    short: `${first} ${last[0] ?? ''}.`,
+    first,
+    last,
     birth,
-    email: extra.email,
-    phone: extra.phone,
-    bsn: person.bsn,
+    email: extra.email.trim(),
+    phone: extra.phone.trim(),
+    bsn: person.bsn.trim(),
     insurer: person.insurer,
-    policy: person.policy,
-    street: person.street,
-    postcode: person.postcode,
-    city: person.city,
+    policy: person.policy.trim(),
+    street: person.street.trim(),
+    postcode: person.postcode.trim(),
+    city: person.city.trim(),
     locationId: extra.locationId,
     since: today,
     cameVia: extra.cameVia,

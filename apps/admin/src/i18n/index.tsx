@@ -90,8 +90,11 @@ function makeI18n(locale: Locale) {
     return String(arg);
   };
 
+  // {zaak} in Kliniek's texts (Huidly's, i18n/praktijk/) is the business's name; in Pure's admin that is Pure Clinics.
   const t = (key: MessageKey, args?: Record<string, Arg>) =>
-    (MESSAGES[locale][key] ?? MESSAGES.nl[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) => (args && args[name] !== undefined ? resolve(args[name]) : match));
+    (MESSAGES[locale][key] ?? MESSAGES.nl[key] ?? key).replace(/\{(\w+)\}/g, (match, name: string) =>
+      args && args[name] !== undefined ? resolve(args[name]) : name === 'zaak' ? 'Pure Clinics' : match,
+    );
 
   return {
     locale,

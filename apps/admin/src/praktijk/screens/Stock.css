@@ -345,20 +345,6 @@
   white-space: nowrap;
 }
 
-.pk-st-stars {
-  display: inline-flex;
-  gap: 0;
-  color: #6f3a22;
-  font-size: 13px;
-  letter-spacing: 1px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.pk-st-stars-off {
-  color: var(--line-strong);
-}
-
 /* ---------- The shelf in 3D ---------- */
 
 .pk-st-shelf-body {
@@ -517,7 +503,7 @@
 }
 
 .pk-st-shelf-legend i.is-week {
-  background: #6f3a22;
+  background: var(--accent);
 }
 
 .pk-st-shelf-note {
@@ -562,12 +548,12 @@
 }
 
 .pk-st-run-box.is-soon {
-  border-color: #6f3a22;
-  box-shadow: inset 3px 0 0 #6f3a22;
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 [dir='rtl'] .pk-st-run-box.is-soon {
-  box-shadow: inset -3px 0 0 #6f3a22;
+  box-shadow: inset -3px 0 0 var(--accent);
 }
 
 .pk-st-sales-stats {
@@ -576,151 +562,6 @@
 
 .pk-st-sales-bar {
   width: 140px;
-}
-
-/* ---------- Reviews ---------- */
-
-.pk-st-rev {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.pk-st-rev-sum {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-
-.pk-st-rev-all {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius-card) - 4px);
-  background: #fdfbf8;
-}
-
-.pk-st-rev-all strong {
-  font-family: var(--display);
-  font-size: 34px;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.pk-st-rev-products {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pk-st-rev-products button {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.pk-st-rev-products button:hover,
-.pk-st-rev-products button.is-on {
-  background: var(--soft);
-}
-
-.pk-st-rev-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pk-st-rev-score {
-  display: inline-grid;
-  justify-items: end;
-  gap: 2px;
-  flex: none;
-}
-
-.pk-st-rev-score small {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.pk-st-rev-list {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-
-.pk-st-rev-filter {
-  display: none;
-}
-
-.pk-st-reviews {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pk-st-reviews li {
-  display: grid;
-  gap: 5px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.pk-st-reviews li:first-child {
-  padding-top: 0;
-}
-
-.pk-st-reviews li:last-child {
-  border-bottom: 0;
-}
-
-.pk-st-reviews p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.pk-st-reviews .pk-st-link {
-  justify-self: start;
-  color: var(--muted);
-}
-
-.pk-st-review-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-}
-
-.pk-st-review-head strong {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.pk-st-reviews--panel li {
-  padding: 10px 0;
 }
 
 /* ---------- The product's side panel ---------- */
@@ -790,10 +631,6 @@
   white-space: pre-wrap;
 }
 
-.pk-st-mode {
-  padding: 12px 0 2px;
-}
-
 .pk-st-supplier-info {
   display: grid;
   min-width: 0;
@@ -801,21 +638,6 @@
 
 .pk-st-mail {
   margin-top: 14px;
-}
-
-@media (max-width: 1100px) {
-  .pk-st-rev {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pk-st-rev-products {
-    display: none;
-  }
-
-  .pk-st-rev-filter {
-    display: block;
-    max-width: 320px;
-  }
 }
 
 @media (max-width: 900px) {
@@ -1035,7 +857,7 @@
 }
 
 .pk-web-bar i.is-app {
-  background: #6f3a22;
+  background: var(--accent);
   border-radius: 3px 3px 0 0;
 }
 
@@ -1073,7 +895,7 @@
 }
 
 .pk-web-legend i.is-app {
-  background: #6f3a22;
+  background: var(--accent);
 }
 
 .pk-web-legend i.is-site {
@@ -1186,7 +1008,6 @@
     display: none;
   }
 }
-}
 
 /* Why the advice says this many: pace, delivery time, the level to reorder at. */
 .pk-st-why {
@@ -1196,4 +1017,10 @@
   margin-inline-start: auto;
   white-space: normal;
   line-height: 1.35;
+}
+
+/* The barcode in the product list, typed or scanned with a hand scanner. */
+.pk-input.pk-st-barcode {
+  width: 15ch;
+  height: 32px;
 }

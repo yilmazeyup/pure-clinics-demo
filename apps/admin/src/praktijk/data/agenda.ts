@@ -366,7 +366,11 @@ export function waitingList(today: Date): Waiting[] {
 export type EquipmentState = Equipment & { maintenance: boolean };
 export const seedEquipment = (): EquipmentState[] => EQUIPMENT.map((e) => ({ ...e, maintenance: e.id === 'ipl-ud' }));
 
-export type Exception = { id: string; who: StaffId | EquipmentId; kind: 'holiday' | 'course' | 'sick' | 'service'; from: Date; to: Date };
+/**
+ * Time off for a person or a machine: whole days from one day to another, or (`hours`) a stretch of hours on one day,
+ * from `from` to `to` exactly — an hour for the dentist, a morning, seven hours.
+ */
+export type Exception = { id: string; who: StaffId | EquipmentId; kind: 'holiday' | 'course' | 'sick' | 'service'; from: Date; to: Date; hours?: boolean };
 
 /** A holiday and a course in the coming weeks, so the planner visibly works around them. */
 export function seedExceptions(today: Date): Exception[] {
@@ -377,8 +381,15 @@ export function seedExceptions(today: Date): Exception[] {
   ];
 }
 
+/** Whether someone is off for the whole of a day (a few hours off leave her in the agenda for the rest of it). */
 export const excepted = (who: string, day: Date, list: Exception[]) =>
-  list.some((x) => x.who === who && startOfDay(day) >= startOfDay(x.from) && startOfDay(day) <= startOfDay(x.to));
+  list.some((x) => x.who === who && !x.hours && startOfDay(day) >= startOfDay(x.from) && startOfDay(day) <= startOfDay(x.to));
+
+/** Whether someone is off at a moment, hours off included. */
+export const exceptedAt = (who: string, at: Date, list: Exception[]) =>
+  list.some((x) =>
+    x.who === who && (x.hours ? at >= x.from && at < x.to : startOfDay(at) >= startOfDay(x.from) && startOfDay(at) <= startOfDay(x.to)),
+  );
 
 /** Which machine each appointment of a day holds: the first free one at its location that gives the treatment. */
 export function reservations(appts: AgAppt[], equipment: EquipmentState[], day: Date, exceptions: Exception[]): Map<string, { machine: EquipmentId | null; clash: boolean }> {

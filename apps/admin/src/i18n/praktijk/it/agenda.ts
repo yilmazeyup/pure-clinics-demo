@@ -1,7 +1,6 @@
 import type { agenda as source } from '../nl/agenda';
 
 export const agenda: Record<keyof typeof source, string> = {
-  'pk.agenda.title': 'Agenda',
   'pk.agenda.viewLabel': 'Vista',
   'pk.agenda.view.day': 'Giorno',
   'pk.agenda.view.workweek': 'Settimana lavorativa',
@@ -38,20 +37,17 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.busy': 'Occupato',
   'pk.agenda.closed': 'Chiuso',
   'pk.agenda.off': 'Libero',
-  'pk.agenda.now': 'Adesso',
-  'pk.agenda.closedDay': 'Chiuso {day}',
   'pk.agenda.dragHint': 'Trascina un appuntamento per spostarlo · clicca su un quarto d’ora vuoto per un nuovo appuntamento',
   'pk.agenda.dragHandle': 'Sposta {client}',
   'pk.agenda.moved': 'Appuntamento di {client} spostato alle {time}, {where}.',
   'pk.agenda.moveBlocked': 'L’appuntamento non ci sta: fuori orario di apertura o in un’altra sede.',
-  'pk.agenda.emptySlot': 'Nuovo appuntamento alle {time}',
 
   'pk.agenda.legend.eyebrow': 'Legenda',
   'pk.agenda.legend.title': 'Cosa dicono le *icone*',
   'pk.agenda.legend.help': 'Ogni appuntamento ha alcune icone fisse, così il team vede subito cosa resta da fare.',
   'pk.agenda.st.unconfirmed': 'Non confermato: si può confermare da un’ora prima',
   'pk.agenda.st.client': 'Confermato, paga il cliente: clicca per fatturare',
-  'pk.agenda.st.insurer': 'Confermato, paga l’assicurazione: richiesta di rimborso tramite Vecozo',
+  'pk.agenda.st.insurer': 'Confermato, paga l’assicurazione: la richiesta è pronta in Rimborsi',
   'pk.agenda.st.invoiced': 'Fatturato e chiuso',
   'pk.agenda.st.future': 'Ancora a più di un’ora; si può confermare da un’ora prima',
   'pk.agenda.st.reportEmpty': 'Resoconto ancora vuoto, nel colore del trattamento',
@@ -71,7 +67,6 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.reportOff': 'Il resoconto di {client} risulta di nuovo vuoto.',
   'pk.agenda.toggleReport': 'Resoconto compilato o vuoto',
   'pk.agenda.openFile': 'Cartella di {client}',
-  'pk.agenda.toInvoice': 'Fattura a {client}',
 
   'pk.agenda.confirmTitle': 'Conferma appuntamento',
   'pk.agenda.confirmHelp': 'È tutto giusto? Dopo la conferma l’appuntamento si può fatturare, al cliente o all’assicurazione.',
@@ -91,20 +86,13 @@ export const agenda: Record<keyof typeof source, string> = {
   'pk.agenda.book.noteHint': 'Visibile solo su questo appuntamento, non nella cartella.',
   'pk.agenda.book.saveMail': 'Salva e invia',
   'pk.agenda.book.saved': 'Appuntamento fissato per {client} {day} alle {time}.',
-  'pk.agenda.book.mailed': 'Appuntamento fissato; la conferma va a {email}.',
   'pk.agenda.book.pickClient': 'Scegli prima un cliente.',
   'pk.agenda.book.noFree': 'A quest’ora non è libero nessuno che esegua questo trattamento.',
-  'pk.agenda.book.chosen': 'Scelto',
 
-  'pk.agenda.detail.title': 'Appuntamento',
   'pk.agenda.detail.when': 'Quando',
-  'pk.agenda.detail.where': 'Dove',
-  'pk.agenda.detail.how': 'Creato',
   'pk.agenda.detail.online': 'Online, dal cliente',
-  'pk.agenda.detail.inClinic': 'In clinica',
   'pk.agenda.detail.invoice': 'Fattura',
   'pk.agenda.detail.mail': 'Invia conferma',
-  'pk.agenda.detail.mailed': 'Conferma inviata a {email}.',
   'pk.agenda.detail.deleted': 'Appuntamento di {client} eliminato.',
   'pk.agenda.detail.noteSaved': 'Nota salvata.',
 

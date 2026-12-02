@@ -313,6 +313,8 @@ export const fr: Messages = {
   'hy.note': 'Cela ne marche que pour l’équipe de Pure Clinics sur Huidly. La connexion reste 14 jours sur cet ordinateur.',
   'hy.connectedAs': 'Connecté à Huidly en tant que {name}',
   'hy.disconnect': 'Déconnecter',
+  'hy.teamOnly.title': 'Réservé à la *gestion*',
+  'hy.teamOnly.help': 'Cet ordinateur est connecté à Huidly en tant que membre de l’équipe ({name}). L’aperçu, la boutique, les campagnes et les parcours montrent le chiffre d’affaires et des montants ; ils sont réservés à la gestion. Déconnecte-toi et choisis ton propre compte pour voir ta journée.',
   'hy.err.email': 'Cette adresse e-mail n’est pas correcte.',
   'hy.err.code': 'Ce code n’est pas correct. Regarde à nouveau l’e-mail.',
   'hy.err.expired': 'Ce code a expiré. Demandes-en un nouveau.',

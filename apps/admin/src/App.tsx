@@ -13,7 +13,8 @@ import { CoursesPage } from './dash/Courses';
 import { Overview } from './dash/Overview';
 import { campagnesFromHash, campagnesHash, type CpRoute } from './campagnes/nav';
 import { type PageHelp } from './components/Help';
-import { kliniekUrl } from './huidly/client';
+import { kliniekUrl, useHuidlyStaff } from './huidly/client';
+import { HuidlyTeamOnly } from './huidly/TeamOnly';
 import { I18nProvider, loadCampagnes, loadPraktijk, useI18n } from './i18n';
 import { screenFromHash, type ScreenId } from './praktijk/nav';
 
@@ -102,7 +103,7 @@ function useRoute() {
 }
 
 function Panel() {
-  const { account } = useAccount();
+  const { account, signOut } = useAccount();
   const { t } = useI18n();
   const clock = useDemoClock();
   const [touring, setTouring] = useState(false);
@@ -113,7 +114,11 @@ function Panel() {
     if (route && 'campagnes' in route) setLastTab(route.campagnes.tab);
   }, [route]);
   // Only the admin opens the modules and the full pages; a team member or a client always lands on her own page.
-  const admin = account?.role === 'admin';
+  // Huidly has the last word: connected to it as a team member, the admin's screens (revenue, orders, amounts) stay
+  // closed whichever account was picked here, as a team member never sees money.
+  const huidlyStaff = useHuidlyStaff();
+  const teamOnly = account?.role === 'admin' && huidlyStaff;
+  const admin = account?.role === 'admin' && !huidlyStaff;
   const praktijk = admin && route && 'screen' in route ? route : null;
   const campagnes = admin && route && 'campagnes' in route ? route.campagnes : null;
   const courses = Boolean(admin && route && 'courses' in route);
@@ -135,7 +140,9 @@ function Panel() {
       ? { title: t('acc.nav.day'), intro: t('hlp.staff') }
       : account?.role === 'client'
         ? { title: t('acc.nav.me'), intro: t('hlp.client') }
-        : praktijk
+        : teamOnly
+          ? { title: t('hy.eyebrow'), intro: t('acc.limits') }
+          : praktijk
           ? { title: t(`pk.screen.${praktijk.screen}`), intro: t(`pk.help.${praktijk.screen}`) }
           : campagnes
             ? { title: `${t('nav.campaigns')} · ${t(`cp.tab.${campagnes.tab}`)}`, intro: t(`cp.help.${campagnes.tab}`) }
@@ -180,6 +187,8 @@ function Panel() {
             <StaffHome now={clock.now} account={account} />
           ) : account?.role === 'client' ? (
             <ClientHome now={clock.now} account={account} />
+          ) : teamOnly ? (
+            <HuidlyTeamOnly onSignOut={signOut} />
           ) : elsewhere ? null : praktijk ? (
             <Praktijk now={clock.now} screen={praktijk.screen} feature={praktijk.feature} onScreen={openScreen} />
           ) : campagnes ? (

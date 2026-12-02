@@ -44,7 +44,8 @@ function asOrder(o: LiveOrder): Order {
     customer: o.client.name.trim().split(/\s+/)[0] ?? '',
     city,
     lines,
-    total: o.total,
+    // A team member's connection gets the orders without their amounts (Huidly gives her no money).
+    total: typeof o.total === 'number' ? o.total : 0,
     afterTreatment: null,
   };
 }

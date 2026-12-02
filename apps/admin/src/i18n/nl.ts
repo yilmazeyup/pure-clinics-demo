@@ -313,6 +313,8 @@ export const nl = {
   'hy.note': 'Dit werkt alleen voor wie in het team van Pure Clinics op Huidly staat. De verbinding blijft 14 dagen op deze computer.',
   'hy.connectedAs': 'Verbonden met Huidly als {name}',
   'hy.disconnect': 'Verbinding verbreken',
+  'hy.teamOnly.title': 'Alleen voor de *beheerder*',
+  'hy.teamOnly.help': 'Deze computer is met Huidly verbonden als teamlid ({name}). Het overzicht, de webshop, de campagnes en de trajecten tonen omzet en bedragen; die zijn alleen voor de beheerder. Meld je af en kies je eigen account om je dag te zien.',
   'hy.err.email': 'Dat e-mailadres klopt niet.',
   'hy.err.code': 'Die code klopt niet. Kijk nog eens in de e-mail.',
   'hy.err.expired': 'Die code is verlopen. Vraag een nieuwe aan.',

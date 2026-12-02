@@ -7,7 +7,7 @@ import { AccountSettings } from '../account/Settings';
 import { AccountAvatar, useJob } from '../account/ui';
 import { Accent, useI18n, useSetLocale, type MessageKey } from '../i18n';
 import { CP_TABS, type CpTab } from '../campagnes/nav';
-import { kliniekUrl } from '../huidly/client';
+import { kliniekUrl, useHuidlyStaff } from '../huidly/client';
 import { type ScreenId } from '../praktijk/nav';
 import { HelpButton, type PageHelp } from './Help';
 import { Icon, type IconName } from './Icon';
@@ -35,7 +35,9 @@ const STAFF_NAV: NavItem[] = [{ icon: 'calendar', label: 'acc.nav.day' }];
 /** A client sees her own page. */
 const CLIENT_NAV: NavItem[] = [{ icon: 'star', label: 'acc.nav.me' }];
 
-const navOf = (account: Account | null) => (account?.role === 'staff' ? STAFF_NAV : account?.role === 'client' ? CLIENT_NAV : ADMIN_NAV);
+/** Connected to Huidly as a team member (`huidlyStaff`), the admin's account opens none of the admin's screens: no menu. */
+const navOf = (account: Account | null, huidlyStaff: boolean) =>
+  account?.role === 'staff' ? STAFF_NAV : account?.role === 'client' ? CLIENT_NAV : huidlyStaff ? [] : ADMIN_NAV;
 
 /** `shop` is the stock screen opened from Webshop; `courses` is the full list of treatment plans, part of the overview. */
 type View = 'overview' | 'courses' | 'shop' | 'praktijk' | 'campagnes';
@@ -78,7 +80,7 @@ export function Sidebar({ view, onView, screen, onScreen, tab, onTab }: SidebarP
   const { account, signOut } = useAccount();
   const [settings, setSettings] = useState(false);
   const jobOf = useJob();
-  const NAV = navOf(account);
+  const NAV = navOf(account, useHuidlyStaff());
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const aside = useRef<HTMLElement>(null);
@@ -241,7 +243,8 @@ export function Topbar({ now, playing, progress, onPlay, onStop, onTour, page, c
   const toast = useToast();
   const { account } = useAccount();
   const jobOf = useJob();
-  const admin = !account || account.role === 'admin';
+  const huidlyStaff = useHuidlyStaff();
+  const admin = !account || (account.role === 'admin' && !huidlyStaff);
   const client = account?.role === 'client';
   const h = now.getHours();
   // The admin is greeted as the team; a team member or a client by her own first name.

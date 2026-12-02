@@ -61,6 +61,13 @@ const subscribe = (listener: () => void) => {
 /** Who of Pure's team is connected to Huidly in this browser, or null. */
 export const useHuidlyTeam = () => useSyncExternalStore(subscribe, () => current?.team ?? null);
 
+/**
+ * Connected to Huidly as a team member (role staff). Huidly decides who is admin: such a connection opens none of the
+ * admin's screens here (overview, webshop, campaigns, treatment plans), whichever account was picked on this computer,
+ * as a team member never sees money (Neslihan, 2 Dec 2026). Huidly itself gives her token no amounts either.
+ */
+export const useHuidlyStaff = () => useSyncExternalStore(subscribe, () => current?.team.role === 'staff');
+
 // ── Calls ─────────────────────────────────────────────────────────────────
 
 async function send<T>(path: string, init: RequestInit, token?: string): Promise<T> {

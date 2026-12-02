@@ -465,6 +465,12 @@
 }
 
 /* Connected to Huidly as a team member on the admin's account: sign out, or end the connection. */
+/* The front desk connected to Huidly: the team card, then the webshop orders across the whole width. */
+.acc-desk {
+  display: grid;
+  gap: var(--gap);
+}
+
 .acc-team-only {
   display: flex;
   flex-wrap: wrap;

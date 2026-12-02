@@ -15,7 +15,8 @@ export const kliniekUrl = (screen?: string) => (screen && screen !== 'overzicht'
 const BASE = `${HUIDLY}/api/klant/${ZAAK}`;
 const KEY = 'pure-huidly-team';
 
-export type Team = { name: string; email: string; role: 'admin' | 'staff' };
+/** `desk`: a team member at the front desk (her job in Huidly says so), who takes the money for collected orders. */
+export type Team = { name: string; email: string; role: 'admin' | 'staff'; desk?: boolean; locationId?: string };
 type Stored = { token: string; expiresAt: string; team: Team };
 
 /** What Huidly answered when it said no: the status and its short code (signin-needed, not-team, code-wrong…). */
@@ -68,6 +69,12 @@ export const useHuidlyTeam = () => useSyncExternalStore(subscribe, () => current
  */
 export const useHuidlyStaff = () => useSyncExternalStore(subscribe, () => current?.team.role === 'staff');
 
+/**
+ * Connected as the front desk: she stands at the till, so the orders collected at the clinic are hers to take the money
+ * for (Eyüp, 2 Dec 2026). Huidly gives her token the orders with their amounts, and nothing else with money.
+ */
+export const useHuidlyDesk = () => useSyncExternalStore(subscribe, () => current?.team.role === 'staff' && Boolean(current.team.desk));
+
 // ── Calls ─────────────────────────────────────────────────────────────────
 
 async function send<T>(path: string, init: RequestInit, token?: string): Promise<T> {
@@ -105,6 +112,23 @@ export async function teamCall<T>(path: string, init: RequestInit = {}): Promise
 }
 
 export const jsonInit = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/**
+ * Once per page load: who the connection is, as Huidly says now. A role or job changed in Huidly (made admin, moved to
+ * the front desk) shows here without connecting again; a token Huidly no longer knows is dropped.
+ */
+function refresh() {
+  const was = current;
+  if (!was) return;
+  send<{ team: Team }>('/beheer/me', { method: 'GET' }, was.token)
+    .then(({ team }) => {
+      if (current?.token === was.token) keep({ ...was, team });
+    })
+    .catch((error) => {
+      if (error instanceof HuidlyError && error.status === 401 && current?.token === was.token) keep(null);
+    });
+}
+if (typeof window !== 'undefined') refresh();
 
 /** A file link from Huidly (signed, so it works in an <img>) as a full address. */
 export const fileUrl = (path: string) => (/^https?:/.test(path) ? path : `${HUIDLY}${path}`);

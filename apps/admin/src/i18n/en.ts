@@ -315,6 +315,8 @@ export const en: Messages = {
   'hy.disconnect': 'Disconnect',
   'hy.teamOnly.title': 'For the *admin* only',
   'hy.teamOnly.help': 'This computer is connected to Huidly as a team member ({name}). The overview, the webshop, the campaigns and the treatment plans show revenue and amounts; those are for the admin only. Sign out and pick your own account to see your day.',
+  'hy.desk.title': 'Collect and *pay*',
+  'hy.desk.help': 'This computer is connected to Huidly as the front desk ({name}). Below are the webshop orders: hand over what someone collects, take the payment and tick that it is paid. Revenue and the other screens are for the admin only. Sign out and pick your own account to see your day.',
   'hy.err.email': 'That email address is not right.',
   'hy.err.code': 'That code is not right. Check the email again.',
   'hy.err.expired': 'That code has expired. Ask for a new one.',

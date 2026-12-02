@@ -14,9 +14,9 @@ const STATUSES: OrderStatus[] = ['new', 'ready', 'shipped', 'done', 'cancelled']
 /**
  * Webshop & voorraad: the real orders from Pure's own site and app (marked site or app) and the stock the shop sells
  * from. They come in at Huidly; without the team's Huidly connection in this browser one quiet line offers it, and the
- * demo webshop below stays as it is.
+ * demo webshop below stays as it is. `ordersOnly`: the front desk's page, the orders to hand over and take the money for.
  */
-export function ShopOrders() {
+export function ShopOrders({ ordersOnly = false }: { ordersOnly?: boolean }) {
   const { t } = useI18n();
   const team = useHuidlyTeam();
   const orders = useLive(live.orders);
@@ -34,7 +34,7 @@ export function ShopOrders() {
           if (body.status === 'cancelled') stock.reload();
         }}
       />
-      {stock.status === 'ready' && stock.data ? <Stock list={stock.data} save={async (body) => stock.set(await live.setStock(body))} /> : null}
+      {!ordersOnly && stock.status === 'ready' && stock.data ? <Stock list={stock.data} save={async (body) => stock.set(await live.setStock(body))} /> : null}
     </div>
   );
 }

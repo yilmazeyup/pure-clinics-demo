@@ -315,6 +315,8 @@ export const es: Messages = {
   'hy.disconnect': 'Desconectar',
   'hy.teamOnly.title': 'Solo para la *gestión*',
   'hy.teamOnly.help': 'Este ordenador está conectado a Huidly como miembro del equipo ({name}). El resumen, la tienda online, las campañas y los tratamientos muestran ingresos e importes; son solo para la gestión. Cierra sesión y elige tu propia cuenta para ver tu día.',
+  'hy.desk.title': 'Recoger y *cobrar*',
+  'hy.desk.help': 'Este ordenador está conectado a Huidly como recepción ({name}). Abajo están los pedidos de la tienda online: entrega lo que alguien recoge, cobra y marca que está pagado. La facturación y las demás pantallas son solo para la administradora. Cierra sesión y elige tu propia cuenta para ver tu día.',
   'hy.err.email': 'Ese correo no es correcto.',
   'hy.err.code': 'Ese código no es correcto. Mira otra vez el correo.',
   'hy.err.expired': 'Ese código ha caducado. Pide uno nuevo.',

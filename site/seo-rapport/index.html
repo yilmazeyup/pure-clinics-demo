@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pure Clinics · Websitevergelijking</title>
+    <script src="../lang.js"></script>
+    <script>PureLang.route({ nl: 'index.html', tr: 'tr.html' });</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500&family=Lexend+Peta:wght@200;300&display=swap" />
+    <style>
+      /* Pure's current site against the new one, as Google measures them (PageSpeed Insights, Lighthouse).
+         Same family as the work notes: cream and walnut, Lexend, the whole width of the screen. */
+      :root {
+        --bg: #f6efe6;
+        --paper: #fdfaf5;
+        --ink: #3f3128;
+        --body: #5e4c40;
+        --muted: #75624f;
+        --line: #e5d9ca;
+        --walnut: #6f3a22;
+        --walnut-soft: #efe2d4;
+        --good: #2f6b45;
+        --mid: #9a5b14;
+        --low: #a3352b;
+        --pad: clamp(20px, 4vw, 64px);
+        --text: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+        --wide: 'Lexend Peta', 'Lexend', ui-sans-serif, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--bg); color: var(--body); font: 300 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+      a { color: var(--walnut); }
+      h1, h2, h3 { color: var(--ink); font-weight: 200; margin: 0; }
+      b, strong { color: var(--ink); font-weight: 400; }
+      .cap { font: 300 11px/1.4 var(--wide); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+
+      .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .mark { font: 300 15px/1 var(--wide); letter-spacing: 0.32em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+      .mark b { font-weight: 400; }
+      .top .end { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
+      .top nav { display: flex; gap: clamp(12px, 2.4vw, 32px); flex-wrap: wrap; justify-content: flex-end; }
+      .top nav a { color: var(--body); text-decoration: none; font-size: 14px; }
+      .langs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); background: var(--paper); }
+      .langs a { font-size: 12px; letter-spacing: 0.08em; line-height: 1; padding: 6px 9px; color: var(--muted); text-decoration: none; }
+      .langs a[aria-current] { background: var(--ink); color: var(--bg); }
+
+      .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--pad); padding: clamp(40px, 6vw, 96px) var(--pad) clamp(32px, 4vw, 56px); align-items: end; }
+      .intro h1 { font-size: clamp(36px, 5.2vw, 76px); line-height: 1.02; letter-spacing: -0.035em; margin-top: 14px; }
+      .intro h1 em { font-style: normal; color: var(--walnut); }
+      .intro .lead { margin: 0; font-size: clamp(16px, 1.4vw, 19px); }
+      .intro .how { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+      section.block { padding: clamp(36px, 5vw, 72px) var(--pad); border-top: 1px solid var(--line); }
+      .head { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: var(--pad); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
+      .head h2 { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin-top: 10px; }
+      .head p { margin: 0; max-width: 720px; }
+
+      /* Scoreboard: the two sites side by side, phone and computer */
+      .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .site { background: var(--paper); border: 1px solid var(--line); padding: clamp(18px, 2vw, 28px); }
+      .site.new { border-color: var(--walnut); box-shadow: inset 0 3px 0 var(--walnut); }
+      .site h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 300; }
+      .site .url { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+      .scores { width: 100%; border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+      .scores th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 0 8px 12px; }
+      .scores th:first-child { text-align: left; padding-left: 0; }
+      .scores td { padding: 12px 0 12px 12px; border-top: 1px solid var(--line); text-align: right; }
+      .scores td:first-child { text-align: left; padding-left: 0; color: var(--ink); }
+      .pill { display: inline-grid; place-items: center; min-width: 52px; padding: 4px 10px; border-radius: 999px; font-weight: 400; font-size: 18px; }
+      .pill.g { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+      .pill.m { color: var(--mid); background: color-mix(in srgb, var(--mid) 12%, transparent); }
+      .pill.l { color: var(--low); background: color-mix(in srgb, var(--low) 12%, transparent); }
+      .note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+      .note sup, td sup { font-size: 11px; color: var(--walnut); }
+
+      /* Speed in seconds */
+      .speed { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .speed th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; vertical-align: bottom; }
+      .speed td { padding: 14px 12px 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .speed td:first-child { color: var(--ink); }
+      .speed td small { display: block; color: var(--muted); font-size: 13px; }
+      .speed .win { color: var(--good); font-weight: 400; }
+
+      /* Checks beyond the score */
+      .checks { width: 100%; border-collapse: collapse; }
+      .checks th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; }
+      .checks td { padding: 12px 12px 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .checks td:first-child { color: var(--ink); width: 38%; }
+      .yes::before { content: '✓ '; color: var(--good); font-weight: 400; }
+      .no::before { content: '– '; color: var(--low); font-weight: 400; }
+
+      .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad); }
+      .two h3 { font-size: 22px; font-weight: 300; margin-bottom: 12px; }
+      .two ul, .steps { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+      .steps { padding-left: 22px; }
+
+      .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .src { background: var(--paper); border: 1px solid var(--line); padding: 20px; }
+      .src h3 { font-size: 18px; font-weight: 300; margin-bottom: 10px; }
+      .src ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+      .src p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+      footer { padding: 32px var(--pad) 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+      @media (max-width: 1100px) {
+        .sources { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 760px) {
+        .top nav { display: none; }
+        .intro, .head, .two, .board, .sources { grid-template-columns: 1fr; }
+        .speed th:nth-child(4), .speed td:nth-child(4) { display: none; }
+        .checks td:first-child { width: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="mark" href="../"><b>PURE</b> CLINICS</a>
+      <div class="end">
+        <nav aria-label="Onderdelen">
+          <a href="#scores">Scores</a>
+          <a href="#snelheid">Snelheid</a>
+          <a href="#vindbaarheid">Vindbaarheid</a>
+          <a href="#overstap">De overstap</a>
+          <a href="#bronnen">Bronnen</a>
+        </nav>
+        <div class="langs" role="group" aria-label="Taal">
+          <a href="tr.html" data-pure-lang="tr" lang="tr" title="Turks">TR</a>
+          <a href="index.html?lang=nl" data-pure-lang="nl" lang="nl" title="Nederlands" aria-current="page">NL</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="cap">Websitevergelijking · 3 december 2026</div>
+        <h1>De huidige site en de nieuwe site, <em>door Google gemeten.</em></h1>
+      </div>
+      <div>
+        <p class="lead">We hebben pureclinics.nl en de nieuwe site van Pure Clinics met hetzelfde internationale meetinstrument getest: Google PageSpeed Insights, dat werkt met Google Lighthouse. Het geeft een score van 0 tot 100 voor snelheid, toegankelijkheid, technische kwaliteit en vindbaarheid in zoekmachines (SEO), op een telefoon en op een computer.</p>
+        <p class="how">Gemeten op 3 december 2026 onder dezelfde omstandigheden. Alle uitslagen zijn na te kijken via de bronnen onderaan.</p>
+      </div>
+    </section>
+
+    <section class="block" id="scores">
+      <div class="head">
+        <div>
+          <div class="cap">Scores</div>
+          <h2>Vier keer 100 op de computer, en op de telefoon een stuk sneller.</h2>
+        </div>
+        <p>Groen is 90 tot 100, oranje 50 tot 89, rood onder de 50, zoals Google het zelf indeelt. Beide sites halen 100 voor SEO en voor de technische kwaliteit; het verschil zit in snelheid en toegankelijkheid.</p>
+      </div>
+      <div class="board">
+        <article class="site">
+          <div class="cap">Huidige site</div>
+          <h3>pureclinics.nl</h3>
+          <div class="url">www.pureclinics.nl · WordPress</div>
+          <table class="scores">
+            <thead><tr><th scope="col"></th><th scope="col">Telefoon</th><th scope="col">Computer</th></tr></thead>
+            <tbody>
+              <tr><td>Snelheid</td><td><span class="pill m">58</span></td><td><span class="pill m">59</span></td></tr>
+              <tr><td>Toegankelijkheid</td><td><span class="pill m">88</span></td><td><span class="pill m">88</span></td></tr>
+              <tr><td>Technische kwaliteit</td><td><span class="pill g">100</span></td><td><span class="pill g">100</span></td></tr>
+              <tr><td>SEO</td><td><span class="pill g">100</span></td><td><span class="pill g">100</span></td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="site new">
+          <div class="cap">Nieuwe site</div>
+          <h3>De nieuwe site van Pure Clinics</h3>
+          <div class="url">nu op pureclinics.savastana.com/website · straks op pureclinics.nl</div>
+          <table class="scores">
+            <thead><tr><th scope="col"></th><th scope="col">Telefoon</th><th scope="col">Computer</th></tr></thead>
+            <tbody>
+              <tr><td>Snelheid</td><td><span class="pill g">87</span></td><td><span class="pill g">100</span></td></tr>
+              <tr><td>Toegankelijkheid</td><td><span class="pill g">100</span></td><td><span class="pill g">100</span></td></tr>
+              <tr><td>Technische kwaliteit</td><td><span class="pill g">100</span></td><td><span class="pill g">100</span></td></tr>
+              <tr><td>SEO<sup>*</sup></td><td><span class="pill g">100</span></td><td><span class="pill g">100</span></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+      <p class="note"><sup>*</sup> De nieuwe site staat nog op een tijdelijk adres. Daar staat bewust een tag die zoekmachines vraagt de site niet op te nemen, zodat hij niet concurreert met pureclinics.nl. De SEO-score is daarom gemeten met Google Lighthouse op dezelfde site zonder die tag (zie de bronnen). Op pureclinics.nl verdwijnt de tag vanzelf.</p>
+    </section>
+
+    <section class="block" id="snelheid">
+      <div class="head">
+        <div>
+          <div class="cap">Snelheid op de telefoon</div>
+          <h2>Wat een bezoeker merkt, in seconden.</h2>
+        </div>
+        <p>Labmeting van Google op een middenklasse telefoon (Moto G Power) met een trage 4G-verbinding: dezelfde test voor beide sites. Hoe lager, hoe beter.</p>
+      </div>
+      <table class="speed">
+        <thead><tr><th scope="col">Meting</th><th scope="col">pureclinics.nl</th><th scope="col">Nieuwe site</th><th scope="col">Wat het betekent</th></tr></thead>
+        <tbody>
+          <tr><td>Eerste tekst of beeld</td><td>2,7 s</td><td class="win">1,1 s</td><td><small>Wanneer de bezoeker iets ziet verschijnen.</small></td></tr>
+          <tr><td>Grootste element zichtbaar</td><td>73,2 s</td><td class="win">3,7 s</td><td><small>Wanneer het belangrijkste beeld of de kop er staat.</small></td></tr>
+          <tr><td>Pagina zichtbaar gevuld</td><td>10,3 s</td><td class="win">4,7 s</td><td><small>Hoe snel de pagina er compleet uitziet (Speed Index).</small></td></tr>
+          <tr><td>Telefoon bezet met scripts</td><td>210 ms</td><td class="win">30 ms</td><td><small>Hoe lang de pagina niet reageert op een tik.</small></td></tr>
+          <tr><td>Verschuivende inhoud</td><td>0,045</td><td class="win">0</td><td><small>Of tekst wegspringt terwijl je leest; 0 is perfect.</small></td></tr>
+          <tr><td>Grootte van de startpagina</td><td>ruim 25 MB</td><td class="win">ongeveer 1 MB</td><td><small>Wat een telefoon moet downloaden.</small></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Op de computer: pureclinics.nl 0,6 s tot de eerste tekst en 12,1 s tot het grootste element; de nieuwe site 0,2 s voor allebei.</p>
+    </section>
+
+    <section class="block" id="vindbaarheid">
+      <div class="head">
+        <div>
+          <div class="cap">Vindbaarheid</div>
+          <h2>Meer dan de score: wat zoekmachines van de site lezen.</h2>
+        </div>
+        <p>De SEO-score van Google controleert de basis. Daarnaast hebben we nagekeken wat beide sites zoekmachines nog meer vertellen: over de klinieken, de behandelingen en de talen.</p>
+      </div>
+      <table class="checks">
+        <thead><tr><th scope="col">Controle</th><th scope="col">pureclinics.nl</th><th scope="col">Nieuwe site</th></tr></thead>
+        <tbody>
+          <tr><td>Sitemap voor zoekmachines</td><td class="yes">68 adressen</td><td class="yes">40 adressen, elk in 7 talen</td></tr>
+          <tr><td>robots.txt</td><td class="yes">Aanwezig</td><td class="yes">Aanwezig</td></tr>
+          <tr><td>Eén vast adres per pagina (canonical)</td><td class="yes">Aanwezig</td><td class="yes">Aanwezig, per taal</td></tr>
+          <tr><td>Talen voor Google (hreflang)</td><td class="no">Alleen Nederlands</td><td class="yes">Nederlands, Engels, Spaans, Frans, Duits, Italiaans en Arabisch</td></tr>
+          <tr><td>Linkvoorbeeld bij delen (Open Graph)</td><td class="yes">Aanwezig</td><td class="yes">Aanwezig, met foto per behandeling</td></tr>
+          <tr><td>Organisatie en website als gestructureerde gegevens</td><td class="yes">Aanwezig</td><td class="yes">Aanwezig</td></tr>
+          <tr><td>Beide klinieken met adres en openingstijden</td><td class="no">Niet als gestructureerde gegevens</td><td class="yes">Nijmegen en Uden</td></tr>
+          <tr><td>Behandelingen met prijs</td><td class="no">Niet als gestructureerde gegevens</td><td class="yes">24 behandelingen, elk met eigen pagina</td></tr>
+          <tr><td>Veelgestelde vragen</td><td class="no">Niet als gestructureerde gegevens</td><td class="yes">Per behandeling en op de vragenpagina</td></tr>
+          <tr><td>Inzoomen op de telefoon</td><td class="no">Uitgezet</td><td class="yes">Mogelijk</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block">
+      <div class="head">
+        <div>
+          <div class="cap">Eerlijk vergeleken</div>
+          <h2>Waar pureclinics.nl sterk is, en waar het punten laat liggen.</h2>
+        </div>
+        <p>Een score is niet alles. Een site die al jaren bestaat, heeft dingen die een nieuwe site pas na de overstap krijgt.</p>
+      </div>
+      <div class="two">
+        <div>
+          <h3>Sterk</h3>
+          <ul>
+            <li><b>Echte bezoekers.</b> Google meet al 28 dagen de echte bezoekers op telefoons: het grootste element staat er na 2,4 s en er verschuift bijna niets (0,03). Daarmee haalt pureclinics.nl de Core Web Vitals. De nieuwe site heeft nog geen bezoekers, dus nog geen meting van echte gebruikers.</li>
+            <li><b>Geschiedenis.</b> Het domein bestaat al jaren. Google kent het, en andere sites linken ernaar. Dat gaat mee als de nieuwe site op pureclinics.nl komt, mits de oude adressen worden doorverwezen.</li>
+            <li><b>Artikelen.</b> Er staan 8 blogartikelen op de site.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Punten om te verbeteren</h3>
+          <ul>
+            <li><b>Zware startpagina.</b> Ruim 25 MB; volgens Google kunnen de beelden alleen al ongeveer 5,7 MB kleiner.</li>
+            <li><b>Traag op een trage verbinding.</b> In de labtest met trage 4G staat het grootste element er pas na 73 seconden.</li>
+            <li><b>Toegankelijkheid.</b> Inzoomen is uitgezet, sommige teksten hebben te weinig contrast, sommige links hebben geen naam en de koppen staan niet op volgorde.</li>
+            <li><b>Eén taal.</b> Bezoekers die geen Nederlands lezen, kunnen niet kiezen.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="overstap">
+      <div class="head">
+        <div>
+          <div class="cap">De overstap</div>
+          <h2>Wat er nodig is om de vindbaarheid van pureclinics.nl mee te nemen.</h2>
+        </div>
+        <p>Zo blijft alles wat Google nu van pureclinics.nl weet behouden, en komt de winst van de nieuwe site erbij.</p>
+      </div>
+      <ol class="steps">
+        <li><b>De nieuwe site op pureclinics.nl zetten.</b> De tag die het tijdelijke adres uit Google houdt, verdwijnt dan vanzelf.</li>
+        <li><b>Elk oud adres doorverwijzen (301)</b> naar de nieuwe pagina die erbij hoort, zodat links en posities in Google meegaan.</li>
+        <li><b>De sitemap aanmelden in Google Search Console</b>, zodat Google de nieuwe pagina’s snel leest.</li>
+        <li><b>De blogartikelen meenemen</b> naar de nieuwe site.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="bronnen">
+      <div class="head">
+        <div>
+          <div class="cap">Bronnen</div>
+          <h2>Zelf nakijken.</h2>
+        </div>
+        <p>De rapporten van Google kunt u zelf openen. Een nieuwe meting kan een paar punten afwijken, omdat de omstandigheden op het internet per keer verschillen.</p>
+      </div>
+      <div class="sources">
+        <article class="src">
+          <h3>Google PageSpeed Insights</h3>
+          <ul>
+            <li><a href="https://pagespeed.web.dev/analysis/https-www-pureclinics-nl/9pko3mx1lpzjuzvgscsra9?form_factor=mobile" target="_blank" rel="noopener">pureclinics.nl, telefoon</a> en <a href="https://pagespeed.web.dev/analysis/https-www-pureclinics-nl/9pko3mx1lpzjuzvgscsra9?form_factor=desktop" target="_blank" rel="noopener">computer</a></li>
+            <li><a href="https://pagespeed.web.dev/analysis/https-pureclinics-savastana-com-website/i38hde0natbhanghvi24dj?form_factor=mobile" target="_blank" rel="noopener">Nieuwe site, startpagina, telefoon</a> en <a href="https://pagespeed.web.dev/analysis/https-pureclinics-savastana-com-website/i38hde0natbhanghvi24dj?form_factor=desktop" target="_blank" rel="noopener">computer</a></li>
+            <li><a href="https://pagespeed.web.dev/analysis/https-pureclinics-savastana-com-website-behandeling-skinpen/n7vg0acynpk2mvgsfwly4e?form_factor=mobile" target="_blank" rel="noopener">Nieuwe site, SkinPen-pagina, telefoon</a> (snelheid 92)</li>
+          </ul>
+          <p>Lighthouse 13.6.0, 3 december 2026. Snelheid, toegankelijkheid en technische kwaliteit. Op het tijdelijke adres toont Google voor SEO de demo-tag (zie *).</p>
+        </article>
+        <article class="src">
+          <h3>Google Lighthouse, SEO</h3>
+          <ul>
+            <li><a href="bronnen/lighthouse-seo-startpagina.html" target="_blank" rel="noopener">Nieuwe site, startpagina: SEO 100</a></li>
+            <li><a href="bronnen/lighthouse-seo-skinpen.html" target="_blank" rel="noopener">Nieuwe site, SkinPen-pagina: SEO 100</a></li>
+          </ul>
+          <p>Lighthouse 12.8.2, 3 december 2026, telefoon. Dezelfde site, zonder de demo-tag, zoals hij op pureclinics.nl komt te staan.</p>
+        </article>
+        <article class="src">
+          <h3>Overige controles</h3>
+          <ul>
+            <li><a href="https://www.pureclinics.nl/sitemap_index.xml" target="_blank" rel="noopener">Sitemap van pureclinics.nl</a></li>
+            <li><a href="https://pureclinics.savastana.com/website/sitemap.xml" target="_blank" rel="noopener">Sitemap van de nieuwe site</a></li>
+            <li><a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">Google-test voor gestructureerde gegevens</a></li>
+          </ul>
+          <p>Opgehaald van beide sites op 3 december 2026.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pure Clinics · Nijmegen &amp; Uden</span>
+      <span>Gemeten en opgesteld op 3 december 2026</span>
+    </footer>
+  </body>
+</html>

@@ -133,5 +133,5 @@ export function startParticles(list, names) {
       ctx.fillRect(p.x, p.y, 1.8 + speed * 1.4, 1.8 + speed * 1.4);
     }
     ctx.globalAlpha = 1;
-  });
+  }, canvas);
 }

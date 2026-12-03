@@ -1,8 +1,7 @@
 // Home: a short page that makes an impression and sends people on. The photo, the clinic in short, the brands we work
 // with, "where do you want to work on", the pages of the site as an index, the gift card, close-ups, reviews, booking.
-import { pointer, onFrame } from '../../fx/core.js';
+import { FINE, pointer, onFrame } from '../../fx/core.js';
 import { startHeroGL } from '../../fx/gl.js';
-import { buildLogoFromSquares } from '../../fx/loader.js';
 import { $, HERO, L, REDUCED, S, acties, activeCampaigns, img, link, money, onLang, state, untilLine } from '../core.js';
 import { brands, drift, effects, peek, reviews, ringCta, scan, statement, ticker } from '../parts.js';
 import { showGiftNote } from '../shell.js';
@@ -51,32 +50,18 @@ export function start() {
   });
 }
 
-// The loader counts while the fonts and the first photo arrive; the wordmark builds itself out of squares, then the
-// photo appears as dots that sharpen (after Lama Lama) and takes the light of the hour in Nijmegen (after Bruno Simon).
+// The page shows itself at once: the counting loader that held it back is gone (3 Dec 2026: Google measured four
+// seconds before the first words appeared on a phone). On a computer the photo then takes the light of the hour in
+// Nijmegen (after Bruno Simon), once the page has loaded and the browser has time; phones keep the plain photo.
 export async function after() {
-  const loader = $('#loader');
-  const count = $('#loader-count');
-  const arrived = Promise.all([document.fonts.ready, heroImg.decode().catch(() => {})]);
-  let loadedAll = false;
-  arrived.then(() => (loadedAll = true));
-  const squares = REDUCED ? Promise.resolve() : buildLogoFromSquares($('.loader-logo')).catch(() => $('.loader-logo').classList.add('crisp'));
-  if (REDUCED) $('.loader-logo').classList.add('crisp');
-  const t0 = performance.now();
-  await new Promise((resolve) => {
-    const step = (now) => {
-      const t = Math.min((now - t0) / (REDUCED ? 200 : 1500), 1);
-      const n = Math.round((loadedAll ? t : Math.min(t, 0.86)) * 100);
-      count.textContent = String(n);
-      if (n >= 100) resolve();
-      else requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-  await squares;
-  heroGL = await startHeroGL($('#hero-gl'), heroImg, pointer, onFrame).catch(() => null);
-  loader.classList.add('done');
-  heroGL?.reveal();
   requestAnimationFrame(() => document.body.classList.add('loaded'));
-  setTimeout(() => loader.remove(), 1400);
   showGiftNote(2200);
+  if (REDUCED || !FINE || innerWidth < 900) return;
+  const startLight = async () => {
+    heroGL = await startHeroGL($('#hero-gl'), heroImg, pointer, onFrame).catch(() => null);
+    heroGL?.reveal();
+  };
+  const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(startLight, { timeout: 2500 }) : setTimeout(startLight, 600));
+  if (document.readyState === 'complete') whenIdle();
+  else addEventListener('load', whenIdle, { once: true });
 }

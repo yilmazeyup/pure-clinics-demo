@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Behandeling · Pure Clinics</title>
     <meta name="theme-color" content="#f7f3ec" />
     <link rel="icon" href="../img/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/lexend-peta-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../css/fonts.css" />
     <link rel="stylesheet" href="../css/site.css" />
     <link rel="stylesheet" href="../css/fx.css" />
@@ -52,12 +53,12 @@
           <figure class="compare" id="compare">
             <img class="compare-na" id="compare-na" alt="" />
             <div class="compare-voor" id="compare-voor"><img alt="" /></div>
-            <div class="compare-handle" id="compare-handle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="compare-handle" id="compare-handle" role="slider" tabindex="0" aria-label="Voor en na vergelijken" data-t-label="compareSlider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
               <i></i><span data-t="before">Voor</span><span data-t="after">Na</span>
             </div>
           </figure>
           <div class="compare-side">
-            <div class="compare-pick" id="compare-pick" role="listbox"></div>
+            <div class="compare-pick" id="compare-pick" role="listbox" aria-label="Kies een resultaat" data-t-label="comparePick"></div>
             <p class="fine" data-t="resultsFine">Resultaten verschillen per persoon. Je huidtherapeut bespreekt in de intake wat je mag verwachten.</p>
           </div>
         </div>

@@ -19,6 +19,7 @@ import {
   priceLine,
   productLink,
   soldOut,
+  state,
   treatmentLink,
   treatmentOnline,
   treatments,
@@ -29,7 +30,10 @@ import { laserPackages, results } from '../parts.js';
 import { track } from '../track.js';
 import { productImage } from '../shell.js';
 
-const t = byId[params.get('id')];
+// The treatment's own page (behandeling/skinpen/) or the shared one opened the old way (behandeling/?id=skinpen).
+const t = byId[params.get('id') ?? location.pathname.match(/\/behandeling\/([^/]+)\/?$/)?.[1]];
+// Only what differs is written: the treatment's own page already carries its name and intro for search engines.
+const put = (el, v) => el && el.textContent !== v && (el.textContent = v);
 
 export function start() {
   if (!t) {
@@ -46,12 +50,12 @@ export function start() {
 
 function draw() {
   const i = t.info ?? {};
-  document.title = `${L(t.name)} · Pure Clinics`;
-  $('#t-crumb').textContent = L(t.name);
-  $('#t-cat').textContent = t.category === 'consult' ? S('cat_consult') : S('cat_' + t.category);
-  $('#t-name').textContent = L(t.name);
-  $('#t-intro').textContent = L(i.intro) || L(t.description);
-  $('#t-photo').src = photo(t.photo, false);
+  if (!(state.lang === 'nl' && document.querySelector('title[data-static]'))) document.title = `${L(t.name)} · Pure Clinics`;
+  put($('#t-crumb'), L(t.name));
+  put($('#t-cat'), t.category === 'consult' ? S('cat_consult') : S('cat_' + t.category));
+  put($('#t-name'), L(t.name));
+  put($('#t-intro'), L(i.intro) || L(t.description));
+  if (!$('#t-photo').src.endsWith(photo(t.photo, false).split('/').pop())) $('#t-photo').src = photo(t.photo, false);
 
   const facts = [
     i.sessions && [S('sessions'), L(i.sessions)],

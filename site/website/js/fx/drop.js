@@ -160,5 +160,5 @@ export function startDrop() {
     right.style.transform = wide ? `translate(${(1 - t) * 30}vw, -50%)` : `translate(-50%, -50%) translateX(${(1 - t) * 40}vw)`;
     eyebrow.style.opacity = String(smoothstep(0.3, 0.5, p));
     note.style.opacity = String(smoothstep(0.62, 0.8, p));
-  });
+  }, stage);
 }

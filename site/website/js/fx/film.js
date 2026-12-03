@@ -52,7 +52,7 @@ export function startFilm(t) {
     track.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     chapter.textContent = chapterName(Math.min(n - 1, Math.floor(at)));
     time.textContent = `${Math.round(p * 100)}%`;
-  });
+  }, section);
 
   // Drag the playhead: the page scrolls to that moment of the film.
   const seek = (p) => {

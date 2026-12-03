@@ -73,8 +73,28 @@ addEventListener(
 /* ---------- Frame loop ---------- */
 
 const hooks = [];
-/** Runs fn(time, scrollY) on every frame. */
-export const onFrame = (fn) => hooks.push(fn);
+// An effect that belongs to one part of the page runs only while that part is on (or near) the screen: the browser
+// tells us when it comes and goes, so effects far away neither measure the page nor restyle it on every frame (a
+// phone spent seconds on that while the home page opened, PageSpeed 3 Dec 2026).
+const byElement = new Map();
+const nearScreen = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) for (const h of byElement.get(e.target) ?? []) h.on = e.isIntersecting;
+  },
+  { rootMargin: '200px 0px' },
+);
+/** Runs fn(time, scrollY) on every frame; with an element, only while that element is near the screen. */
+export const onFrame = (fn, el) => {
+  const h = { fn, on: !el };
+  hooks.push(h);
+  if (el) {
+    if (!byElement.has(el)) {
+      byElement.set(el, []);
+      nearScreen.observe(el);
+    }
+    byElement.get(el).push(h);
+  }
+};
 let lastY = scrollY;
 function frame(time) {
   if (scroll.animating) {
@@ -88,13 +108,14 @@ function frame(time) {
   const y = scrollY;
   scroll.velocity = lerp(scroll.velocity, y - lastY, 0.2);
   lastY = y;
-  for (const fn of hooks) {
+  for (const h of hooks) {
+    if (!h.on) continue;
     // One effect that fails must not stop the others.
     try {
-      fn(time, y);
+      h.fn(time, y);
     } catch (e) {
       console.error(e);
-      hooks.splice(hooks.indexOf(fn), 1);
+      hooks.splice(hooks.indexOf(h), 1);
     }
   }
   requestAnimationFrame(frame);

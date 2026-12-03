@@ -200,7 +200,7 @@ export async function startHeroGL(canvas, img, pointer, onFrame) {
     gl.uniform1f(U.sunStrength, light.strength);
     gl.uniform1f(U.time, (now - t0) / 1000);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  });
+  }, canvas);
   canvas.classList.add('ready');
   return {
     /** Lets the dots sharpen into the photo. */

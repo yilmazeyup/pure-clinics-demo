@@ -1,6 +1,7 @@
 // The frame of every page: header with the menu, language and palette, the cart, the gift card note, the booking bar
 // and the footer with both clinics. Pages bring their own <main>; this file fills #header, #menu and #footer.
 import { LANGS, LANG_NAMES } from '../i18n.js';
+import { STATIC_TREATMENTS } from './static-pages.js';
 import { logoSvg } from '../logo.js';
 import { onFrame, scroll } from '../fx/core.js';
 import {
@@ -99,7 +100,7 @@ function drawFrame() {
     <div class="footer-cols" id="footer-places"></div>
     <div class="footer-cols footer-links">
       <div><p class="footer-kicker">Pure Clinics</p><p class="footer-nav">${navLinks([...NAV, ...MORE])}<a href="${link('afspraak/')}" data-t="ctaBook"></a><a href="${link('account/')}" data-t="myPure"></a></p></div>
-      <div><p class="footer-kicker" data-t="footFollow"></p><p><a href="https://www.instagram.com/pureclinics_/" target="_blank" rel="noopener">Instagram</a><br /><a href="https://www.facebook.com/pureclinics.huidtherapie" target="_blank" rel="noopener">Facebook</a></p></div>
+      <div><p class="footer-kicker" data-t="footFollow"></p><p class="footer-social"><a href="https://www.instagram.com/pureclinics_/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/pureclinics.huidtherapie" target="_blank" rel="noopener">Facebook</a></p></div>
       <div><p class="footer-kicker" data-t="footAlso"></p><p><a href="${BASE}../app/" data-t="footApp"></a></p></div>
     </div>
     <div class="footer-mark" data-logo aria-hidden="true"></div>
@@ -131,15 +132,55 @@ function drawFrame() {
 
 /* ---------- Texts ---------- */
 
+// A page whose <title data-static> was written for search engines keeps that Dutch title; other languages get theirs.
+const ownTitle = document.querySelector('title[data-static]')?.textContent ?? null;
+
+/**
+ * The address search engines should keep for this page in this language (canonical), and the same page in the other
+ * languages (hreflang). Set here, not in the HTML, because the language is part of the address (?lang=en).
+ */
+export function seoLinks() {
+  const here = new URL(location.href);
+  const page = new URL(here.origin + here.pathname);
+  // A treatment opened the old way (behandeling/?id=x) points to its own page (behandeling/x/), if it has one.
+  const id = here.searchParams.get('id');
+  if (id && /\/behandeling\/$/.test(here.pathname) && STATIC_TREATMENTS.includes(id)) page.pathname += `${id}/`;
+  else if (id) page.searchParams.set('id', id);
+  const at = (lang) => {
+    const u = new URL(page);
+    if (lang !== 'nl') u.searchParams.set('lang', lang);
+    return u.href;
+  };
+  const put = (rel, href, lang) => {
+    const sel = lang ? `link[rel="${rel}"][hreflang="${lang}"]` : `link[rel="${rel}"]:not([hreflang])`;
+    let el = document.head.querySelector(sel);
+    if (!el) {
+      el = document.createElement('link');
+      el.rel = rel;
+      if (lang) el.hreflang = lang;
+      document.head.append(el);
+    }
+    if (el.href !== href) el.href = href;
+  };
+  put('canonical', at(state.lang));
+  for (const l of LANGS) put('alternate', at(l), l);
+  put('alternate', at('nl'), 'x-default');
+}
+
 export function applyTexts() {
   root.lang = state.lang;
   root.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   const title = document.body.dataset.title;
-  document.title = title ? `${S(title)} · Pure Clinics` : S('pageTitle');
+  if (ownTitle && state.lang === 'nl') document.title = ownTitle;
+  else document.title = title ? `${S(title)} · Pure Clinics` : S('pageTitle');
+  seoLinks();
+  // Only text that changes is written: rewriting the same Dutch words made the browser paint the opening lines again
+  // once the scripts had run, so Google measured the page as seconds slower than it is.
   $$('[data-t]').forEach((el) => {
     const v = S(el.dataset.t);
-    if (el.hasAttribute('data-html')) el.innerHTML = v;
-    else el.textContent = v;
+    if (el.hasAttribute('data-html')) {
+      if (el.innerHTML !== v) el.innerHTML = v;
+    } else if (el.textContent !== v) el.textContent = v;
   });
   $$('[data-t-label]').forEach((el) => el.setAttribute('aria-label', S(el.dataset.tLabel)));
   $$('.lines').forEach((el) => splitWords(el, 'wd'));
@@ -343,15 +384,16 @@ export function startShell() {
   const noBar = ['booking', 'checkout', 'account'].includes(page);
   let lastY = scrollY;
   function onScroll() {
+    // Measure first, then change classes: measuring after a change makes the browser lay the page out again.
     const y = scrollY;
     const vh = innerHeight;
     const heroH = photoHero?.offsetHeight ?? 0;
+    const br = bookSection?.getBoundingClientRect();
     const over = !!photoHero && state.study !== 'karamel' && y < heroH - 80 && menu.hidden;
     header.classList.toggle('over-photo', over);
     header.classList.toggle('solid', !over);
     header.classList.toggle('hide', y > lastY && y > vh && menu.hidden);
     lastY = y;
-    const br = bookSection?.getBoundingClientRect();
     bookBar.classList.toggle('show', !noBar && y > vh * 0.6 && (!br || br.top > vh));
   }
   addEventListener('scroll', onScroll, { passive: true });

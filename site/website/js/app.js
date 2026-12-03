@@ -39,7 +39,7 @@ watch();
 startTracking(page);
 // Campaigns and the gift card offer as Pure keeps them in Huidly; the page redraws if they differ from the site's copy.
 refreshFromHuidly().then((changed) => changed && redraw());
-// The home page opens with its loader and shows the gift card note itself, once the loader is gone.
+// The home page shows the gift card note itself (site/pages/home.js, after()).
 if (page !== 'home') {
   requestAnimationFrame(() => document.body.classList.add('loaded'));
   showGiftNote(1400);

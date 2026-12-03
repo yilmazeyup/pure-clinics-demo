@@ -1054,7 +1054,8 @@
   font-family: var(--serif);
   font-size: clamp(34px, 5vw, 76px);
   line-height: 1;
-  color: var(--cream);
+  /* on the ivory pages (the dark band of the first one-page site is gone): ink, so the line can be read */
+  color: var(--ink);
 }
 .era-switch button {
   border: 0;
@@ -1062,14 +1063,14 @@
   padding: 0;
   font: inherit;
   font-style: italic;
-  color: rgb(246 239 230 / 0.45);
+  color: var(--muted);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: color 0.4s, border-color 0.4s;
 }
 .era-switch button[aria-pressed='true'],
 .era-switch button:hover {
-  color: var(--taupe);
+  color: var(--accent);
   border-color: currentColor;
 }
 

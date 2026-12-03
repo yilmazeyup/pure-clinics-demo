@@ -111,7 +111,7 @@ export function ticker() {
     if (x <= -half) x += half;
     if (x > 0) x -= half;
     el.style.transform = `translate3d(${x}px,0,0) skewX(${clamp(-v * 0.25, -8, 8)}deg)`;
-  });
+  }, el);
 }
 
 /* ---------- The welcome statement lights up word by word ---------- */
@@ -129,8 +129,8 @@ export function statement() {
     if (r.bottom < -200 || r.top > innerHeight + 200) return;
     const p = clamp((innerHeight * 0.82 - r.top) / (r.height + innerHeight * 0.3));
     const n = words.length;
-    words.forEach((w, i) => w.style.setProperty('--o', REDUCED ? 1 : clamp(p * (n + 2) - i, 0.16, 1)));
-  });
+    words.forEach((w, i) => w.style.setProperty('--o', REDUCED ? 1 : clamp(p * (n + 2) - i, 0.7, 1)));
+  }, el);
 }
 
 /* ---------- Close-ups drift sideways with the scroll ---------- */
@@ -146,7 +146,7 @@ export function drift() {
     const target = -p * Math.max(0, track.scrollWidth - innerWidth);
     now += (target - now) * (REDUCED ? 1 : 0.08);
     track.style.setProperty('--drift', `${now.toFixed(1)}px`);
-  });
+  }, box);
 }
 
 /* ---------- Huidscan: tap what you recognise; the route lists the treatments named for most choices first ---------- */
@@ -227,7 +227,7 @@ export function scan() {
       fp.x = nx;
       fp.y = lerp(fp.y, pointer.y, 0.12);
       float.style.transform = `translate3d(${fp.x}px, ${fp.y}px, 0) translate(-50%, -50%) rotate(${clamp(fp.vx * 0.6, -12, 12)}deg)`;
-    });
+    }, list);
   }
 }
 
@@ -292,7 +292,7 @@ export function rooms() {
         im.style.setProperty('--px', `${((-(r.left + r.width / 2 - innerWidth / 2) / innerWidth) * 30).toFixed(1)}px`);
       }
     }
-  });
+  }, section);
   addEventListener('resize', size);
   addEventListener('load', size);
   onLang(draw);
@@ -355,7 +355,7 @@ export function peek(listEl, rowSel) {
     pk.x = lerp(pk.x, pointer.x + 140, 0.14);
     pk.y = lerp(pk.y, pointer.y - 40, 0.14);
     el.style.transform = `translate3d(${pk.x}px, ${pk.y}px, 0) translate(-50%, -50%) scale(${el.classList.contains('on') ? 1 : 0.4})`;
-  });
+  }, listEl);
 }
 
 /* ---------- Laser packages: Pure's own package prices (women, men, students) ---------- */
@@ -624,7 +624,7 @@ export function ringCta() {
     if (r.top > innerHeight || r.bottom < 0) return;
     const p = smoothstep(innerHeight, innerHeight * 0.55, r.top);
     el.style.transform = `translate3d(0, ${((1 - p) * 60).toFixed(1)}px, 0) scale(${(0.9 + p * 0.1).toFixed(3)})`;
-  });
+  }, el);
 }
 
 /* ---------- Effects from the first site ---------- */

@@ -10,13 +10,13 @@
   --band-ink: #3f3128;
   --ink: #3f3128;
   --body: #67564a;
-  --muted: #948372;
+  --muted: #75624f; /* 5.2:1 on the ivory: small grey-brown text stays readable (WCAG AA) */
   --accent: #6f3a22;
   --line: #e6dccf;
   --deep: #8c6e58;
   --on-deep: #fbf7f1;
   --on-deep-muted: #eadfcf;
-  --footer: #8c6e58;
+  --footer: #6f5241; /* mocha: light text on it reaches 5.7:1 */
   --serif: 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --wide: 'Lexend Peta', 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
@@ -37,13 +37,13 @@
   --band-ink: #3f3128;
   --ink: #3f3128;
   --body: #645346;
-  --muted: #8f7b69;
+  --muted: #73604e; /* 5:1 on the caramel paper */
   --accent: #6f3a22;
   --line: #e2d5c4;
   --deep: #9c7b63;
   --on-deep: #fbf7f1;
   --on-deep-muted: #efe2d0;
-  --footer: #9c7b63;
+  --footer: #7a5c46; /* 4.9:1 for the light text */
   --serif: 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --wide: 'Lexend Peta', 'Lexend', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
@@ -64,7 +64,7 @@
   --band-ink: #fbf5ef;
   --ink: #3f3128;
   --body: #67564a;
-  --muted: #948372;
+  --muted: #75624f; /* 5.2:1 on the ivory: small grey-brown text stays readable (WCAG AA) */
   --accent: #6f3a22;
   --line: #e6dccf;
   --deep: #6f3a22;
@@ -718,9 +718,14 @@ section {
   padding: clamp(90px, 12vw, 180px) var(--gut) clamp(60px, 8vw, 120px);
 }
 
+/* Words not yet lit stay readable: 0.7 keeps 4.6:1 against the ivory (WCAG AA), the lit ones go to full ink. */
 .statement .w {
-  opacity: var(--o, 0.16);
+  opacity: var(--o, 0.7);
   transition: opacity 0.3s linear;
+}
+/* The walnut accent is lighter than the ink, so its words never go below 0.8 (4.9:1). */
+.statement em .w {
+  opacity: max(var(--o, 0.8), 0.8);
 }
 
 .philosophy {
@@ -1738,6 +1743,13 @@ section {
   font-size: 14px;
 }
 
+/* Instagram and Facebook as touch targets of at least 24 px with room between them. */
+.footer-social a {
+  display: block;
+  width: fit-content;
+  padding: 5px 0;
+}
+
 .footer-links {
   margin-top: 40px;
   padding-top: 32px;
@@ -1748,7 +1760,7 @@ section {
   font-size: 11.5px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgb(233 223 210 / 0.6);
+  color: rgb(233 223 210 / 0.9);
   margin-bottom: 12px;
 }
 
@@ -1756,7 +1768,7 @@ section {
   border-collapse: collapse;
   font-size: 13px;
   margin-top: 10px;
-  color: rgb(233 223 210 / 0.8);
+  color: rgb(233 223 210 / 0.92);
 }
 
 .footer td {
@@ -1783,7 +1795,7 @@ section {
   max-width: var(--max);
   margin: 0 auto;
   font-size: 12px;
-  color: rgb(233 223 210 / 0.5);
+  color: rgb(233 223 210 / 0.9); /* 4.7:1 on the mocha footer */
 }
 
 /* ---------- Treatment sheet ---------- */
@@ -2078,6 +2090,33 @@ section {
 .rise.in {
   opacity: 1;
   transform: none;
+}
+
+/* The home page's opening words come in by themselves at the first paint, without waiting for the scripts. */
+.hero .rise {
+  animation: hero-rise 1s var(--ease) both;
+}
+.hero .eyebrow.rise {
+  animation-delay: 60ms;
+}
+.hero .lede.rise {
+  animation-delay: 160ms;
+}
+.hero .hero-actions.rise {
+  animation-delay: 260ms;
+}
+.hero .g-chip.rise {
+  animation-delay: 360ms;
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .lines .wd {

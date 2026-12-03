@@ -4,6 +4,7 @@ import { LANGS, STRINGS } from '../i18n.js';
 import '../../../lang.js';
 import { PAGE_STRINGS } from '../i18n-pages.js';
 import { API } from './api.js';
+import { STATIC_TREATMENTS } from './static-pages.js';
 
 /** The website's root folder (…/website/), whatever page we are on. */
 export const BASE = new URL('../../', import.meta.url).href;
@@ -91,7 +92,9 @@ export function link(path = '', query = {}) {
   for (const [k, v] of Object.entries(query)) if (v != null && v !== '') u.searchParams.set(k, v);
   return u.pathname + u.search + u.hash;
 }
-export const treatmentLink = (id) => link('behandeling/', { id });
+// A treatment with its own page (behandeling/<id>/, made by scripts/website-pages.mjs) is linked there, so search
+// engines see one address per treatment; one that only Huidly knows yet opens the shared page.
+export const treatmentLink = (id) => (STATIC_TREATMENTS.includes(id) ? link(`behandeling/${id}/`) : link('behandeling/', { id }));
 export const productLink = (id) => link('product/', { id });
 export const bookLink = (id = 'consult') => link('afspraak/', { behandeling: id });
 export const img = (path) => BASE + 'img/' + path;

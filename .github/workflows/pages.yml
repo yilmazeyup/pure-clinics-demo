@@ -57,7 +57,12 @@ jobs:
 
       - name: Add the start page
         run: |
+          # Every treatment of the website gets its own page (behandeling/<id>/) from the site's data.
+          node scripts/website-pages.mjs
           cp -R site/. _site/
+          # Link previews, structured data, sitemap.xml and robots.txt need the site's full address. --noindex keeps
+          # this demo copy out of search results next to pureclinics.nl; drop it when the site runs on Pure's domain.
+          node scripts/website-seo.mjs _site/website https://pureclinics.savastana.com/website/ --noindex
           touch _site/.nojekyll
           # The demo uses fictional data, so keep the app out of search results too.
           sed -i 's#<head>#<head><meta name="robots" content="noindex, nofollow" />#' _site/app/index.html

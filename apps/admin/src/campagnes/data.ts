@@ -206,7 +206,7 @@ const CHRISTMAS_MAIL: Block[] = [
   para(
     'Verras jezelf of iemand anders deze kerst met de huidverzorging van ZO Skin Health. Speciaal voor de feestdagen hebben we twee mooie kits samengesteld!',
   ),
-  offer('✨ THE CLEAR SKIN KIT – A fresh start for your skin! 🎄', 'Speciaal voor de onzuivere en acnegevoelige huid.', [price('', '€150', '€125')]),
+  offer('✨ THE CLEAR SKIN KIT – A fresh start for your skin! 🎄', 'Speciaal voor de onzuivere en acnegevoelige huid.', [price('', '€163,90', '€125')]),
   offer(
     '✨ THE ULTIMATE SKIN GLOW KIT – A little Christmas love for every skin!',
     'Een complete skincarekit voor alle huidtypes, voor een gezonde, stralende huid.',
@@ -230,7 +230,7 @@ const CHRISTMAS_MAIL: Block[] = [
 const ONE_WEEK_MAIL: Block[] = [
   heading('NOG ÉÉN WEEK: JE KERSTKIT 🎄'),
   para('Hoi *|FNAME|*, de kerstacties lopen bijna af. Nog één week kies je een kit van ZO Skin Health met kerstkorting:'),
-  offer('✨ THE CLEAR SKIN KIT', 'Voor de onzuivere en acnegevoelige huid.', [price('', '€150', '€125')]),
+  offer('✨ THE CLEAR SKIN KIT', 'Voor de onzuivere en acnegevoelige huid.', [price('', '€163,90', '€125')]),
   offer('✨ THE ULTIMATE SKIN GLOW KIT', 'Voor alle huidtypes.', [price('', '€202,90', '€169')], 'Inclusief een leuk extraatje van Pure Clinics! 🎁'),
   offer('✨ THE EVEN SKIN KIT', 'Voor de huid met pigmentatie en een ongelijkmatige teint.', [price('', '€242', '€199')]),
   para('🎁 Liever iets cadeau geven? Bij een cadeaubon t.w.v. €100 ontvang je €15 cadeau van ons.'),

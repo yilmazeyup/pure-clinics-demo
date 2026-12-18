@@ -52,10 +52,37 @@ export const updatePost = (id: string, patch: Partial<SoDraft>) =>
 export const deletePost = (id: string) => teamCall<{ ok: true }>(`/social/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 /** Sends one image or video; checks type and size first so the person hears it before the upload starts. */
-export function uploadMedia(file: File): Promise<SoMedia> {
-  if (!FILE_TYPES.includes(file.type)) return Promise.reject(new SoError(415, 'bad-type'));
-  if (file.size > MAX_FILE) return Promise.reject(new SoError(413, 'too-large'));
-  return teamCall<{ media: SoMedia }>('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file }).then((r) => ({ ...r.media, url: fileUrl(r.media.url) }));
+/** Smaller files go as the body; Huidly on AWS takes at most about 4 MB in one request. */
+const STAGE_FROM = 4 * 1024 * 1024;
+
+/**
+ * Sends a picture or film to Huidly. A big one (a reel) goes to Huidly's file storage first, in two steps (Huidly's
+ * docs/customer-api.md, "Big files"): a slot from `/uploads`, the file to that address, then `/media` with the slot's
+ * id instead of the file. Where Huidly has no slots (404), the file goes as the body, as before.
+ */
+export async function uploadMedia(file: File): Promise<SoMedia> {
+  if (!FILE_TYPES.includes(file.type)) throw new SoError(415, 'bad-type');
+  if (file.size > MAX_FILE) throw new SoError(413, 'too-large');
+  const done = (r: { media: SoMedia }) => ({ ...r.media, url: fileUrl(r.media.url) });
+  if (file.size > STAGE_FROM) {
+    let slot: { id: string; url: string; fields: Record<string, string>; max: number } | null = null;
+    try {
+      slot = (await teamCall<{ upload: { id: string; url: string; fields: Record<string, string>; max: number } }>('/uploads', { method: 'POST' })).upload;
+    } catch (error) {
+      if (!(error instanceof SoError && error.status === 404)) throw error;
+    }
+    if (slot) {
+      if (file.size > slot.max) throw new SoError(413, 'too-large');
+      const form = new FormData();
+      for (const [key, value] of Object.entries(slot.fields)) form.append(key, value);
+      // The file comes last: the storage reads the fields before it.
+      form.append('file', file);
+      const sent = await fetch(slot.url, { method: 'POST', body: form, credentials: 'omit', cache: 'no-store' });
+      if (!sent.ok) throw new SoError(sent.status, 'upload-failed');
+      return done(await teamCall<{ media: SoMedia }>('/media', { method: 'POST', headers: { 'Content-Type': file.type, 'X-Huidly-Upload': slot.id } }));
+    }
+  }
+  return done(await teamCall<{ media: SoMedia }>('/media', { method: 'POST', headers: { 'Content-Type': file.type }, body: file }));
 }
 
 // ── Dutch time ────────────────────────────────────────────────────────────

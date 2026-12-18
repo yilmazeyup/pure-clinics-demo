@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pure Clinics · Ziyaretçi analizi</title>
+    <script src="../../lang.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500&family=Lexend+Peta:wght@200;300&display=swap" />
+    <style>
+      /* Why pureclinics.nl gets fewer visitors: an outside look, 18 Dec 2026.
+         Same family as the work notes: cream and walnut, Lexend, the whole width of the screen. */
+      :root {
+        --bg: #f6efe6;
+        --paper: #fdfaf5;
+        --ink: #3f3128;
+        --body: #5e4c40;
+        --muted: #75624f;
+        --line: #e5d9ca;
+        --walnut: #6f3a22;
+        --walnut-soft: #efe2d4;
+        --good: #2f6b45;
+        --mid: #9a5b14;
+        --low: #a3352b;
+        --pad: clamp(20px, 4vw, 64px);
+        --text: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+        --wide: 'Lexend Peta', 'Lexend', ui-sans-serif, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--bg); color: var(--body); font: 300 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+      a { color: var(--walnut); }
+      h1, h2, h3 { color: var(--ink); font-weight: 200; margin: 0; }
+      b, strong { color: var(--ink); font-weight: 400; }
+      .cap { font: 300 11px/1.4 var(--wide); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+
+      .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .mark { font: 300 15px/1 var(--wide); letter-spacing: 0.32em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+      .mark b { font-weight: 400; }
+      .top .end { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
+      .top nav { display: flex; gap: clamp(12px, 2.4vw, 32px); flex-wrap: wrap; justify-content: flex-end; }
+      .top nav a { color: var(--body); text-decoration: none; font-size: 14px; }
+      .langs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); background: var(--paper); }
+      .langs a { font-size: 12px; letter-spacing: 0.08em; line-height: 1; padding: 6px 9px; color: var(--muted); text-decoration: none; }
+      .langs a[aria-current] { background: var(--ink); color: var(--bg); }
+
+      .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--pad); padding: clamp(40px, 6vw, 96px) var(--pad) clamp(32px, 4vw, 56px); align-items: end; }
+      .intro h1 { font-size: clamp(36px, 5.2vw, 76px); line-height: 1.02; letter-spacing: -0.035em; margin-top: 14px; }
+      .intro h1 em { font-style: normal; color: var(--walnut); }
+      .intro .lead { margin: 0; font-size: clamp(16px, 1.4vw, 19px); }
+      .intro .how { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+      section.block { padding: clamp(36px, 5vw, 72px) var(--pad); border-top: 1px solid var(--line); }
+      .head { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: var(--pad); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
+      .head h2 { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin-top: 10px; }
+      .head p { margin: 0; max-width: 720px; }
+
+      /* Scoreboard: the two sites side by side, phone and computer */
+      .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .site { background: var(--paper); border: 1px solid var(--line); padding: clamp(18px, 2vw, 28px); }
+      .site.new { border-color: var(--walnut); box-shadow: inset 0 3px 0 var(--walnut); }
+      .site h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 300; }
+      .site .url { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+      .scores { width: 100%; border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+      .scores th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 0 8px 12px; }
+      .scores th:first-child { text-align: left; padding-left: 0; }
+      .scores td { padding: 12px 0 12px 12px; border-top: 1px solid var(--line); text-align: right; }
+      .scores td:first-child { text-align: left; padding-left: 0; color: var(--ink); }
+      .pill { display: inline-grid; place-items: center; min-width: 52px; padding: 4px 10px; border-radius: 999px; font-weight: 400; font-size: 18px; }
+      .pill.g { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+      .pill.m { color: var(--mid); background: color-mix(in srgb, var(--mid) 12%, transparent); }
+      .pill.l { color: var(--low); background: color-mix(in srgb, var(--low) 12%, transparent); }
+      .note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+      .note sup, td sup { font-size: 11px; color: var(--walnut); }
+
+      /* Speed in seconds */
+      .speed { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .speed th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; vertical-align: bottom; }
+      .speed td { padding: 14px 12px 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .speed td:first-child { color: var(--ink); }
+      .speed td small { display: block; color: var(--muted); font-size: 13px; }
+      .speed .win { color: var(--good); font-weight: 400; }
+
+      /* Checks beyond the score */
+      .checks { width: 100%; border-collapse: collapse; }
+      .checks th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; }
+      .checks td { padding: 12px 12px 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .checks td:first-child { color: var(--ink); width: 38%; }
+      .yes::before { content: '✓ '; color: var(--good); font-weight: 400; }
+      .no::before { content: '– '; color: var(--low); font-weight: 400; }
+
+      .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad); }
+      .two h3 { font-size: 22px; font-weight: 300; margin-bottom: 12px; }
+      .two ul, .steps { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+      .steps { padding-left: 22px; }
+
+      .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .src { background: var(--paper); border: 1px solid var(--line); padding: 20px; }
+      .src h3 { font-size: 18px; font-weight: 300; margin-bottom: 10px; }
+      .src ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+      .src p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+      footer { padding: 32px var(--pad) 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+      @media (max-width: 1100px) {
+        .sources { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 760px) {
+        .top nav { display: none; }
+        .intro, .head, .two, .board, .sources { grid-template-columns: 1fr; }
+        .speed th:nth-child(4), .speed td:nth-child(4) { display: none; }
+        .checks td:first-child { width: auto; }
+      }
+    
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
+      .stat { background: var(--paper); border: 1px solid var(--line); padding: clamp(16px, 1.8vw, 24px); }
+      .stat b { display: block; font: 200 clamp(34px, 3.6vw, 52px)/1 var(--text); color: var(--walnut); letter-spacing: -0.03em; }
+      .stat span { display: block; margin-top: 10px; font-size: 14px; }
+      .lvl { display: inline-block; font: 300 10px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px; }
+      .lvl.h { color: var(--low); background: color-mix(in srgb, var(--low) 10%, transparent); }
+      .lvl.m { color: var(--mid); background: color-mix(in srgb, var(--mid) 12%, transparent); }
+      .lvl.c { color: var(--muted); background: var(--walnut-soft); }
+      .checks td small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+      @media (max-width: 1100px) { .stats { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 760px) {
+        .checks thead { display: none; }
+        .checks tr { display: block; border-top: 1px solid var(--line); padding: 14px 0; }
+        .checks td { display: block; border-top: 0; padding: 4px 0; width: auto; }
+        .checks td:first-child { width: auto; }
+        .intro h1 { font-size: clamp(30px, 8.4vw, 44px); overflow-wrap: anywhere; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="mark" href="../../"><b>PURE</b> CLINICS</a>
+      <div class="end">
+        <nav aria-label="Bölümler">
+          <a href="#nedenler">Olası nedenler</a>
+          <a href="#seo">SEO zayıflıkları</a>
+          <a href="#plan">Ne yapalım</a>
+          <a href="#gerekenler">Bize gerekenler</a>
+          <a href="#bronnen">Kaynaklar</a>
+        </nav>
+        <div class="langs" role="group" aria-label="Dil">
+          <a href="tr.html" data-pure-lang="tr" lang="tr" title="Türkçe" aria-current="page">TR</a>
+          <a href="index.html?lang=nl" data-pure-lang="nl" lang="nl" title="Nederlands">NL</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="cap">Ziyaretçi analizi · 18 Aralık 2026</div>
+        <h1>pureclinics.nl’ye neden daha az ziyaretçi geliyor? <em>Dışarıdan görebildiklerimiz.</em></h1>
+      </div>
+      <div>
+        <p class="lead">Google Analytics’e ve Google Search Console’a erişimimiz yok. Bu yüzden bu bir ön analiz: sitenin herkese açık hali, Google’ın son iki aydaki değişiklikleri ve kendi teknik kontrollerimiz. Kesin nedeni ve tarihi görmek için en alttaki erişimler yeterli.</p>
+        <p class="how">18 Aralık 2026’da kontrol edildi. 3 Aralık’taki <a href="../tr.html">site karşılaştırmasının</a> devamıdır.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="stats">
+        <div class="stat"><b>2</b><span>site aynı tedaviler için yarışıyor: pureclinics.nl ve purelaserclinic.nl</span></div>
+        <div class="stat"><b>22</b><span>eski sayfa adresi yönlendirilmeden kapanmış (404)</span></div>
+        <div class="stat"><b>0</b><span>sayfa başlığında Nijmegen ya da Uden geçiyor</span></div>
+        <div class="stat"><b>%84</b><span>görselde açıklama (alt) metni yok</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="nedenler">
+      <div class="head">
+        <div>
+          <div class="cap">Olası nedenler</div>
+          <h2>Düşüşün en olası beş nedeni.</h2>
+        </div>
+        <p>Hangisinin ağır bastığı, düşüşün hangi tarihte başladığına ve hangi kanalda (Google araması, reklam, sosyal medya) olduğuna bağlı. Her nedenin yanında nasıl kontrol edileceğini yazdık.</p>
+      </div>
+      <table class="checks">
+        <thead><tr><th scope="col">Neden</th><th scope="col">Ne gördük</th><th scope="col">Nasıl doğrulanır</th></tr></thead>
+        <tbody>
+          <tr><td><span class="lvl h">Güçlü olasılık</span><br>Google’ın iki büyük güncellemesi</td><td>Google’ın Kasım 2026 güncellemesi 10–24 Kasım arasında yayıldı. Aralık 2026 güncellemesi 24 Kasım’da duyuruldu ve şu an sürüyor. Aynı haftalarda pureclinics.nl’de yaklaşık 20 tedavi sayfası değiştirilmiş (6–27 Kasım); Google bu sayfaları yeniden değerlendiriyor.</td><td><small>Search Console’da Google’dan gelen tıklamalar 10 Kasım’dan sonra düştü mü? Hangi sayfalar düştü?</small></td></tr>
+          <tr><td><span class="lvl h">Güçlü olasılık</span><br>Google’ın yapay zekâ cevapları</td><td>Google Ekim 2025’ten beri Felemenkçe AI Mode sunuyor ve aramaların üstünde yapay zekâ özetleri gösteriyor. “Peeling nedir”, “acne behandeling” gibi bilgi aramalarında cevap Google’da veriliyor, siteye tıklama azalıyor. Araştırmalar bu aramalarda tıklamaların %15 ile %58 arasında düştüğünü gösteriyor. Pure’un tedavi sayfaları uzun bilgi sayfaları; en çok etkilenen tür bu. “Laser ontharen Nijmegen” gibi yerel aramalar daha az etkileniyor.</td><td><small>Search Console’da görünüm sayısı aynı kalıp tıklama mı düştü? Öyleyse neden budur.</small></td></tr>
+          <tr><td><span class="lvl m">Olası</span><br>Ölçüm: çerez izni</td><td>Sitede Cookiebot var. Ziyaretçi çerezleri kabul etmezse Google Analytics onu tam saymıyor. Çerez bandı ya da ayarı değiştiyse veya kabul edenler azaldıysa, gerçek ziyaretçi değil ölçülen ziyaretçi düşer.</td><td><small>Google Analytics düşerken Search Console’daki tıklamalar ve randevu sayısı da aynı oranda düştü mü? Düşmediyse sorun ölçümde.</small></td></tr>
+          <tr><td><span class="lvl m">Olası</span><br>Reklamlar</td><td>Google Ads ziyaretçileri de toplam trafiğe dahil. Black Friday ve Noel kampanyalarının bütçesi bittiyse ya da reklam ayarları değiştiyse toplam düşer.</td><td><small>Google Analytics’te kanal kanal bakmak: düşen organik arama mı, ücretli reklam mı?</small></td></tr>
+          <tr><td><span class="lvl c">Kontrol edilmeli</span><br>Mevsim</td><td>Aralık tatil ayı; bazı tedavilerde aramalar azalır.</td><td><small>Geçen yılın aynı haftalarıyla karşılaştırmak.</small></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block" id="seo">
+      <div class="head">
+        <div>
+          <div class="cap">SEO zayıflıkları</div>
+          <h2>Reklam verilse bile ücretsiz trafiği kısan noktalar.</h2>
+        </div>
+        <p>Reklam durduğu anda ziyaretçi Google’dan ücretsiz gelmeli. pureclinics.nl’de buna engel olan noktalar, en önemlisinden başlayarak:</p>
+      </div>
+      <table class="checks">
+        <thead><tr><th scope="col">Kontrol</th><th scope="col">pureclinics.nl’de durum</th><th scope="col">Neden önemli</th></tr></thead>
+        <tbody>
+          <tr><td>İkinci site</td><td class="no">Eski marka purelaserclinic.nl (“Pure Laserclinic”) hâlâ ayrı bir site olarak açık: aynı tedaviler, aynı iki şehir. 2023’ten beri güncellenmemiş, eski yazılımla çalışıyor ve pureclinics.nl’ye yönlenmiyor.</td><td><small>Google iki siteyi ayrı değerlendiriyor; güç ikiye bölünüyor ve eski bilgi ya da fiyat görünebiliyor.</small></td></tr>
+          <tr><td>Yerel sinyaller</td><td class="no">59 sayfanın hiçbirinin başlığında ve ana başlığında Nijmegen ya da Uden geçmiyor. İki şehir için ayrı sayfa yok. Google’a iki kliniğin adresi ve açılış saatleri yapılandırılmış veri olarak verilmiyor.</td><td><small>Değerli aramalar yerel: “huidtherapeut Nijmegen”, “laser ontharen Uden”.</small></td></tr>
+          <tr><td>Kapanan sayfalar</td><td class="no">22 eski adres yönlendirilmeden 404 veriyor: botox, fillers, HIFU, eski randevu sayfaları ve haber yazıları.</td><td><small>Bu adreslere gelen bağlantılar ve Google’daki sıraları kayboldu.</small></td></tr>
+          <tr><td>Sayfa başlıkları</td><td class="no">59 başlığın 56’sı 60 karakterden uzun ve hepsi aynı ekle bitiyor: “– Pure Clinics | Huidtherapie en definitieve ontharing”.</td><td><small>Google uzun başlıkları kesiyor; arama sonucunda tedavi ve şehir öne çıkmıyor.</small></td></tr>
+          <tr><td>Açıklamalar</td><td class="no">24 sayfada arama sonucu açıklaması yok; 7 peeling sayfası aynı açıklamayı kullanıyor, toplam 16 sayfa başka bir sayfayla aynı açıklamayı paylaşıyor.</td><td><small>Aynı açıklamalı sayfaları Google birbirinden ayıramıyor.</small></td></tr>
+          <tr><td>Görsel açıklamaları</td><td class="no">Sayfalardaki 497 görselin 417’sinde açıklama (alt) metni yok; ana sayfada 25 görselden 24’ü.</td><td><small>Google Görseller’den trafik gelmiyor; erişilebilirlik puanı düşüyor.</small></td></tr>
+          <tr><td>Çift sayfalar</td><td class="no">Lazer epilasyon iki adreste, fiyatlar iki adreste (eski “Tarieven Purdermclinic” sayfası hâlâ açık), “Deals” açık ama site haritasında yok.</td><td><small>Hangi sayfanın asıl olduğu karışıyor.</small></td></tr>
+          <tr><td>Site haritası</td><td class="no">Sepet, ödeme, “Mijn boekingen”, iptal ve teşekkür sayfaları dahil 9 iç sayfa Google’a bildiriliyor.</td><td><small>Google’ın zamanı boşa gidiyor; site zayıf içerikli görünüyor.</small></td></tr>
+          <tr><td>Ağır ana sayfa</td><td class="no">76 istek ve yaklaşık 14 MB, 3 video dahil. Fotoğraflar 1.707 piksel indiriliyor ama 293 piksel gösteriliyor. Hızlı bağlantıda bile en büyük öğe 5,9 saniyede görünüyor.</td><td><small>3 Aralık’ta gerçek ziyaretçi ölçümü hâlâ geçiyordu; bu yüzden düşüşün ana nedeni değil, ama risk.</small></td></tr>
+          <tr><td>Yapay zekâ asistanları</td><td class="no">Google ve Bing’e açık. Ama sunucu Perplexity ve Claude’un botlarını, ChatGPT’nin GPTBot’unu, ayrıca Ahrefs ve Semrush’u engelliyor (403).</td><td><small>İnsanlar giderek “Nijmegen’de iyi bir huidtherapeut” diye yapay zekâya soruyor; siteyi okuyamayan asistan Pure’u önermez.</small></td></tr>
+          <tr><td>Yazılar</td><td class="no">Son blog yazısı 2024’ten (“Wordt acnetherapie vergoed in 2024?”); kampanya haberleri silinmiş.</td><td><small>Google güncel ve uzman içeriği öne çıkarıyor.</small></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block" id="plan">
+      <div class="head">
+        <div>
+          <div class="cap">Ne yapalım</div>
+          <h2>Kısa vadede ve geçişle.</h2>
+        </div>
+        <p>İlk sütundakiler mevcut sitede de yapılabilir. Asıl çözüm yeni siteye geçiş: bu noktaların çoğu orada baştan çözülmüş durumda.</p>
+      </div>
+      <div class="two">
+        <div>
+          <h3>Hemen, mevcut sitede</h3>
+          <ul>
+            <li><b>Search Console’a bakmak</b>: düşüşün tarihi ve hangi sayfalarda olduğu.</li>
+            <li><b>purelaserclinic.nl’yi</b> sayfa sayfa pureclinics.nl’ye yönlendirmek.</li>
+            <li><b>22 kapanmış adresi</b> en yakın sayfaya yönlendirmek.</li>
+            <li><b>Başlıklara şehir</b> eklemek, eksik açıklamaları ve görsel açıklamalarını yazmak.</li>
+            <li><b>Site haritasını</b> iç sayfalardan temizlemek.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Geçişle, yeni sitede</h3>
+          <ul>
+            <li><b>İki klinik</b> adres ve açılış saatleriyle Google’a bildiriliyor; tedaviler fiyatlarıyla.</li>
+            <li><b>Telefonda hız</b> 58 yerine 87; ana sayfa 25 MB yerine yaklaşık 1 MB (3 Aralık ölçümü).</li>
+            <li><b>Her eski adres</b> (pureclinics.nl ve purelaserclinic.nl) yeni karşılığına 301 ile yönlendirilir; Google’daki birikim korunur.</li>
+            <li><b>Felemenkçe adresler</b>, görsel açıklamaları ve blog yazıları geçişle birlikte tamamlanır.</li>
+            <li><b>Site haritası</b> Search Console’a bildirilir ve ilk haftalar her gün izlenir.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="gerekenler">
+      <div class="head">
+        <div>
+          <div class="cap">Bize gerekenler</div>
+          <h2>Kesin sonuç için dört şey.</h2>
+        </div>
+        <p></p>
+      </div>
+      <ol class="steps">
+            <li><b>Google Search Console</b>’a okuma erişimi: Google’dan gelen tıklamalar, sayfa sayfa ve gün gün.</li>
+            <li><b>Google Analytics</b>’e okuma erişimi: kanal kanal ziyaretçiler.</li>
+            <li><b>Google Ads</b>’e görüntüleme erişimi: reklam bütçesi ve tıklamalar.</li>
+            <li><b>purelaserclinic.nl</b>’in kimde olduğu: alan adı ve WordPress erişimi.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="bronnen">
+      <div class="head">
+        <div>
+          <div class="cap">Kaynaklar</div>
+          <h2>Kendiniz kontrol edin.</h2>
+        </div>
+        <p>Google’ın güncellemeleri ve yapay zekâ cevapları hakkında yayınlar, ayrıca kendi kontrollerimizin ham listesi.</p>
+      </div>
+      <div class="sources">
+        <article class="src">
+          <h3>Google güncellemeleri</h3>
+          <ul>
+            <li><a href="https://www.searchenginejournal.com/google-november-2026-core-update-complete/598751/" target="_blank" rel="noopener">Kasım 2026 güncellemesi tamamlandı (Search Engine Journal)</a></li>
+            <li><a href="https://searchengineland.com/google-november-2026-core-update-rollout-is-now-complete-502268" target="_blank" rel="noopener">Kasım 2026 güncellemesi (Search Engine Land)</a></li>
+            <li><a href="https://www.searchenginejournal.com/google-december-2026-core-update/598760/" target="_blank" rel="noopener">Aralık 2026 güncellemesi duyuruldu (Search Engine Journal)</a></li>
+            <li><a href="https://status.search.google.com/" target="_blank" rel="noopener">Google Search Status Dashboard</a></li>
+          </ul>
+          <p>Güncellemelerin tarihleri ve durumu.</p>
+        </article>
+        <article class="src">
+          <h3>Yapay zekâ cevapları</h3>
+          <ul>
+            <li><a href="https://sweetspotmarketing.nl/blog/google-ai-mode-fewer-clicks" target="_blank" rel="noopener">Google AI Mode ve azalan tıklamalar</a></li>
+            <li><a href="https://www.pinmeto.com/blog/ai-overviews-local-search-2026/" target="_blank" rel="noopener">Yapay zekâ özetleri ve yerel aramalar (2026)</a></li>
+          </ul>
+          <p>Rakamlar araştırmadan araştırmaya değişiyor; bilgi aramaları en çok, yerel aramalar en az etkileniyor.</p>
+        </article>
+        <article class="src">
+          <h3>Kendi kontrollerimiz</h3>
+          <ul>
+            <li><a href="bronnen/controles-18-12-2026.txt">Ham liste: 404 adresler, botlar, başlıklar, ana sayfa</a></li>
+            <li><a href="../tr.html">3 Aralık site karşılaştırması (hız ve puanlar)</a></li>
+            <li><a href="https://www.pureclinics.nl/sitemap_index.xml" target="_blank" rel="noopener">pureclinics.nl site haritası</a></li>
+            <li><a href="https://www.purelaserclinic.nl/" target="_blank" rel="noopener">purelaserclinic.nl</a></li>
+          </ul>
+          <p>18 Aralık 2026’da alındı.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pure Clinics · Nijmegen &amp; Uden</span>
+      <span>18 Aralık 2026’da kontrol edildi ve hazırlandı</span>
+    </footer>
+  </body>
+</html>

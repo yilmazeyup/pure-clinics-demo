@@ -1,0 +1,53 @@
+Controles pureclinics.nl · 18 december 2026
+
+1. Oude adressen die nu 404 geven (geen doorverwijzing), gevonden via het Internet Archive (2024–2025):
+   https://www.pureclinics.nl/afspraak-maken/afspraak-maken-kapper
+   https://www.pureclinics.nl/afspraak-maken/pure-clinics
+   https://www.pureclinics.nl/bedankt-afspraak
+   https://www.pureclinics.nl/behandelingen/botulinetoxine
+   https://www.pureclinics.nl/behandelingen/fillers
+   https://www.pureclinics.nl/behandelingen/hifu
+   https://www.pureclinics.nl/behandelingen/orthomoleculaire-therapie-emb-test
+   https://www.pureclinics.nl/book-appointment
+   https://www.pureclinics.nl/cancel-appointment
+   https://www.pureclinics.nl/nieuws/acties-maart-de-voorbereiding-op-het-voorjaar
+   https://www.pureclinics.nl/nieuws/augustus-deals-vier-de-zomer
+   https://www.pureclinics.nl/nieuws/boek-nu-je-afspraak-met-injectable-specialist-jeroen-berkhoudt
+   https://www.pureclinics.nl/nieuws/ervaar-onze-opendag-op-11-april-schrijf-je-nu-in
+   https://www.pureclinics.nl/nieuws/maak-kennis-met-onze-medisch-pedicure-en-podoloog
+   https://www.pureclinics.nl/nieuws/maak-kennis-met-onze-nieuwe-haarspecialist-sophie-van-dillen
+   https://www.pureclinics.nl/nieuws/meld-aan-voor-de-shapes-workout-op-29-september
+   https://www.pureclinics.nl/nieuws/rebels-gym-x-pure-clinics-profiteer-nu-van-introductiekorting
+   https://www.pureclinics.nl/nieuws/valentijnsactie-facial-voor-maar-35-euro
+   https://www.pureclinics.nl/nieuws/zomer-deals-verwenacties
+   https://www.pureclinics.nl/plc-afspraak-maken
+   https://www.pureclinics.nl/thank-you
+   https://www.pureclinics.nl/vacatures/vacature-huidtherapeut
+
+2. Pagina's in de sitemap die geen zoekpagina's zijn (winkelmand, betalen, boekingen, bedankt):
+   https://www.pureclinics.nl/winkelwagen
+   https://www.pureclinics.nl/afrekenen
+   https://www.pureclinics.nl/my-bookings
+   https://www.pureclinics.nl/appointment-reschedule
+   https://www.pureclinics.nl/appointment-cancellation-confirmation
+   https://www.pureclinics.nl/bookingpress-complete-payment
+   https://www.pureclinics.nl/cancel-payment
+   https://www.pureclinics.nl/bedankt
+   https://www.pureclinics.nl/laser-afspraak
+
+3. Bots (HTTP-status van https://www.pureclinics.nl/):
+   200: Googlebot, Googlebot smartphone, Bingbot, Applebot, OAI-SearchBot (ChatGPT zoeken), ChatGPT-User
+   403: GPTBot, PerplexityBot, ClaudeBot, AhrefsBot, SemrushBot
+
+4. Paginatitels en beschrijvingen (59 pagina's uit de sitemap):
+   0 titels en 0 hoofdkoppen (H1) met Nijmegen of Uden; 56 titels langer dan 60 tekens; 24 pagina's zonder beschrijving; 16 pagina's delen een beschrijving met een andere pagina; 417 van de 497 afbeeldingen zonder alt-tekst.
+
+5. Startpagina, gemeten in een browser op een snelle verbinding: 76 verzoeken, ongeveer 14 MB (waarvan 3 video's), grootste element na 5,9 s; foto's van 1.707 pixels breed getoond op 293 pixels.
+
+6. Gestructureerde gegevens op de startpagina: WebPage, WebSite, Organization, BreadcrumbList. Geen LocalBusiness/MedicalClinic met adres en openingstijden.
+
+7. Meten: Cookiebot met Google Consent Mode, alles standaard op 'denied'; Google Tag Manager GTM-M4K7PRT via server-side (Stape).
+
+8. Tweede site: https://www.purelaserclinic.nl ('Pure Laserclinic | 100% Pijnloos & Permanent Ontharen | Nijmegen & Uden'), eigen WordPress-site op PHP 7.4, sitemap laatst bijgewerkt 2023–2024, geeft 200 en verwijst niet door naar pureclinics.nl.
+
+9. Dubbele pagina's die nog openstaan: /behandelingen/laser-ontharen (canonical naar /laser-ontharen), /pricelist ('Tarieven Purdermclinic') naast /tarieven, /deals (niet in de sitemap).

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pure Clinics · Bezoekersanalyse</title>
+    <script src="../../lang.js"></script>
+    <script>PureLang.route({ nl: 'index.html', tr: 'tr.html' });</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500&family=Lexend+Peta:wght@200;300&display=swap" />
+    <style>
+      /* Why pureclinics.nl gets fewer visitors: an outside look, 18 Dec 2026.
+         Same family as the work notes: cream and walnut, Lexend, the whole width of the screen. */
+      :root {
+        --bg: #f6efe6;
+        --paper: #fdfaf5;
+        --ink: #3f3128;
+        --body: #5e4c40;
+        --muted: #75624f;
+        --line: #e5d9ca;
+        --walnut: #6f3a22;
+        --walnut-soft: #efe2d4;
+        --good: #2f6b45;
+        --mid: #9a5b14;
+        --low: #a3352b;
+        --pad: clamp(20px, 4vw, 64px);
+        --text: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+        --wide: 'Lexend Peta', 'Lexend', ui-sans-serif, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--bg); color: var(--body); font: 300 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+      a { color: var(--walnut); }
+      h1, h2, h3 { color: var(--ink); font-weight: 200; margin: 0; }
+      b, strong { color: var(--ink); font-weight: 400; }
+      .cap { font: 300 11px/1.4 var(--wide); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+
+      .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .mark { font: 300 15px/1 var(--wide); letter-spacing: 0.32em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+      .mark b { font-weight: 400; }
+      .top .end { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
+      .top nav { display: flex; gap: clamp(12px, 2.4vw, 32px); flex-wrap: wrap; justify-content: flex-end; }
+      .top nav a { color: var(--body); text-decoration: none; font-size: 14px; }
+      .langs { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); background: var(--paper); }
+      .langs a { font-size: 12px; letter-spacing: 0.08em; line-height: 1; padding: 6px 9px; color: var(--muted); text-decoration: none; }
+      .langs a[aria-current] { background: var(--ink); color: var(--bg); }
+
+      .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--pad); padding: clamp(40px, 6vw, 96px) var(--pad) clamp(32px, 4vw, 56px); align-items: end; }
+      .intro h1 { font-size: clamp(36px, 5.2vw, 76px); line-height: 1.02; letter-spacing: -0.035em; margin-top: 14px; }
+      .intro h1 em { font-style: normal; color: var(--walnut); }
+      .intro .lead { margin: 0; font-size: clamp(16px, 1.4vw, 19px); }
+      .intro .how { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+      section.block { padding: clamp(36px, 5vw, 72px) var(--pad); border-top: 1px solid var(--line); }
+      .head { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: var(--pad); align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
+      .head h2 { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin-top: 10px; }
+      .head p { margin: 0; max-width: 720px; }
+
+      /* Scoreboard: the two sites side by side, phone and computer */
+      .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .site { background: var(--paper); border: 1px solid var(--line); padding: clamp(18px, 2vw, 28px); }
+      .site.new { border-color: var(--walnut); box-shadow: inset 0 3px 0 var(--walnut); }
+      .site h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 300; }
+      .site .url { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+      .scores { width: 100%; border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+      .scores th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 0 8px 12px; }
+      .scores th:first-child { text-align: left; padding-left: 0; }
+      .scores td { padding: 12px 0 12px 12px; border-top: 1px solid var(--line); text-align: right; }
+      .scores td:first-child { text-align: left; padding-left: 0; color: var(--ink); }
+      .pill { display: inline-grid; place-items: center; min-width: 52px; padding: 4px 10px; border-radius: 999px; font-weight: 400; font-size: 18px; }
+      .pill.g { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+      .pill.m { color: var(--mid); background: color-mix(in srgb, var(--mid) 12%, transparent); }
+      .pill.l { color: var(--low); background: color-mix(in srgb, var(--low) 12%, transparent); }
+      .note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+      .note sup, td sup { font-size: 11px; color: var(--walnut); }
+
+      /* Speed in seconds */
+      .speed { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .speed th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; vertical-align: bottom; }
+      .speed td { padding: 14px 12px 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .speed td:first-child { color: var(--ink); }
+      .speed td small { display: block; color: var(--muted); font-size: 13px; }
+      .speed .win { color: var(--good); font-weight: 400; }
+
+      /* Checks beyond the score */
+      .checks { width: 100%; border-collapse: collapse; }
+      .checks th { font: 300 11px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 12px 10px 0; }
+      .checks td { padding: 12px 12px 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+      .checks td:first-child { color: var(--ink); width: 38%; }
+      .yes::before { content: '✓ '; color: var(--good); font-weight: 400; }
+      .no::before { content: '– '; color: var(--low); font-weight: 400; }
+
+      .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad); }
+      .two h3 { font-size: 22px; font-weight: 300; margin-bottom: 12px; }
+      .two ul, .steps { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+      .steps { padding-left: 22px; }
+
+      .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+      .src { background: var(--paper); border: 1px solid var(--line); padding: 20px; }
+      .src h3 { font-size: 18px; font-weight: 300; margin-bottom: 10px; }
+      .src ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+      .src p { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+      footer { padding: 32px var(--pad) 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+      @media (max-width: 1100px) {
+        .sources { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 760px) {
+        .top nav { display: none; }
+        .intro, .head, .two, .board, .sources { grid-template-columns: 1fr; }
+        .speed th:nth-child(4), .speed td:nth-child(4) { display: none; }
+        .checks td:first-child { width: auto; }
+      }
+    
+      .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); }
+      .stat { background: var(--paper); border: 1px solid var(--line); padding: clamp(16px, 1.8vw, 24px); }
+      .stat b { display: block; font: 200 clamp(34px, 3.6vw, 52px)/1 var(--text); color: var(--walnut); letter-spacing: -0.03em; }
+      .stat span { display: block; margin-top: 10px; font-size: 14px; }
+      .lvl { display: inline-block; font: 300 10px/1.3 var(--wide); letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px; }
+      .lvl.h { color: var(--low); background: color-mix(in srgb, var(--low) 10%, transparent); }
+      .lvl.m { color: var(--mid); background: color-mix(in srgb, var(--mid) 12%, transparent); }
+      .lvl.c { color: var(--muted); background: var(--walnut-soft); }
+      .checks td small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+      @media (max-width: 1100px) { .stats { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 760px) {
+        .checks thead { display: none; }
+        .checks tr { display: block; border-top: 1px solid var(--line); padding: 14px 0; }
+        .checks td { display: block; border-top: 0; padding: 4px 0; width: auto; }
+        .checks td:first-child { width: auto; }
+        .intro h1 { font-size: clamp(30px, 8.4vw, 44px); overflow-wrap: anywhere; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="mark" href="../../"><b>PURE</b> CLINICS</a>
+      <div class="end">
+        <nav aria-label="Onderdelen">
+          <a href="#nedenler">Mogelijke oorzaken</a>
+          <a href="#seo">Zwakke punten SEO</a>
+          <a href="#plan">Wat nu</a>
+          <a href="#gerekenler">Wat we nodig hebben</a>
+          <a href="#bronnen">Bronnen</a>
+        </nav>
+        <div class="langs" role="group" aria-label="Taal">
+          <a href="tr.html" data-pure-lang="tr" lang="tr" title="Türkçe">TR</a>
+          <a href="index.html?lang=nl" data-pure-lang="nl" lang="nl" title="Nederlands" aria-current="page">NL</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="cap">Bezoekersanalyse · 18 december 2026</div>
+        <h1>Waarom komen er minder bezoekers op pureclinics.nl? <em>Wat we van buitenaf zien.</em></h1>
+      </div>
+      <div>
+        <p class="lead">We hebben geen toegang tot Google Analytics en Google Search Console. Dit is daarom een eerste analyse: de openbare site, de veranderingen bij Google in de afgelopen twee maanden en onze eigen technische controles. Voor de precieze oorzaak en datum zijn de toegangen onderaan genoeg.</p>
+        <p class="how">Gecontroleerd op 18 december 2026. Vervolg op de <a href="../index.html">websitevergelijking</a> van 3 december.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="stats">
+        <div class="stat"><b>2</b><span>sites concurreren om dezelfde behandelingen: pureclinics.nl en purelaserclinic.nl</span></div>
+        <div class="stat"><b>22</b><span>oude adressen zonder doorverwijzing gesloten (404)</span></div>
+        <div class="stat"><b>0</b><span>paginatitels met Nijmegen of Uden</span></div>
+        <div class="stat"><b>84%</b><span>van de afbeeldingen zonder alt-tekst</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="nedenler">
+      <div class="head">
+        <div>
+          <div class="cap">Mogelijke oorzaken</div>
+          <h2>De vijf waarschijnlijkste oorzaken.</h2>
+        </div>
+        <p>Welke het zwaarst weegt, hangt af van wanneer de daling begon en in welk kanaal (Google zoeken, advertenties, social media). Bij elke oorzaak staat hoe je het controleert.</p>
+      </div>
+      <table class="checks">
+        <thead><tr><th scope="col">Oorzaak</th><th scope="col">Wat we zagen</th><th scope="col">Zo controleer je het</th></tr></thead>
+        <tbody>
+          <tr><td><span class="lvl h">Sterk waarschijnlijk</span><br>Twee grote updates van Google</td><td>De november 2026 core update liep van 10 tot 24 november. De december 2026 core update is op 24 november aangekondigd en loopt nu. In dezelfde weken zijn op pureclinics.nl ongeveer 20 behandelpagina’s aangepast (6–27 november); Google beoordeelt die opnieuw.</td><td><small>Zijn de klikken uit Google in Search Console na 10 november gedaald? Welke pagina’s?</small></td></tr>
+          <tr><td><span class="lvl h">Sterk waarschijnlijk</span><br>AI-antwoorden van Google</td><td>Google biedt sinds oktober 2025 AI Mode in het Nederlands en toont AI-overzichten boven de zoekresultaten. Bij informatieve zoekopdrachten als “wat is een peeling” of “acne behandeling” staat het antwoord al in Google en klikken minder mensen door. Onderzoeken zien daar 15% tot 58% minder klikken. De behandelpagina’s van Pure zijn lange informatieve pagina’s; precies het type dat het meest geraakt wordt. Lokale zoekopdrachten als “laser ontharen Nijmegen” veel minder.</td><td><small>Blijven de vertoningen in Search Console gelijk terwijl de klikken dalen? Dan is dit de oorzaak.</small></td></tr>
+          <tr><td><span class="lvl m">Mogelijk</span><br>Meten: cookietoestemming</td><td>De site gebruikt Cookiebot. Wie geen cookies accepteert, telt Google Analytics niet volledig mee. Als de cookiebanner of de instellingen veranderd zijn, of minder mensen accepteren, daalt het gemeten aantal bezoekers en niet het echte.</td><td><small>Dalen de klikken in Search Console en het aantal afspraken even hard als Google Analytics? Zo niet, dan zit het in het meten.</small></td></tr>
+          <tr><td><span class="lvl m">Mogelijk</span><br>Advertenties</td><td>Bezoekers via Google Ads tellen mee in het totaal. Als het budget van de Black Friday- en kerstcampagnes op is of de instellingen veranderd zijn, daalt het totaal.</td><td><small>In Google Analytics per kanaal kijken: daalt organisch zoeken of betaalde advertenties?</small></td></tr>
+          <tr><td><span class="lvl c">Te controleren</span><br>Seizoen</td><td>December is een feestmaand; voor sommige behandelingen wordt dan minder gezocht.</td><td><small>Vergelijken met dezelfde weken vorig jaar.</small></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block" id="seo">
+      <div class="head">
+        <div>
+          <div class="cap">Zwakke punten SEO</div>
+          <h2>Wat het gratis verkeer beperkt, ook met advertenties.</h2>
+        </div>
+        <p>Zodra de advertenties stoppen, moeten bezoekers gratis uit Google komen. Dit houdt dat op pureclinics.nl tegen, het belangrijkste eerst:</p>
+      </div>
+      <table class="checks">
+        <thead><tr><th scope="col">Controle</th><th scope="col">Stand op pureclinics.nl</th><th scope="col">Waarom het telt</th></tr></thead>
+        <tbody>
+          <tr><td>Tweede site</td><td class="no">Het oude merk purelaserclinic.nl (“Pure Laserclinic”) staat nog als aparte site online: dezelfde behandelingen, dezelfde twee steden. Sinds 2023 niet bijgewerkt, draait op oude software en verwijst niet door naar pureclinics.nl.</td><td><small>Google beoordeelt beide sites apart; de kracht wordt verdeeld en oude informatie of prijzen kunnen verschijnen.</small></td></tr>
+          <tr><td>Lokale signalen</td><td class="no">Geen van de 59 pagina’s noemt Nijmegen of Uden in de titel of hoofdkop. Er is geen aparte pagina per stad. Adres en openingstijden van de twee klinieken staan niet als gestructureerde gegevens voor Google op de site.</td><td><small>De waardevolle zoekopdrachten zijn lokaal: “huidtherapeut Nijmegen”, “laser ontharen Uden”.</small></td></tr>
+          <tr><td>Gesloten pagina’s</td><td class="no">22 oude adressen geven 404 zonder doorverwijzing: botox, fillers, HIFU, oude afspraakpagina’s en nieuwsberichten.</td><td><small>Links naar die adressen en hun posities in Google zijn verloren.</small></td></tr>
+          <tr><td>Paginatitels</td><td class="no">56 van de 59 titels zijn langer dan 60 tekens en eindigen allemaal op “– Pure Clinics | Huidtherapie en definitieve ontharing”.</td><td><small>Google kort lange titels af; behandeling en stad vallen niet op in de zoekresultaten.</small></td></tr>
+          <tr><td>Beschrijvingen</td><td class="no">24 pagina’s hebben geen beschrijving voor de zoekresultaten; 7 peelingpagina’s delen dezelfde, in totaal delen 16 pagina’s hun beschrijving met een andere pagina.</td><td><small>Pagina’s met dezelfde beschrijving kan Google slecht uit elkaar houden.</small></td></tr>
+          <tr><td>Alt-teksten</td><td class="no">417 van de 497 afbeeldingen hebben geen alt-tekst; op de startpagina 24 van de 25.</td><td><small>Geen verkeer uit Google Afbeeldingen; lagere toegankelijkheid.</small></td></tr>
+          <tr><td>Dubbele pagina’s</td><td class="no">Laser ontharen staat op twee adressen, prijzen op twee adressen (de oude pagina “Tarieven Purdermclinic” staat nog open), “Deals” staat open maar niet in de sitemap.</td><td><small>Onduidelijk welke pagina de echte is.</small></td></tr>
+          <tr><td>Sitemap</td><td class="no">9 interne pagina’s worden aan Google gemeld, waaronder winkelmand, afrekenen, “Mijn boekingen”, annuleren en bedankt.</td><td><small>Google verspilt tijd; de site lijkt dunne inhoud te hebben.</small></td></tr>
+          <tr><td>Zware startpagina</td><td class="no">76 verzoeken en ongeveer 14 MB, inclusief 3 video’s. Foto’s worden op 1.707 pixels geladen en op 293 pixels getoond. Zelfs op een snelle verbinding verschijnt het grootste element pas na 5,9 seconden.</td><td><small>Op 3 december slaagde de meting bij echte bezoekers nog; daarom niet de hoofdoorzaak, wel een risico.</small></td></tr>
+          <tr><td>AI-assistenten</td><td class="no">Open voor Google en Bing. Maar de server blokkeert de bots van Perplexity en Claude, GPTBot van ChatGPT en ook Ahrefs en Semrush (403).</td><td><small>Steeds meer mensen vragen een AI-assistent naar “een goede huidtherapeut in Nijmegen”; een assistent die de site niet kan lezen, raadt Pure niet aan.</small></td></tr>
+          <tr><td>Artikelen</td><td class="no">Het laatste blogartikel is uit 2024 (“Wordt acnetherapie vergoed in 2024?”); de actieberichten zijn verwijderd.</td><td><small>Google geeft voorrang aan actuele inhoud van specialisten.</small></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="block" id="plan">
+      <div class="head">
+        <div>
+          <div class="cap">Wat nu</div>
+          <h2>Op korte termijn en met de overstap.</h2>
+        </div>
+        <p>De eerste kolom kan ook op de huidige site. De echte oplossing is de overstap naar de nieuwe site: daar zijn de meeste punten al opgelost.</p>
+      </div>
+      <div class="two">
+        <div>
+          <h3>Nu, op de huidige site</h3>
+          <ul>
+            <li><b>In Search Console kijken</b>: wanneer de daling begon en op welke pagina’s.</li>
+            <li><b>purelaserclinic.nl</b> pagina voor pagina doorverwijzen naar pureclinics.nl.</li>
+            <li><b>De 22 gesloten adressen</b> doorverwijzen naar de dichtstbijzijnde pagina.</li>
+            <li><b>De stad in de titels</b> zetten, ontbrekende beschrijvingen en alt-teksten schrijven.</li>
+            <li><b>De sitemap</b> opschonen.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Met de overstap, op de nieuwe site</h3>
+          <ul>
+            <li><b>Beide klinieken</b> met adres en openingstijden gemeld aan Google; behandelingen met prijzen.</li>
+            <li><b>Snelheid op de telefoon</b> 87 in plaats van 58; startpagina ongeveer 1 MB in plaats van 25 MB (meting 3 december).</li>
+            <li><b>Elk oud adres</b> (pureclinics.nl en purelaserclinic.nl) gaat met een 301 naar de nieuwe tegenhanger; wat Google al kent, blijft behouden.</li>
+            <li><b>Nederlandse adressen</b>, alt-teksten en blogartikelen worden met de overstap afgerond.</li>
+            <li><b>De sitemap</b> gaat naar Search Console en de eerste weken kijken we dagelijks mee.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="gerekenler">
+      <div class="head">
+        <div>
+          <div class="cap">Wat we nodig hebben</div>
+          <h2>Vier dingen voor een zeker antwoord.</h2>
+        </div>
+        <p></p>
+      </div>
+      <ol class="steps">
+            <li><b>Google Search Console</b>, leestoegang: klikken uit Google per pagina en per dag.</li>
+            <li><b>Google Analytics</b>, leestoegang: bezoekers per kanaal.</li>
+            <li><b>Google Ads</b>, kijktoegang: budget en klikken van de advertenties.</li>
+            <li><b>purelaserclinic.nl</b>: wie het domein en de WordPress-toegang heeft.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="bronnen">
+      <div class="head">
+        <div>
+          <div class="cap">Bronnen</div>
+          <h2>Controleer het zelf.</h2>
+        </div>
+        <p>Publicaties over de updates van Google en de AI-antwoorden, plus de ruwe lijst van onze eigen controles.</p>
+      </div>
+      <div class="sources">
+        <article class="src">
+          <h3>Updates van Google</h3>
+          <ul>
+            <li><a href="https://www.searchenginejournal.com/google-november-2026-core-update-complete/598751/" target="_blank" rel="noopener">November 2026 core update afgerond (Search Engine Journal)</a></li>
+            <li><a href="https://searchengineland.com/google-november-2026-core-update-rollout-is-now-complete-502268" target="_blank" rel="noopener">November 2026 core update (Search Engine Land)</a></li>
+            <li><a href="https://www.searchenginejournal.com/google-december-2026-core-update/598760/" target="_blank" rel="noopener">December 2026 core update aangekondigd (Search Engine Journal)</a></li>
+            <li><a href="https://status.search.google.com/" target="_blank" rel="noopener">Google Search Status Dashboard</a></li>
+          </ul>
+          <p>Data en status van de updates.</p>
+        </article>
+        <article class="src">
+          <h3>AI-antwoorden</h3>
+          <ul>
+            <li><a href="https://sweetspotmarketing.nl/blog/google-ai-mode-fewer-clicks" target="_blank" rel="noopener">Google AI Mode en minder klikken</a></li>
+            <li><a href="https://www.pinmeto.com/blog/ai-overviews-local-search-2026/" target="_blank" rel="noopener">AI-overzichten en lokaal zoeken (2026)</a></li>
+          </ul>
+          <p>De cijfers verschillen per onderzoek; informatieve zoekopdrachten worden het meest geraakt, lokale het minst.</p>
+        </article>
+        <article class="src">
+          <h3>Onze controles</h3>
+          <ul>
+            <li><a href="bronnen/controles-18-12-2026.txt">Ruwe lijst: 404-adressen, bots, titels, startpagina</a></li>
+            <li><a href="../index.html">Websitevergelijking 3 december (snelheid en scores)</a></li>
+            <li><a href="https://www.pureclinics.nl/sitemap_index.xml" target="_blank" rel="noopener">Sitemap van pureclinics.nl</a></li>
+            <li><a href="https://www.purelaserclinic.nl/" target="_blank" rel="noopener">purelaserclinic.nl</a></li>
+          </ul>
+          <p>Opgehaald op 18 december 2026.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pure Clinics · Nijmegen &amp; Uden</span>
+      <span>Gecontroleerd en opgesteld op 18 december 2026</span>
+    </footer>
+  </body>
+</html>

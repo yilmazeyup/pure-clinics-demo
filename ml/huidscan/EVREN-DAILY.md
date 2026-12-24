@@ -1,5 +1,9 @@
 # EVREN daily trainings (29 Nov - 5 Dec 2026)
 
+**Ended.** The scheduled task was switched off on 24 Dec 2026 (the runs from 6 Dec on stalled before doing it). Jobs
+launched: 79 (list of 28 Nov) and 50 (4 Dec, "d6"); no job lists exist for the other days. The 50 jobs of 4 Dec were
+never downloaded or scored. Credits after 4 Dec: 1,028. Final scores: `runs/evren-face/leaderboard.md`.
+
 The owner asked (28 Nov 2026) for better skin-scan results: a model at least 10x larger than the app's
 (MobileNetV3-large, 4.2M parameters), harder and better training, and at least 50 trainings a day for at least seven
 days, free of charge: EVREN's GPUs with the account's credits ("Evren'den GPU kiralayabilirsin, bir ücret
@@ -53,6 +57,36 @@ hyperparameters, GPU); replace text fields with triple_click + cmd+a + type.
    more could start. Check the reservation calendar before a big day.
 9. **Cost**: the form's estimate (0.2-0.6 credits) is too low. Finished jobs cost 0.7-2.1 credits each (XLarge at
    224 px about 1.1-1.6, YOLOv8x up to 2.1), so a day of 50 jobs is roughly 60-80 credits.
+10. **4 Dec lessons.** (a) New limit: **at most 10 job starts per rolling hour** ("Son 1 saat içinde en fazla 10
+   eğitim işi başlatılabilir (şu an 10)", red box in the form after pressing start). With the five-at-a-time rule, 50
+   jobs now take at least five hours: start ten, then wait until the first of them is an hour old. (b) The screenshot
+   frame can switch between 1456x835 and 1504x812 in the middle of a batch (clicks then miss and the form closes):
+   take a screenshot and check the frame before every batch; the coordinates in steps 1-6 are right for 1504x812.
+   (c) The form reopens on the last tab used (often Hiperparametre): scroll up, then click "Genel" before typing the
+   name. (d) The fine-tune choice is **not** kept between jobs (back to "Hazır ağırlıkla sıfırdan"); pick it every
+   time; the list is newest first (only models of the chosen family/size), so positions move as jobs finish and the
+   older models scroll out of view: open it at (551,621), then `find` 'option exactly named "<model>"' and click the
+   returned ref (scroll_to + click on the ref works; wheel-scrolling the list barely moves it). Fine-tune is now also
+   offered for YOLO11 and YOLOv8. Other fixed points in 1504x812: dataset options x≈715, Lijnen 239, Ogen 262, Pigment
+   (gezichten) 285, Roodheid (gezichten) 330; family YOLO26/YOLO11/YOLOv8 (441/613/787, 482); size x=1012, Medium 523,
+   Large 548, XLarge 572; Hiperparametre fields Epoch (450,190), image size (846,190), Seed (648,242), LR0 (648,383);
+   start (1094,739), confirm (1066,738), "Yeni Eğitim" (1422,358). (e) "Son Ayarları
+   Yükle" brings patience 30 (the empty form's own default is 50); seed default is 0. Image size 320 is accepted.
+   (f) The confirm dialog now estimates closer to real costs: XLarge 224 px/100 ep 1.53 CR, 288/150 ~3 CR, 320/150
+   3.7 CR, Large 288/150 2.1 CR. (g) Waiting: a javascript_tool call that reads `document.body.innerText` for
+   "<n> Aktif <m> Kuyrukta" (and the "Aynı anda en fazla 5" warning) and loops with setTimeout works; keep one call
+   under 40 s (the tool times out at 45 s), three in one browser_batch make a two-minute wait. (h) The Chrome
+   selection is shared with other Claude sessions: every select_browser call takes the browser away from them (it broke
+   a Meta scheduling session on 4 Dec). During the long hourly waits, keep browser calls few, and pause when another
+   session needs Chrome. (i) **"Son Ayarları Yükle" after a fine-tune job breaks the form**: it brings back
+   `hyperparams.base_weights`, and every start is refused with the toast "base_weights hiper-parametre olarak
+   verilemez; base_model_version_id alanını kullanın" (switching the recipe or the fine-tune choice does not clear it).
+   Then reload the page and build the form without it: name, task Sınıflandırma, project, dataset, "Mevcut veri ile",
+   family/size, Tarif "Özel" (brings the Genel/Hiperparametre/Augmentasyon tabs), Hiperparametre (the Özel defaults
+   are patience 50 and **Kosinüs LR off**: set patience 30 and turn Kosinüs LR on to match earlier jobs), then Tek GPU.
+   Jobs built this way show augmentation "Orta" in the list (= Ultralytics defaults); jobs from loaded settings show
+   "Yok". (j) A form left open for an hour can show stale refusals ("şu an 10", "şu an 5", "Geçersiz seçim" with a
+   6-12 CR estimate) even when nothing is running: reload the page before trusting them.
 
 ## Each day
 
